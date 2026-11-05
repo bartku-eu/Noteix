@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.1.0-dev.2**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm.
+Wersja **0.1.0-dev.3**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm.
 
 ## Uruchomienie
 
@@ -22,7 +22,9 @@ Program wymaga zainstalowanego .NET 10; należy zachować pliki obok EXE.
 - Okno „O aplikacji” z wersją pochodzącą z metadanych kompilacji.
 - Przewijany ekran startowy oraz zawijane kafelki przy małej szerokości.
 
-Kafelki otwierania i tworzenia plików są zapowiedziami kolejnych etapów. Edytor i operacje na plikach nie są jeszcze dostępne.
+Wygląd ekranu startowego zbliżono do makiety: jasna karta na pastelowej belce, przycisk dodawania obok kart, wyśrodkowane kafelki z ikonami konturowymi, subtelne obramowania i tło. Ustawienia oraz informacje o aplikacji są dostępne w prawym dolnym rogu.
+
+Kafelki otwierania i tworzenia plików są zapowiedziami kolejnych etapów; kliknięcie wyświetla informację w pasku stanu. Edytor i operacje na plikach nie są jeszcze dostępne.
 
 ## Weryfikacja
 

@@ -48,6 +48,10 @@ public partial class MainWindow : Window
   WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
  }
  private void CloseWindow(object? sender, RoutedEventArgs e) => Close();
+ private void ShowPlannedFeature(object? sender, RoutedEventArgs e)
+ {
+  Status.Text = $"Ta funkcja będzie dostępna w etapie {(sender as Button)?.Tag}.";
+ }
  private void CloseTab(object? sender, RoutedEventArgs e)
  {
   if (sender is Button { Tag: HomeWorkspaceViewModel workspace } && DataContext is MainWindowViewModel vm) vm.CloseWorkspaceCommand.Execute(workspace);

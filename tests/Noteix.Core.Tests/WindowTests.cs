@@ -109,7 +109,8 @@ public sealed class WindowTests
             var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "ⓘ");
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var dialog = Assert.Single(window.OwnedWindows);
-            Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Wersja 0.1.0-dev.2");
+            var version = typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false).Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion.Split('+')[0];
+            Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == $"Wersja {version}");
             dialog.Close();
         }
         finally { window.Close(); }

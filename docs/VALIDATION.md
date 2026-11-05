@@ -1,4 +1,4 @@
-# Weryfikacja 0.1.0-dev.2
+# Weryfikacja 0.1.0-dev.3
 
 Data: 2026-11-05. Windows 11, .NET SDK 10.0.403. Build Debug framework-dependent, net10.0.
 
@@ -17,6 +17,10 @@ Data: 2026-11-05. Windows 11, .NET SDK 10.0.403. Build Debug framework-dependent
 Testy logicznych rozmiarów nie emulują natywnego renderowania DPI systemu Windows.
 
 ## Sprawdzenie natywnego interfejsu
+
+W wersji dev.3 uruchomiono aplikację i porównano ekran startowy z dostarczoną makietą. Potwierdzono jasną aktywną kartę, sąsiadujący przycisk dodawania, pastelową belkę, usunięcie dodatkowego paska, wyśrodkowane kafelki z ikonami konturowymi i przyciski ustawień w stopce. Logo zachowano. Ponownie uruchomiono istniejący komplet 21 testów.
+
+Weryfikacja funkcjonalna fundamentu wykonana w wersji dev.2:
 
 Uruchomiono i obejrzano ekran startowy, dodano i zamknięto kartę, otwarto ustawienia i okno „O aplikacji”. Sprawdzono maksymalizację przyciskiem oraz przywrócenie dwuklikiem belki. Zmniejszono okno do około 623x523: kafelki zawijają się, pojawia się pionowe przewijanie, kontrolki belki pozostają dostępne. Sprawdzono zamknięcie aplikacji.
 

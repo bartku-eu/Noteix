@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-dev.3 — 2026-11-05
+
+- Dostosowanie ekranu startowego do dostarczonej wizualizacji bez zmiany logo.
+- Pastelowa belka i jasna aktywna karta zamiast niebieskiego zaznaczenia; przycisk „+” bezpośrednio obok kart.
+- Usunięcie dodatkowego paska pod kartami; ustawienia i informacje o aplikacji w stopce.
+- Wyśrodkowane przyciski tworzenia i otwierania z ikonami konturowymi, delikatnym cieniem i stanami hover/focus.
+- Spójna granatowa typografia, łagodne tło oraz osobna paleta ciemnego motywu.
+- Informacja o dostępności operacji na plikach po kliknięciu kafelka.
+
 ## 0.1.0-dev.2 — 2026-11-05
 
 Zakończenie etapu 1 — Fundament.
