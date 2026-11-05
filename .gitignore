@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+.vs/
+TestResults/
+desktop.ini
+Prompt.txt

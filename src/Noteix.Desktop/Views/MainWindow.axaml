@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Noteix.Desktop.ViewModels" x:Class="Noteix.Desktop.Views.MainWindow" x:DataType="vm:MainWindowViewModel" Title="Noteix" Icon="/Assets/Noteix.ico" Width="960" Height="680" MinWidth="560" MinHeight="420">
+ <Grid RowDefinitions="48,*,30">
+ <Grid ColumnDefinitions="140,*,48" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+ <StackPanel Orientation="Horizontal" Margin="16,0" Spacing="9" VerticalAlignment="Center"><Image Source="/Assets/Noteix.png" Width="28"/><TextBlock Text="Noteix" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/></StackPanel>
+ <ListBox Grid.Column="1" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace}" Background="Transparent"><ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+ <Button Grid.Column="2" Content="+" Command="{Binding AddWorkspaceCommand}" ToolTip.Tip="Nowa przestrzeń robocza"/>
+ </Grid>
+ <ScrollViewer Grid.Row="1"><StackPanel MaxWidth="680" Margin="24,45" Spacing="30">
+ <StackPanel HorizontalAlignment="Center" Spacing="8"><Image Source="/Assets/Noteix.png" Width="100" Height="100"/><TextBlock Text="Noteix" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center"/><TextBlock Text="Prosty, nowoczesny edytor tekstu." Opacity="0.6"/></StackPanel>
+ <WrapPanel HorizontalAlignment="Center">
+ <Border CornerRadius="12" BorderThickness="1" BorderBrush="#4080AADD" Padding="22" Margin="5"><StackPanel Spacing="10"><TextBlock Text="＋" FontSize="32" Foreground="#168FFF"/><TextBlock Text="Nowy plik" FontWeight="SemiBold"/><TextBlock Text="Dostępny w etapie 2" FontSize="12" Opacity="0.5"/></StackPanel></Border>
+ <Border CornerRadius="12" BorderThickness="1" BorderBrush="#4080AADD" Padding="22" Margin="5"><StackPanel Spacing="10"><TextBlock Text="▤" FontSize="32" Foreground="#168FFF"/><TextBlock Text="Otwórz plik" FontWeight="SemiBold"/><TextBlock Text="Dostępny w etapie 2" FontSize="12" Opacity="0.5"/></StackPanel></Border>
+ <Border CornerRadius="12" BorderThickness="1" BorderBrush="#4080AADD" Padding="22" Margin="5"><StackPanel Spacing="10"><TextBlock Text="▱" FontSize="32" Foreground="#168FFF"/><TextBlock Text="Otwórz folder" FontWeight="SemiBold"/><TextBlock Text="Dostępny w etapie 3" FontSize="12" Opacity="0.5"/></StackPanel></Border>
+ </WrapPanel>
+ <Grid ColumnDefinitions="*,*" Margin="16,0"><StackPanel Spacing="12"><TextBlock Text="Ostatnie pliki" FontWeight="SemiBold"/><TextBlock Text="Brak ostatnich plików" Opacity="0.5"/></StackPanel><StackPanel Grid.Column="1" Spacing="12"><TextBlock Text="Ostatnie foldery" FontWeight="SemiBold"/><TextBlock Text="Brak ostatnich folderów" Opacity="0.5"/></StackPanel></Grid>
+ <Button Content="◐  Zmień motyw" Click="ToggleTheme" HorizontalAlignment="Center"/>
+ </StackPanel></ScrollViewer>
+ <TextBlock Grid.Row="2" Text="Noteix 0.1.0-dev.1 • Fundament w budowie" Margin="14,5" FontSize="11" Opacity="0.6"/>
+ </Grid>
+</Window>

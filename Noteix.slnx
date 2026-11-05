@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Noteix.Core/Noteix.Core.csproj" />
+    <Project Path="src/Noteix.Desktop/Noteix.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Noteix.Core.Tests/Noteix.Core.Tests.csproj" />
+  </Folder>
+</Solution>
