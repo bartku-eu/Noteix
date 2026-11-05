@@ -1,0 +1,189 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Noteix.Core;
+using Noteix.Editor;
+using Noteix.Desktop.ViewModels;
+namespace Noteix.Desktop.Views;
+
+public partial class MainWindow
+{
+    private readonly TextFileStore files = new();
+    private bool ioBusy;
+    private bool closingPrompt;
+    private bool allowClose;
+    private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
+    public Task OpenArgumentAsync(string path) => FileAction(() => OpenPathAsync(path));
+    private void InitializeEditorIntegration()
+    {
+        DocumentView.ReopenRequested += encoding => _ = FileAction(async () => await ReopenAsync(encoding));
+        Closing += OnClosing;
+    }
+    private async Task FileAction(Func<Task> action)
+    {
+        if (ioBusy) { Status.Text = "Poczekaj na zakończenie operacji na pliku."; return; }
+        ioBusy = true;
+        DocumentView.Editor.IsReadOnly = true;
+        try { await action(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException or System.Text.DecoderFallbackException or System.Text.EncoderFallbackException)
+        {
+            Status.Text = "Operacja nie powiodła się.";
+            await ChooseAsync("Nie udało się wykonać operacji", ex.Message, "OK");
+        }
+        finally { ioBusy = false; DocumentView.Editor.IsReadOnly = false; }
+    }
+    private void NewDocument(object? sender, RoutedEventArgs e)
+    {
+        if (!ioBusy) { ViewModel.OpenDocument(new DocumentBuffer()); Status.Text = "Nowy dokument • Ctrl+S, aby zapisać"; DocumentView.Editor.Focus(); }
+    }
+    private async void OpenDocument(object? sender, RoutedEventArgs e) => await FileAction(async () =>
+    {
+        var paths = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Otwórz plik", AllowMultiple = false, FileTypeFilter = [new FilePickerFileType("Pliki tekstowe i kod") { Patterns = ["*.txt", "*.log", "*.html", "*.css", "*.js", "*.json", "*.cs", "*.xml", "*.yaml", "*.yml", "*.md", "*.ini", "*.sql"] }, FilePickerFileTypes.All] });
+        if (paths.Count > 0 && paths[0].TryGetLocalPath() is { } path) await OpenPathAsync(path);
+    });
+    public async Task OpenPathAsync(string path)
+    {
+        if (Directory.Exists(path)) { Status.Text = "Obsługa folderów pojawi się w etapie 3."; return; }
+        if (ViewModel.Documents.Find(path) is { } existing) { ViewModel.OpenDocument(existing); return; }
+        if (new FileInfo(path).Length > 20 * 1024 * 1024 && await ChooseAsync("Duży plik", "Ten plik przekracza 20 MB. Otwieranie i edycja mogą potrwać dłużej.", "Otwórz", "Anuluj") != 0) return;
+        LoadedText loaded;
+        try { loaded = await files.ReadAsync(path); }
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.DecoderFallbackException)
+        {
+            var encodings = new[] { TextEncoding.Utf8, TextEncoding.Utf16LE, TextEncoding.Utf16BE, TextEncoding.Windows1250 };
+            var choice = await ChooseAsync("Kodowanie pliku", ex.Message + "\nWybierz kodowanie, jeśli jest to plik tekstowy.", "UTF-8", "UTF-16 LE", "UTF-16 BE", "Windows-1250", "Anuluj");
+            if (choice < 0 || choice >= encodings.Length) return;
+            loaded = await files.ReadAsync(path, encodings[choice]);
+        }
+        ViewModel.OpenDocument(ViewModel.Documents.Open(loaded));
+        Status.Text = loaded.Content.IsGuessed ? "Kodowanie rozpoznane heurystycznie (≈). Możesz je zmienić na pasku stanu." : "Plik otwarty";
+        DocumentView.Editor.Focus();
+    }
+    private async void SaveDocument(object? sender, RoutedEventArgs e) => await FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } buffer) await SaveAsync(buffer); });
+    private async Task<bool> SaveAsync(DocumentBuffer buffer, bool saveAs = false)
+    {
+        var path = buffer.Path;
+        if (path is null || saveAs)
+        {
+            var target = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Zapisz jako", SuggestedFileName = path is null ? "Bez nazwy.txt" : Path.GetFileName(path), DefaultExtension = "txt", ShowOverwritePrompt = false, FileTypeChoices = [FilePickerFileTypes.All] });
+            path = target?.TryGetLocalPath();
+            if (path is null) return false;
+        }
+        path = Path.GetFullPath(path);
+        if (ViewModel.Documents.Find(path) is { } other && other != buffer) throw new InvalidOperationException("Docelowy plik jest już otwarty. Wybierz jego kartę lub inną nazwę.");
+        var samePath = buffer.Path is not null && string.Equals(path, buffer.Path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        string? expected = samePath ? buffer.Fingerprint : null;
+        if (!samePath && File.Exists(path))
+        {
+            if (await ChooseAsync("Zastąpić plik?", $"Plik „{Path.GetFileName(path)}” już istnieje. Zastąpić jego zawartość?", "Zastąp", "Anuluj") != 0) return false;
+            expected = TextFileStore.Fingerprint(await File.ReadAllBytesAsync(path));
+        }
+        var snapshot = buffer.Document.Text;
+        var encoding = buffer.Encoding;
+        var fingerprint = await files.SaveAsync(path, snapshot, encoding, expected);
+        ViewModel.Documents.RegisterSave(buffer, path);
+        buffer.AcceptSave(path, fingerprint, snapshot, encoding);
+        Status.Text = "Zapisano: " + Path.GetFileName(path);
+        return !buffer.IsModified;
+    }
+    private async Task<bool> ProtectAsync(DocumentBuffer buffer)
+    {
+        if (!buffer.IsModified) return true;
+        var choice = await ChooseAsync("Niezapisane zmiany", $"Zapisać zmiany w dokumencie „{buffer.Title.TrimEnd(' ', '•')}”?", "Zapisz", "Nie zapisuj", "Anuluj");
+        return choice == 1 || (choice == 0 && await SaveAsync(buffer));
+    }
+    private async Task CloseWorkspaceAsync(HomeWorkspaceViewModel workspace)
+    {
+        if (workspace.Buffer is { } buffer && !await ProtectAsync(buffer)) return;
+        ViewModel.CloseWorkspaceCommand.Execute(workspace);
+    }
+    private async void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel) return;
+        if (allowClose) return;
+        if (!ViewModel.Workspaces.Any(w => w.Buffer?.IsModified == true) && !ioBusy) return;
+        e.Cancel = true;
+        if (closingPrompt || ioBusy) return;
+        closingPrompt = true;
+        try
+        {
+            await FileAction(async () =>
+            {
+                var approved = new List<(DocumentBuffer Buffer, string Text, TextEncoding Encoding)>();
+                foreach (var buffer in ViewModel.Workspaces.Select(w => w.Buffer).OfType<DocumentBuffer>().Distinct().ToArray())
+                {
+                    if (!await ProtectAsync(buffer)) return;
+                    approved.Add((buffer, buffer.Document.Text, buffer.Encoding));
+                }
+                if (approved.Any(item => item.Buffer.Document.Text != item.Text || item.Buffer.Encoding != item.Encoding)) return;
+                allowClose = true; Close();
+            });
+        }
+        finally { closingPrompt = false; }
+    }
+    private async Task ReopenAsync(TextEncoding encoding)
+    {
+        var workspace = ViewModel.SelectedWorkspace;
+        var buffer = workspace?.Buffer;
+        if (buffer?.Path is null) { Status.Text = "Najpierw zapisz dokument."; return; }
+        if (!await ProtectAsync(buffer)) return;
+        var loaded = await files.ReadAsync(buffer.Path, encoding);
+        ViewModel.Documents.Release(buffer);
+        workspace!.Buffer = ViewModel.Documents.Open(loaded);
+        Status.Text = "Ponownie otwarto plik: " + DocumentPane.EncodingLabel(encoding);
+    }
+    private async Task<int> ChooseAsync(string title, string message, params string[] choices)
+    {
+        var dialog = CreateDialog(title, 460, 240);
+        dialog.CanResize = true; dialog.MinWidth = 320; dialog.MinHeight = 180;
+        var buttons = new WrapPanel { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
+        for (var index = 0; index < choices.Length; index++)
+        {
+            var result = index;
+            var button = new Button { Content = choices[index], Margin = new Avalonia.Thickness(4), MinHeight = 38 };
+            button.Click += (_, _) => dialog.Close(result); buttons.Children.Add(button);
+        }
+        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Margin = new Avalonia.Thickness(20) };
+        layout.Children.Add(new ScrollViewer { Content = new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap } });
+        Grid.SetRow(buttons, 1); layout.Children.Add(buttons); dialog.Content = layout;
+        // Native close button and Escape both cancel, never imply consent to discard.
+        dialog.KeyDown += (_, key) => { if (key.Key == Key.Escape) dialog.Close(-1); };
+        var resultTask = dialog.ShowDialog<int?>(this);
+        var value = await resultTask;
+        return value ?? -1;
+    }
+    private void ShowFind(object? sender, RoutedEventArgs e) => DocumentView.OpenSearch(false);
+    private void ShowEditorMenu(object? sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu();
+        void Add(string label, Action action) { var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); }
+        Add("Zapisz jako… (Ctrl+Shift+S)", () => _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } b) await SaveAsync(b, true); }));
+        menu.Items.Add(new Separator());
+        Add("Cofnij", () => DocumentView.Editor.Undo()); Add("Ponów", () => DocumentView.Editor.Redo());
+        Add("Wytnij", () => DocumentView.Editor.Cut()); Add("Kopiuj", () => DocumentView.Editor.Copy()); Add("Wklej", () => DocumentView.Editor.Paste()); Add("Zaznacz wszystko", () => DocumentView.Editor.SelectAll());
+        menu.Items.Add(new Separator());
+        Add("Zamień… (Ctrl+H)", () => DocumentView.OpenSearch(true));
+        Add("Przejdź do wiersza… (Ctrl+G)", () => _ = GoToLineAsync());
+        Add("Zawijanie linii", DocumentView.ToggleWrap); Add("Numery linii", DocumentView.ToggleLineNumbers);
+        Add("Powiększ (Ctrl++)", () => DocumentView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => DocumentView.ChangeZoom(-10));
+        Add("Czcionka…", () => _ = ChooseFontAsync());
+        menu.Open((Button)sender!);
+    }
+    private async Task GoToLineAsync()
+    {
+        var dialog = CreateDialog("Przejdź do wiersza", 340, 180);
+        var line = new NumericUpDown { Minimum = 1, Maximum = DocumentView.Editor.Document.LineCount, Value = DocumentView.Editor.TextArea.Caret.Line };
+        var go = new Button { Content = "Przejdź" }; go.Click += (_, _) => { DocumentView.Editor.ScrollToLine((int)(line.Value ?? 1)); DocumentView.Editor.TextArea.Caret.Line = (int)(line.Value ?? 1); dialog.Close(); DocumentView.Editor.Focus(); };
+        dialog.Content = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { line, go } }; await dialog.ShowDialog(this);
+    }
+    private async Task ChooseFontAsync()
+    {
+        var dialog = CreateDialog("Czcionka edytora", 380, 230);
+        var family = new TextBox { Text = DocumentView.Editor.FontFamily.Name, Watermark = "Nazwa czcionki" };
+        var size = new NumericUpDown { Minimum = 8, Maximum = 40, Value = (decimal)DocumentView.Editor.FontSize };
+        var apply = new Button { Content = "Zastosuj" }; apply.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(family.Text)) DocumentView.SetFont(family.Text, (double)(size.Value ?? 14)); dialog.Close(); };
+        dialog.Content = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { family, size, apply } }; await dialog.ShowDialog(this);
+    }
+}

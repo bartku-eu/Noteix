@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0-dev.1 — 2026-11-05
+
+Zakończenie etapu 2 — Edytor.
+
+- AvaloniaEdit 11.3.0, oddzielny projekt Noteix.Editor i testy buforów.
+- Nowe dokumenty, otwieranie, zapis i Zapisz jako, w tym ścieżki ze spacjami i Unicode oraz argumenty uruchomienia.
+- Ochrona niezapisanych zmian przy zamykaniu kart i aplikacji; anulowanie zamknięcia i blokowanie wyjścia po nieudanym zapisie.
+- UTF-8 z/bez BOM, UTF-16 LE/BE, Windows-1250, jawne ponowne otwieranie z wybranym kodowaniem i oznaczenie heurystycznego rozpoznania.
+- Zachowanie i jawna konwersja CRLF/LF/CR, również dokumentów z mieszanymi zakończeniami.
+- Zapis przez plik tymczasowy, sprawdzanie konfliktu z zewnętrznymi zmianami i zachowanie bufora po błędzie.
+- Podstawowe kolorowanie 10 formatów, numery linii dla kodu i strategie wcięć.
+- Pasek stanu z pozycją kursora, kodowaniem, liniami, językiem i zoomem.
+- Szukanie i zamiana z wielkością liter, całymi słowami oraz Regex.
+- Czcionka, rozmiar, zawijanie i ustawienie numerów linii zapamiętywane lokalnie.
+- Bufory zachowują Undo/Redo i kursor przy zmianie karty; ponowne otwieranie pliku wybiera istniejącą kartę.
+
 ## 0.1.0-dev.3 — 2026-11-05
 
 - Dostosowanie ekranu startowego do dostarczonej wizualizacji bez zmiany logo.

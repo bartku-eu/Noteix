@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Noteix.Core\Noteix.Core.csproj" />
+    <ProjectReference Include="..\Noteix.Editor\Noteix.Editor.csproj" />
   </ItemGroup>
 </Project>
 

@@ -1,30 +1,47 @@
 # Noteix
 
-Wersja **0.1.0-dev.3**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm.
+Wersja **0.2.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
 `dotnet run --project src/Noteix.Desktop`
 
-Gotowy build Debug: `src/Noteix.Desktop/bin/Debug/net10.0/Noteix.Desktop.exe`.
-Program wymaga zainstalowanego .NET 10; należy zachować pliki obok EXE.
+Build Debug: `src/Noteix.Desktop/bin/Debug/net10.0/Noteix.Desktop.exe`.
+Wymaga .NET 10; należy zachować pozostałe pliki obok EXE.
 
-## Dostępne funkcje — etap 1
+Można przekazać ścieżkę pliku jako argument, np.:
 
-- Ekran startowy z logo i pustymi listami ostatnich dokumentów.
-- Własna belka tytułowa, przeciąganie i maksymalizacja dwuklikiem.
-- Kolorowe ikony minimalizacji, maksymalizacji/przywracania i zamknięcia.
-- Dodawanie, wybieranie i zamykanie kart przestrzeni roboczych.
-- Po zamknięciu ostatniej karty powstaje nowa karta startowa.
-- Skróty Ctrl+T, Ctrl+W, Ctrl+Tab oraz Ctrl+Shift+Tab.
-- Motywy systemowy, jasny i ciemny, stosowane bez restartu.
-- Automatyczny zapis motywu do `%LOCALAPPDATA%/Noteix/settings.json`.
-- Okno „O aplikacji” z wersją pochodzącą z metadanych kompilacji.
-- Przewijany ekran startowy oraz zawijane kafelki przy małej szerokości.
+`dotnet run --project src/Noteix.Desktop -- "C:/Dokumenty/Moje notatki.txt"`
 
-Wygląd ekranu startowego zbliżono do makiety: jasna karta na pastelowej belce, przycisk dodawania obok kart, wyśrodkowane kafelki z ikonami konturowymi, subtelne obramowania i tło. Ustawienia oraz informacje o aplikacji są dostępne w prawym dolnym rogu.
+## Dostępne funkcje
 
-Kafelki otwierania i tworzenia plików są zapowiedziami kolejnych etapów; kliknięcie wyświetla informację w pasku stanu. Edytor i operacje na plikach nie są jeszcze dostępne.
+- Własna belka okna, karty przestrzeni roboczych i ekran startowy.
+- Nowe dokumenty, otwieranie, zapis i „Zapisz jako”. Plik wybrany na karcie startowej zastępuje ekran startowy; inny plik otwarty podczas edycji otrzymuje własną przestrzeń roboczą.
+- Edycja z Undo/Redo, wycinaniem, kopiowaniem, wklejaniem i zaznaczaniem.
+- Wskaźnik niezapisanych zmian; wybór Zapisz / Nie zapisuj / Anuluj przy zamykaniu karty lub aplikacji.
+- Zachowanie buforów, Undo/Redo i pozycji kursora przy przełączaniu kart. Ponowne otwarcie tego samego pliku wybiera istniejącą kartę.
+- UTF-8, UTF-8 BOM, UTF-16 LE/BE i Windows-1250. Symbol ≈ oznacza rozpoznanie heurystyczne. Kliknięcie kodowania pozwala zmienić kodowanie zapisu albo otworzyć plik ponownie z wybranym kodowaniem.
+- Zachowanie CRLF, LF, CR i mieszanych zakończeń linii. Kliknięcie informacji o liniach pozwala jawnie przekonwertować cały dokument.
+- Zapis przez plik tymczasowy z opróżnieniem buforów i zastąpieniem pliku docelowego. Konflikt z zewnętrzną modyfikacją albo usunięciem blokuje zapis i pozostawia edytowany tekst w pamięci.
+- Podstawowe kolorowanie HTML, CSS, JavaScript, JSON, C#, XML, YAML, Markdown, INI i SQL w jasnym i ciemnym motywie. TXT i LOG domyślnie bez składni i numerów linii.
+- Szukanie i zamiana, wielkość liter, całe słowa i wyrażenia regularne z limitem czasu wykonania.
+- Pasek stanu: wiersz, kolumna, kodowanie, zakończenia linii, język i zoom.
+- Menu „⋯”: Zapisz jako, operacje edycji, przejście do wiersza, zawijanie, numery linii, zoom i czcionka.
+- Automatyczny zapis motywu, czcionki, rozmiaru, zawijania i wyboru numerów linii do `%LOCALAPPDATA%/Noteix/settings.json`.
+
+## Skróty
+
+| Akcja | Skrót |
+| --- | --- |
+| Nowa karta startowa / nowy dokument | Ctrl+T / Ctrl+N |
+| Otwórz / zapisz / zapisz jako | Ctrl+O / Ctrl+S / Ctrl+Shift+S |
+| Zamknij kartę | Ctrl+W |
+| Następna / poprzednia karta | Ctrl+Tab / Ctrl+Shift+Tab |
+| Znajdź / zamień / przejdź do wiersza | Ctrl+F / Ctrl+H / Ctrl+G |
+| Cofnij / ponów | Ctrl+Z / Ctrl+Y |
+| Powiększ / pomniejsz | Ctrl++ / Ctrl+- |
+
+Foldery, sidebar, split, porównywanie i sesje są planowane w kolejnych etapach. Listy ostatnich plików i folderów nie są jeszcze zasilane historią. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 
@@ -32,5 +49,5 @@ Kafelki otwierania i tworzenia plików są zapowiedziami kolejnych etapów; klik
 
 `dotnet test Noteix.slnx -c Debug`
 
-Szczegóły i ograniczenia: [docs/VALIDATION.md](docs/VALIDATION.md).
+Szczegóły: [docs/VALIDATION.md](docs/VALIDATION.md).
 Repozytorium: https://github.com/baciany/Noteix (gałąź main).

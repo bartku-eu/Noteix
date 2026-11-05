@@ -1,11 +1,42 @@
 # Architektura
 
-Desktop: Avalonia 11.3.22 i MVVM z CommunityToolkit.Mvvm. MainWindowViewModel zarządza kolekcją przestrzeni roboczych i wyborem aktywnej karty. Każda karta ma osobną tożsamość nawet przy identycznej nazwie. Ostatnia zamykana karta zostaje zastąpiona kartą startową.
+## Warstwy
 
-Core: niezależne od UI modele przestrzeni roboczych, klasyfikowanie ścieżek i ustawienia. SettingsStore odczytuje JSON, wraca do ustawień domyślnych przy brakujących lub niepoprawnych danych i zapisuje przez tymczasowy plik w tym samym katalogu, po czym zastępuje plik docelowy. Błędy zapisu są pokazywane w oknie ustawień.
+- **Noteix.Core**: niezależne od UI ustawienia, kodowania/BOM, rozpoznawanie i konwersja zakończeń linii, odczyt/zapis plików, fingerprinty danych oraz wyszukiwanie i zamiana.
+- **Noteix.Editor**: bufor dokumentu AvaloniaEdit, historia Undo/Redo, stan modyfikacji, bazowa treść po zapisie, pozycja kursora/przewijania, rejestr buforów według pełnej ścieżki i definicje składni dla obu motywów.
+- **Noteix.Desktop**: Avalonia, modele przestrzeni roboczych, widoki, systemowe okna plików, dialogi ochrony danych i skróty klawiaturowe. DocumentPane prezentuje aktywny bufor; wybór innej karty podłącza istniejący TextDocument bez zerowania Undo.
+- **Noteix.Platform** zostanie wydzielony, kiedy pojawią się właściwe funkcje integracji systemowej. Obecnie nie ma rejestracji skojarzeń ani zmian rejestru.
 
-Widok obsługuje funkcje należące do okna: przeciąganie, minimalizację, maksymalizację, dialogi oraz zastosowanie motywu Avalonia. Numer wersji jest definiowany w Directory.Build.props, a UI odczytuje metadane zestawu.
+## Przestrzenie robocze
 
-Testy obejmują Core, modele widoku oraz okno uruchamiane na platformie Avalonia.Headless. Testy okna otrzymują osobny magazyn ustawień i nie zapisują preferencji użytkownika.
+Karta ma osobną tożsamość niezależnie od nazwy. Ekran startowy przekształca się w kartę dokumentu. Kolejny plik otwarty podczas pracy z pojedynczym plikiem otrzymuje własną przestrzeń. Ponowne otwarcie tego samego pliku aktywuje istniejący bufor i kartę. Przyszła karta folderu będzie zastępować dokument w aktywnym panelu, bez zagnieżdżonych kart plików.
 
-Kolejne etapy wydzielą Editor i Platform, gdy pojawi się ich logika. Jedna karta oznacza przestrzeń roboczą; folder nie będzie miał zagnieżdżonych kart plików. Bufory dokumentów będą współdzielone według kanonicznej ścieżki.
+DocumentRegistry używa pełnej ścieżki i porównania bez uwzględniania wielkości liter na Windows. Nie rozwiązuje jeszcze aliasów wynikających z dowiązań symbolicznych i hardlinków.
+
+## Odczyt i zapis
+
+TextCodec rozpoznaje BOM UTF-8 i UTF-16, a bez BOM próbuje ścisłego UTF-8, po czym Windows-1250. Rozpoznanie bez BOM jest oznaczane jako heurystyczne. Jawny wybór kodowania pozwala ponownie odczytać plik, również UTF-16 bez BOM. Nieprawidłowe sekwencje i znaki niemożliwe do zapisania w wybranym kodowaniu powodują błąd zamiast cichej utraty danych. UTF-32 i dane zawierające NUL są odrzucane.
+
+Oryginalna treść, w tym mieszane zakończenia linii, nie jest normalizowana przy zwykłym zapisie. Konwersja linii jest jawną, odwracalną operacją edycji.
+
+TextFileStore porównuje SHA-256 z danymi przy odczycie, zapisuje obok pliku docelowego tymczasowy plik, opróżnia bufory i ponownie sprawdza fingerprint. Dla istniejącego pliku używa File.Replace; nowy plik przenosi bez nadpisywania. Nieudany zapis nie zmienia bazowej treści bufora ani jego ścieżki. Odczyt/zapis dyskowy jest asynchroniczny; w trakcie operacji plikowych edytor jest tylko do odczytu. Zapis migawki nie usuwa stanu modyfikacji późniejszych zmian.
+
+Dwa sprawdzenia fingerprintu wykrywają typowe konflikty, ale nie stanowią transakcji z innymi procesami: pozostaje krótki wyścig między ostatnim sprawdzeniem i zastąpieniem pliku. Nie ma jeszcze aktywnego watchera ani mechanizmu odzyskiwania po awarii; są zaplanowane na etap 6.
+
+## Ochrona zmian
+
+Zamknięcie karty, aplikacji i ponowne odczytanie dokumentu przechodzą przez dialog Zapisz / Nie zapisuj / Anuluj. Zamknięcie dialogu krzyżykiem i Escape oznaczają anulowanie. Nieudany zapis lub konflikt pozostawia kartę i niezapisany tekst. Zapisz jako wymaga osobnego potwierdzenia zastąpienia istniejącego pliku; nie pozwala zastąpić bufora innej otwartej karty.
+
+## Edytor i zależności
+
+Avalonia 11.3.22 z AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm 8.2.1. Wybrana wersja [AvaloniaEdit](https://www.nuget.org/packages/Avalonia.AvaloniaEdit/11.3.0) wymaga Avalonia >=11.0.0 i została zweryfikowana kompilacją i testami z 11.3.22. Nie migrujemy teraz do linii Avalonia 12.
+
+Kolorowanie wykorzystuje niewielkie definicje XSHD dla 10 formatów, z osobnymi kolorami dla ciemnego motywu. To podstawowe wyróżnianie elementów składni, bez analizatora języka, IntelliSense i formatowania projektu. C# korzysta ze strategii wcięć AvaloniaEdit; inne formaty zachowują bazowe wcięcia.
+
+Wyszukiwanie obsługuje tekst dosłowny, całe słowa, wielkość liter i Regex z limitem 500 ms. Zamiana wszystkich wyników jest pojedynczą operacją Undo. Treść dopasowań regex jest obliczana w kontekście całego dokumentu, dzięki czemu działają kotwice i lookbehind.
+
+## Ustawienia i testy
+
+SettingsStore odczytuje JSON z wartościami domyślnymi dla brakujących/niepoprawnych danych. Zapisuje przez plik tymczasowy. Ustawienia edytora obejmują czcionkę, rozmiar, zawijanie oraz opcjonalne globalne nadpisanie numerów linii. Bez nadpisania numery są włączane dla kodu i wyłączane dla TXT/LOG. Zoom jest bieżącym stanem widoku.
+
+Wersja pochodzi z Directory.Build.props. Testy Core obejmują także integrację okna na Avalonia.Headless; testy Editor dotyczą buforów i kolorowania. Testy okna mają osobne magazyny ustawień i tymczasowe dokumenty, nie korzystają z danych użytkownika.

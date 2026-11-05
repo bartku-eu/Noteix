@@ -7,6 +7,10 @@ public enum AppTheme { System, Light, Dark }
 public sealed record AppSettings
 {
     public AppTheme Theme { get; init; } = AppTheme.System;
+    public string FontFamily { get; init; } = "Consolas, DejaVu Sans Mono, monospace";
+    public double FontSize { get; init; } = 14;
+    public bool WordWrap { get; init; }
+    public bool? LineNumbers { get; init; }
 }
 
 public sealed class SettingsStore(string path)
@@ -17,7 +21,11 @@ public sealed class SettingsStore(string path)
         try
         {
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Options);
-            return settings is not null && Enum.IsDefined(settings.Theme) ? settings : new();
+            return settings is not null && Enum.IsDefined(settings.Theme) ? settings with
+            {
+                FontFamily = string.IsNullOrWhiteSpace(settings.FontFamily) ? "Consolas, DejaVu Sans Mono, monospace" : settings.FontFamily,
+                FontSize = double.IsFinite(settings.FontSize) ? Math.Clamp(settings.FontSize, 8, 40) : 14
+            } : new();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }
     }

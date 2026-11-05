@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Noteix.Desktop.ViewModels"
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Noteix.Desktop.ViewModels" xmlns:views="using:Noteix.Desktop.Views"
  x:Class="Noteix.Desktop.Views.MainWindow" x:DataType="vm:MainWindowViewModel"
  Title="Noteix" Icon="/Assets/Noteix.ico" Width="900" Height="700" MinWidth="480" MinHeight="360"
  FontFamily="Segoe UI, Inter, sans-serif" Foreground="{DynamicResource Ink}"
@@ -51,9 +51,9 @@
  </Window.Styles>
  <Window.KeyBindings>
   <KeyBinding Gesture="Ctrl+T" Command="{Binding AddWorkspaceCommand}"/>
-  <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseWorkspaceCommand}" CommandParameter="{Binding SelectedWorkspace}"/>
+
  </Window.KeyBindings>
- <Grid RowDefinitions="48,*,34">
+ <Grid RowDefinitions="48,Auto,*,34">
   <Border Background="{DynamicResource TitleSurface}">
    <Grid ColumnDefinitions="118,*,132">
     <Border PointerPressed="TitlePressed" Background="Transparent"><StackPanel Orientation="Horizontal" Margin="14,0" Spacing="8" VerticalAlignment="Center"><Image Source="/Assets/Noteix.png" Width="27"/><TextBlock Text="Noteix" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/></StackPanel></Border>
@@ -79,15 +79,16 @@
     </StackPanel>
    </Grid>
   </Border>
-  <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+  <Border Grid.Row="1" IsVisible="{Binding !SelectedWorkspace.IsHome}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Hairline}" Padding="8,3"><DockPanel><StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4"><Button Classes="chrome" Content="＋" Click="NewDocument" ToolTip.Tip="Nowy plik (Ctrl+N)"/><Button Classes="chrome" Content="Otwórz" Click="OpenDocument" ToolTip.Tip="Otwórz plik (Ctrl+O)"/><Button Classes="chrome" Content="Zapisz" Click="SaveDocument" ToolTip.Tip="Zapisz (Ctrl+S)"/><Button Classes="chrome" Content="⋯" Click="ShowEditorMenu" ToolTip.Tip="Edycja i widok"/><Button Classes="chrome" Content="⌕" Click="ShowFind" ToolTip.Tip="Znajdź (Ctrl+F)"/></StackPanel><TextBlock Text="{Binding SelectedWorkspace.Buffer.Path}" VerticalAlignment="Center" Margin="12,0" FontSize="11" Foreground="{DynamicResource MutedInk}" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+  <ScrollViewer Name="HomeView" Grid.Row="2" IsVisible="{Binding SelectedWorkspace.IsHome}" HorizontalScrollBarVisibility="Disabled">
    <StackPanel MaxWidth="700" Margin="22,38,22,28" Spacing="30">
     <StackPanel HorizontalAlignment="Center" Spacing="8"><Image Source="/Assets/Noteix.png" Width="92" Height="92"/><TextBlock Text="Noteix" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/><TextBlock Text="Prosty, nowoczesny edytor tekstu." FontSize="13" HorizontalAlignment="Center"/></StackPanel>
     <WrapPanel HorizontalAlignment="Center">
-     <Button Classes="tile" AutomationProperties.Name="Nowy plik" Click="ShowPlannedFeature" Tag="2" ToolTip.Tip="Tworzenie plików będzie dostępne w etapie 2"><StackPanel Spacing="9">
+     <Button Classes="tile" AutomationProperties.Name="Nowy plik" Click="NewDocument" ToolTip.Tip="Nowy plik (Ctrl+N)"><StackPanel Spacing="9">
       <Path Width="29" Height="31" HorizontalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" StrokeThickness="1.6" Data="M 5,2 L 17,2 24,9 24,30 5,30 Z M 17,2 L 17,9 24,9"/>
       <TextBlock Classes="tileTitle" Text="Nowy plik"/><TextBlock Classes="caption" Text="Utwórz pusty plik"/>
      </StackPanel></Button>
-     <Button Classes="tile" AutomationProperties.Name="Otwórz plik" Click="ShowPlannedFeature" Tag="2" ToolTip.Tip="Otwieranie plików będzie dostępne w etapie 2"><StackPanel Spacing="9">
+     <Button Classes="tile" AutomationProperties.Name="Otwórz plik" Click="OpenDocument" ToolTip.Tip="Otwórz plik (Ctrl+O)"><StackPanel Spacing="9">
       <Path Width="29" Height="31" HorizontalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" StrokeThickness="1.6" Data="M 5,2 L 17,2 24,9 24,30 5,30 Z M 17,2 L 17,9 24,9 M 10,20 L 19,20 M 15,16 L 19,20 15,24"/>
       <TextBlock Classes="tileTitle" Text="Otwórz plik"/><TextBlock Classes="caption" Text="Wybierz plik z dysku"/>
      </StackPanel></Button>
@@ -99,7 +100,8 @@
     <Grid ColumnDefinitions="*,*" ColumnSpacing="30" Margin="29,0"><StackPanel Spacing="16"><TextBlock Text="Ostatnie pliki" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Brak ostatnich plików" Foreground="{DynamicResource MutedInk}" FontSize="12"/></StackPanel><StackPanel Grid.Column="1" Spacing="16"><TextBlock Text="Ostatnie foldery" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Brak ostatnich folderów" Foreground="{DynamicResource MutedInk}" FontSize="12"/></StackPanel></Grid>
    </StackPanel>
   </ScrollViewer>
-  <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="14,0,8,0">
+  <views:DocumentPane Name="DocumentView" Grid.Row="2" Buffer="{Binding SelectedWorkspace.Buffer}" IsVisible="{Binding !SelectedWorkspace.IsHome}"/>
+  <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="14,0,8,0">
    <Grid ColumnDefinitions="*,Auto,Auto"><TextBlock Name="Status" FontSize="11" Foreground="{DynamicResource MutedInk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/><Button Name="AboutButton" Grid.Column="1" Classes="chrome footer" Content="ⓘ" Click="ShowAbout" ToolTip.Tip="O aplikacji" AutomationProperties.Name="O aplikacji"/><Button Name="SettingsButton" Grid.Column="2" Classes="chrome footer" Content="⚙" Click="ShowSettings" ToolTip.Tip="Ustawienia" AutomationProperties.Name="Ustawienia"/></Grid>
   </Border>
  </Grid>

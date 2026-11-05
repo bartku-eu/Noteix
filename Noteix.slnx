@@ -2,8 +2,10 @@
   <Folder Name="/src/">
     <Project Path="src/Noteix.Core/Noteix.Core.csproj" />
     <Project Path="src/Noteix.Desktop/Noteix.Desktop.csproj" />
+    <Project Path="src/Noteix.Editor/Noteix.Editor.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Noteix.Core.Tests/Noteix.Core.Tests.csproj" />
+    <Project Path="tests/Noteix.Editor.Tests/Noteix.Editor.Tests.csproj" />
   </Folder>
 </Solution>

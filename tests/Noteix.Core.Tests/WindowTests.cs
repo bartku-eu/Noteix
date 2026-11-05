@@ -14,6 +14,7 @@ using Noteix.Desktop.Views;
 [assembly: AvaloniaTestApplication(typeof(Noteix.Core.Tests.TestAppBuilder))]
 
 namespace Noteix.Core.Tests;
+
 public static class TestAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
@@ -46,7 +47,10 @@ public sealed class WindowTests
     }
 
     [AvaloniaTheory]
-    [InlineData(100)] [InlineData(125)] [InlineData(150)] [InlineData(200)]
+    [InlineData(100)]
+    [InlineData(125)]
+    [InlineData(150)]
+    [InlineData(200)]
     public void WindowControlsRemainInsideLogicalViewport(int scalePercent)
     {
         var window = CreateWindow();
@@ -87,9 +91,14 @@ public sealed class WindowTests
             Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Application.Current!.RequestedThemeVariant);
             Assert.Equal(AppTheme.Dark, store.Load().Theme);
             dialog.Close();
+            var pane = window.FindControl<DocumentPane>("DocumentView")!;
+            pane.SetFont("Consolas", 18);
+            pane.ToggleWrap();
             window.Close();
             var restored = new MainWindow(new SettingsStore(Path.Combine(directory, "settings.json")));
             Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Application.Current.RequestedThemeVariant);
+            Assert.Equal(18, restored.FindControl<DocumentPane>("DocumentView")!.Editor.FontSize);
+            Assert.True(restored.FindControl<DocumentPane>("DocumentView")!.Editor.WordWrap);
             restored.Close();
         }
         finally
@@ -97,6 +106,137 @@ public sealed class WindowTests
             window.Close();
             if (Directory.Exists(directory)) Directory.Delete(directory, true);
         }
+    }
+
+    [AvaloniaFact]
+    public async Task EditingAndSavingExistingUnicodePathPreservesEncoding()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "Noteix-ui-" + Guid.NewGuid()); Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "żółte notatki.txt");
+        await File.WriteAllBytesAsync(path, TextCodec.Encode("Pierwszy\r\n", TextEncoding.Utf16LE));
+        var window = CreateWindow(); window.Show();
+        var vm = (MainWindowViewModel)window.DataContext!;
+        try
+        {
+            await window.OpenPathAsync(path);
+            Assert.Single(vm.Workspaces);
+            var pane = window.FindControl<DocumentPane>("DocumentView")!;
+            Assert.False(pane.Editor.ShowLineNumbers);
+            pane.Editor.Document.Insert(pane.Editor.Document.TextLength, "Zażółć\r\n");
+            Assert.Contains("•", vm.SelectedWorkspace!.Title);
+            window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.Control);
+            for (var i = 0; i < 100 && vm.SelectedWorkspace.Buffer!.IsModified; i++) await Task.Delay(10);
+            Assert.False(vm.SelectedWorkspace.Buffer!.IsModified);
+            Assert.Equal(TextCodec.Encode("Pierwszy\r\nZażółć\r\n", TextEncoding.Utf16LE), await File.ReadAllBytesAsync(path));
+            await window.OpenPathAsync(path); Assert.Single(vm.Workspaces);
+        }
+        finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); Directory.Delete(directory, true); }
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingDirtyTabCanBeCancelledOrDiscarded()
+    {
+        var window = CreateWindow(); window.Show();
+        var vm = (MainWindowViewModel)window.DataContext!;
+        try
+        {
+            window.KeyPressQwerty(PhysicalKey.N, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.N, RawInputModifiers.Control);
+            Assert.Single(vm.Workspaces);
+            var original = vm.SelectedWorkspace!;
+            original.Buffer!.Document.Text = "Niezapisany tekst";
+            window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            var dialog = Assert.Single(window.OwnedWindows);
+            dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Anuluj").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Task.Delay(20);
+            Assert.Same(original, vm.SelectedWorkspace);
+            Assert.True(original.Buffer.IsModified);
+            window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            dialog = Assert.Single(window.OwnedWindows);
+            dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Nie zapisuj").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Task.Delay(20);
+            Assert.Single(vm.Workspaces); Assert.True(vm.SelectedWorkspace!.IsHome);
+        }
+        finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task NativeDialogCloseCancelsApplicationExit()
+    {
+        var window = CreateWindow(); window.Show(); var vm = (MainWindowViewModel)window.DataContext!;
+        try
+        {
+            vm.OpenDocument(new Noteix.Editor.DocumentBuffer()); vm.SelectedWorkspace!.Buffer!.Document.Text = "keep";
+            window.Close(); Assert.True(window.IsVisible);
+            Assert.Single(window.OwnedWindows).Close(); await Task.Delay(20);
+            Assert.True(window.IsVisible); Assert.Equal("keep", vm.SelectedWorkspace.Buffer.Document.Text);
+            window.Close();
+            Assert.Single(window.OwnedWindows).GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Nie zapisuj").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Task.Delay(20); Assert.False(window.IsVisible);
+        }
+        finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task SavingFromClosePromptWritesBeforeClosingTab()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "Noteix-ui-" + Guid.NewGuid()); Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "close.txt"); await File.WriteAllTextAsync(path, "before");
+        var window = CreateWindow(); window.Show(); var vm = (MainWindowViewModel)window.DataContext!;
+        try
+        {
+            await window.OpenPathAsync(path); vm.SelectedWorkspace!.Buffer!.Document.Text = "saved on close";
+            window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control); window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            Assert.Single(window.OwnedWindows).GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Zapisz").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            for (var i = 0; i < 100 && vm.SelectedWorkspace?.IsHome != true; i++) await Task.Delay(10);
+            Assert.True(vm.SelectedWorkspace!.IsHome); Assert.Equal("saved on close", await File.ReadAllTextAsync(path));
+        }
+        finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); Directory.Delete(directory, true); }
+    }
+
+    [AvaloniaFact]
+    public async Task ConflictDuringCloseKeepsDirtyDocumentOpen()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "Noteix-ui-" + Guid.NewGuid()); Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "conflict.txt"); await File.WriteAllTextAsync(path, "before");
+        var window = CreateWindow(); window.Show(); var vm = (MainWindowViewModel)window.DataContext!;
+        try
+        {
+            await window.OpenPathAsync(path); var original = vm.SelectedWorkspace!; original.Buffer!.Document.Text = "mine";
+            await File.WriteAllTextAsync(path, "external");
+            window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control); window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            Assert.Single(window.OwnedWindows).GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Zapisz").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            for (var i = 0; i < 100 && !window.OwnedWindows.Any(w => w.Title == "Nie udało się wykonać operacji"); i++) await Task.Delay(10);
+            var error = Assert.Single(window.OwnedWindows);
+            Assert.Equal("Nie udało się wykonać operacji", error.Title); error.Close(); await Task.Delay(20);
+            Assert.Same(original, vm.SelectedWorkspace); Assert.True(original.Buffer.IsModified);
+            Assert.Equal("external", await File.ReadAllTextAsync(path));
+        }
+        finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); Directory.Delete(directory, true); }
+    }
+
+    [AvaloniaFact]
+    public async Task SwitchingDocumentsPreservesUndoAndCursor()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "Noteix-ui-" + Guid.NewGuid()); Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "example.cs"); await File.WriteAllTextAsync(path, "class Example {}\n");
+        var window = CreateWindow(); window.Show(); var vm = (MainWindowViewModel)window.DataContext!;
+        try
+        {
+            await window.OpenPathAsync(path);
+            var first = vm.SelectedWorkspace;
+            var pane = window.FindControl<DocumentPane>("DocumentView")!;
+            Assert.True(pane.Editor.ShowLineNumbers); Assert.NotNull(pane.Editor.SyntaxHighlighting);
+            pane.Editor.Document.Insert(0, "// change\n"); pane.Editor.CaretOffset = 5;
+            vm.OpenDocument(new Noteix.Editor.DocumentBuffer());
+            vm.SelectedWorkspace = first;
+            Assert.Equal(5, pane.Editor.CaretOffset); Assert.StartsWith("// change", pane.Editor.Text);
+            pane.Editor.Undo(); Assert.False(first!.Buffer!.IsModified);
+        }
+        finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); Directory.Delete(directory, true); }
     }
 
     [AvaloniaFact]

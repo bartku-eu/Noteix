@@ -1,29 +1,50 @@
-# Weryfikacja 0.1.0-dev.3
+# Weryfikacja 0.2.0-dev.1
 
 Data: 2026-11-05. Windows 11, .NET SDK 10.0.403. Build Debug framework-dependent, net10.0.
 
-## Automatyczne testy
+## Wynik
 
-21 przypadków: 21 zaliczonych, 0 niezaliczonych.
+Kompilacja: 0 błędów, 0 ostrzeżeń.
+78 testów: 78 zaliczonych, 0 niezaliczonych, 0 pominiętych.
 
-- Rozpoznawanie ścieżek (w tym Unicode i spacje) oraz brakującej ścieżki.
-- Tożsamość kart o tej samej nazwie, zamykanie aktywnej i nieaktywnej karty oraz ostatniej karty.
-- Zapis i ponowny odczyt wszystkich trzech motywów, zastępowanie istniejących ustawień, brak pliku i niepoprawny JSON.
-- Skróty dodawania, przełączania i zamykania kart w uruchomionym oknie headless.
-- Zastosowanie motywu przez okno ustawień i przywrócenie go po utworzeniu nowego okna.
-- Widoczność kontrolek okna przy 21 kartach i logicznych rozmiarach odpowiadających ekranowi 1280x800 ze skalowaniem 100%, 125%, 150% i 200%.
-- Poprawna wersja w oknie „O aplikacji”.
+- Noteix.Core.Tests: 59 przypadków (logika plików i wyszukiwania, ustawienia, karty oraz integracja okna headless).
+- Noteix.Editor.Tests: 19 przypadków (bufory, Undo/Redo, rejestr ścieżek i kolorowanie).
 
-Testy logicznych rozmiarów nie emulują natywnego renderowania DPI systemu Windows.
+## Automatyczne przypadki plików i edycji
 
-## Sprawdzenie natywnego interfejsu
+- Wszystkie 5 kodowań: polskie znaki, BOM, ponowne kodowanie tych samych bajtów.
+- Pusty plik, dwumilionowy pojedynczy wiersz, nieprawidłowy UTF-8/UTF-16, NUL i znak niemożliwy do zapisania w Windows-1250.
+- CRLF, LF, CR i mieszane zakończenia; jawna konwersja i cofnięcie konwersji.
+- Odczyt/zapis w ścieżce Unicode, zachowanie BOM i mieszanych linii, sprzątanie plików tymczasowych.
+- Zewnętrzna zmiana, usunięcie pliku, plik tylko do odczytu i istniejący cel bez zatwierdzonego fingerprintu: zapis nie niszczy danych.
+- Undo powraca do czystego stanu, Redo odtwarza zmianę. Migawka zapisu nie oznacza późniejszych zmian jako zapisane.
+- Wspólny bufor dla tej samej pełnej ścieżki i aktualizacja rejestru po Zapisz jako.
+- Wyszukiwanie z zawijaniem, wielkością liter, całymi słowami Unicode, Regex, grupami i lookbehind. Dosłowny znak dolara w zamianie nie jest traktowany jako grupa Regex.
+- Definicje i rzeczywiste wyróżnianie tekstu dla wszystkich 10 formatów w obu paletach; TXT/LOG bez kolorowania.
 
-W wersji dev.3 uruchomiono aplikację i porównano ekran startowy z dostarczoną makietą. Potwierdzono jasną aktywną kartę, sąsiadujący przycisk dodawania, pastelową belkę, usunięcie dodatkowego paska, wyśrodkowane kafelki z ikonami konturowymi i przyciski ustawień w stopce. Logo zachowano. Ponownie uruchomiono istniejący komplet 21 testów.
+## Integracja okna (Avalonia.Headless)
 
-Weryfikacja funkcjonalna fundamentu wykonana w wersji dev.2:
+- Utworzenie dokumentu na karcie startowej, otwieranie i zapis istniejącego pliku ze spacjami/Unicode przy zachowaniu UTF-16 LE.
+- Ponowne otwarcie tego samego pliku wybiera kartę zamiast tworzenia kopii.
+- Przełączanie dokumentów zachowuje kursor, zmodyfikowany tekst i historię Undo. Dla kodu włączone numery i składnia.
+- Zapisz / Nie zapisuj / Anuluj przy zamykaniu karty. Zapis z dialogu zamknięcia trafia na dysk przed usunięciem karty.
+- Zamknięcie dialogu krzyżykiem anuluje zamknięcie aplikacji. Odrzucenie zmian pozwala zamknąć aplikację.
+- Konflikt podczas zapisu z dialogu zamknięcia pokazuje błąd, zachowuje kartę i bufor oraz nie nadpisuje zewnętrznej treści.
+- Zapis/przywrócenie motywu, czcionki, rozmiaru i zawijania; poprawna wersja w informacjach o aplikacji.
+- Regresja skrótów i układu belki przy 21 kartach, w logicznych rozmiarach odpowiadających ekranowi 1280x800 przy 100%, 125%, 150% i 200%.
 
-Uruchomiono i obejrzano ekran startowy, dodano i zamknięto kartę, otwarto ustawienia i okno „O aplikacji”. Sprawdzono maksymalizację przyciskiem oraz przywrócenie dwuklikiem belki. Zmniejszono okno do około 623x523: kafelki zawijają się, pojawia się pionowe przewijanie, kontrolki belki pozostają dostępne. Sprawdzono zamknięcie aplikacji.
+## Test natywnej aplikacji Windows
 
-## Pozostałe ograniczenia
+Utworzono wyłącznie tymczasowe pliki próbne. Uruchomiono program z argumentem ścieżki HTML ze spacjami i polskimi znakami. Obejrzano kod ze składnią i numerami linii, wpisano komentarz, sprawdzono znacznik zmian na karcie, zapisano przez przycisk Zapisz i odczytano plik z dysku. Potwierdzono nową treść i zachowany BOM UTF-8.
 
-Fizyczny Surface Go 2 i dotyk nie były testowane. Natywne renderowanie przy wszystkich czterech ustawieniach DPI, przeciąganie między monitorami oraz obsługa gestów wymagają późniejszej weryfikacji. Bieżące testy nie obejmują edycji, plików, sesji ani splitu, które są zakresem następnych etapów.
+Wyszukano tekst „Zażółć” i sprawdzono zaznaczenie w kodzie, komunikat Znaleziono oraz pozycję kursora. Utworzono nowy dokument przez Ctrl+N, wpisano polski tekst i zapisano przez systemowe okno Zapisz jako. Ponowny odczyt pliku potwierdził dokładną treść. Zamknięto aplikację po zapisaniu dokumentów.
+
+Nie deklarujemy pełnej ręcznej weryfikacji wszystkich okien i kombinacji opcji; powyższe testy są uzupełnione testami automatycznymi.
+
+## Granice bieżącej weryfikacji
+
+- Testy logicznych rozmiarów nie emulują natywnego DPI. Surface Go 2, dotyk i przenoszenie między monitorami wymagają późniejszego sprawdzenia.
+- Konflikt sprawdzany jest przy zapisie; nie ma jeszcze aktywnego monitora zmian, sesji i odzyskiwania po awarii.
+- Nie wykonano obciążeniowego testu bardzo dużych plików ani wielogodzinnego testu pamięci. Powyżej 20 MB aplikacja prosi o potwierdzenie otwarcia.
+- Nie przygotowano instalatora, self-contained ani kompilacji Linux.
+- Kolorowanie jest podstawowe; nie obejmuje pełnej semantyki każdego języka. UTF-32 pozostaje nieobsługiwane.
