@@ -9,6 +9,7 @@ public sealed record AppSettings
     public AppTheme Theme { get; init; } = AppTheme.System;
     public string FontFamily { get; init; } = "Consolas, DejaVu Sans Mono, monospace";
     public double FontSize { get; init; } = 14;
+    public bool Minimap { get; init; }
     public bool WordWrap { get; init; }
     public bool? LineNumbers { get; init; }
 }

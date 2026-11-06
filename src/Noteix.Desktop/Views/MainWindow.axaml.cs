@@ -19,11 +19,16 @@ public partial class MainWindow : Window
         this.settingsStore = settingsStore;
         InitializeComponent();
         InitializeEditorIntegration();
+        var statusPanel = DocumentView.DetachStatus();
+        UnifiedStatus.Content = statusPanel;
+        SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);
+        Classes.Set("compact", Width < 1120);
         settings = settingsStore.Load();
         DocumentView.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
+        DocumentView.SetMinimap(settings.Minimap);
         DocumentView.PreferencesChanged += () =>
         {
-            settings = settings with { FontFamily = DocumentView.Editor.FontFamily.Name, FontSize = DocumentView.BaseFontSize, WordWrap = DocumentView.Editor.WordWrap, LineNumbers = DocumentView.LineNumbersOverride };
+            settings = settings with { FontFamily = DocumentView.Editor.FontFamily.Name, FontSize = DocumentView.BaseFontSize, WordWrap = DocumentView.Editor.WordWrap, LineNumbers = DocumentView.LineNumbersOverride, Minimap = DocumentView.MinimapEnabled };
             try { settingsStore.Save(settings); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status.Text = "Nie udało się zapisać ustawień edytora: " + ex.Message; }
         };

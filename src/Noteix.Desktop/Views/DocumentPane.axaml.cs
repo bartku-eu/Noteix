@@ -29,6 +29,11 @@ public partial class DocumentPane : UserControl
     public DocumentPane()
     {
         InitializeComponent();
+        Overview.Attach(TextEditor);
+        Query.TextChanged += (_, _) => ScheduleMarkers();
+        CaseSensitive.IsCheckedChanged += (_, _) => ScheduleMarkers();
+        WholeWord.IsCheckedChanged += (_, _) => ScheduleMarkers();
+        UseRegex.IsCheckedChanged += (_, _) => ScheduleMarkers();
         TextEditor.TextArea.Caret.PositionChanged += (_, _) => UpdateStatus();
         ActualThemeVariantChanged += (_, _) => ApplyHighlighting();
         KeyDown += (_, e) =>
@@ -60,6 +65,7 @@ public partial class DocumentPane : UserControl
     {
         if (e.PropertyName is nameof(DocumentBuffer.Path) or nameof(DocumentBuffer.IsCode)) { TextEditor.ShowLineNumbers = LineNumbersOverride ?? Buffer?.IsCode ?? false; ApplyHighlighting(); }
         UpdateStatus();
+        ScheduleMarkers();
     }
     private void ApplyHighlighting()
     {
@@ -81,12 +87,12 @@ public partial class DocumentPane : UserControl
     public void OpenSearch(bool replace)
     {
         previousMatch = null;
-        SearchBar.IsVisible = true; ReplaceRow.IsVisible = replace;
+        SearchBar.IsVisible = true; ScheduleMarkers(); ReplaceRow.IsVisible = replace;
         if (TextEditor.SelectionLength > 0 && !TextEditor.SelectedText.Contains('\n')) Query.Text = TextEditor.SelectedText;
         Query.Focus(); Query.SelectAll();
     }
     private void SearchKey(object? sender, KeyEventArgs e) { if (e.Key == Key.Enter) { FindNext(sender, e); e.Handled = true; } else if (e.Key == Key.Escape) { HideSearch(sender, e); e.Handled = true; } }
-    private void HideSearch(object? sender, RoutedEventArgs e) { SearchBar.IsVisible = false; TextEditor.Focus(); }
+    private void HideSearch(object? sender, RoutedEventArgs e) { SearchBar.IsVisible = false; Overview.SetMatches([]); TextEditor.Focus(); }
     private void FindNext(object? sender, RoutedEventArgs e)
     {
         try
@@ -155,4 +161,35 @@ public partial class DocumentPane : UserControl
     public void SetFont(string family, double size) { TextEditor.FontFamily = new Avalonia.Media.FontFamily(family); baseSize = size; ChangeZoom(0); PreferencesChanged?.Invoke(); }
     public void ToggleWrap() { TextEditor.WordWrap = !TextEditor.WordWrap; PreferencesChanged?.Invoke(); }
     public void ToggleLineNumbers() { TextEditor.ShowLineNumbers = !TextEditor.ShowLineNumbers; LineNumbersOverride = TextEditor.ShowLineNumbers; PreferencesChanged?.Invoke(); }
+
+    public bool MinimapEnabled { get; private set; }
+    public void SetMinimap(bool enabled) { MinimapEnabled = enabled; Overview.ShowText = enabled; }
+    public void ToggleMinimap() { SetMinimap(!MinimapEnabled); PreferencesChanged?.Invoke(); }
+    public Control DetachStatus()
+    {
+        PaneRoot.Children.Remove(StatusPanel);
+        StatusPanel.IsVisible = true;
+        StatusPanel.BorderThickness = new Thickness(0);
+        return StatusPanel;
+    }
+    private Avalonia.Threading.DispatcherTimer? markerTimer;
+    private void ScheduleMarkers()
+    {
+        markerTimer ??= new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+        markerTimer.Tick -= RefreshMarkers;
+        markerTimer.Tick += RefreshMarkers;
+        markerTimer.Stop(); markerTimer.Start();
+    }
+    private void RefreshMarkers(object? sender, EventArgs e)
+    {
+        markerTimer?.Stop();
+        if (!SearchBar.IsVisible || string.IsNullOrEmpty(Query.Text)) { Overview.SetMatches([]); return; }
+        try
+        {
+            var matches = TextSearch.All(TextEditor.Text, Query.Text, Options);
+            Overview.SetMatches(matches.Select(m => TextEditor.Document.GetLineByOffset(m.Offset).LineNumber).Distinct().ToArray());
+            SearchStatus.Text = $"Wyniki: {matches.Count}";
+        }
+        catch (Exception ex) when (ex is ArgumentException or RegexMatchTimeoutException) { Overview.SetMatches([]); SearchStatus.Text = "Sprawdź wyrażenie wyszukiwania."; }
+    }
 }

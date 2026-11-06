@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.2.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.2.0-dev.2**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -26,8 +26,10 @@ Można przekazać ścieżkę pliku jako argument, np.:
 - Podstawowe kolorowanie HTML, CSS, JavaScript, JSON, C#, XML, YAML, Markdown, INI i SQL w jasnym i ciemnym motywie. TXT i LOG domyślnie bez składni i numerów linii.
 - Szukanie i zamiana, wielkość liter, całe słowa i wyrażenia regularne z limitem czasu wykonania.
 - Pasek stanu: wiersz, kolumna, kodowanie, zakończenia linii, język i zoom.
-- Menu „⋯”: Zapisz jako, operacje edycji, przejście do wiersza, zawijanie, numery linii, zoom i czcionka.
+- Menu hamburgera: Zapisz jako, operacje edycji, przejście do wiersza, zawijanie, numery linii, zoom i czcionka.
 - Automatyczny zapis motywu, czcionki, rozmiaru, zawijania i wyboru numerów linii do `%LOCALAPPDATA%/Noteix/settings.json`.
+
+Szczegóły 12 poprawek interfejsu, opcjonalnej minimapy i znaczników wyszukiwania: [docs/UI_REFINEMENTS.md](docs/UI_REFINEMENTS.md).
 
 ## Skróty
 

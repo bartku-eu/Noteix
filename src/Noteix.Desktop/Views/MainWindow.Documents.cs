@@ -155,20 +155,32 @@ public partial class MainWindow
         return value ?? -1;
     }
     private void ShowFind(object? sender, RoutedEventArgs e) => DocumentView.OpenSearch(false);
+    private void ToolbarAction(object? sender, RoutedEventArgs e)
+    {
+        if (ioBusy) return;
+        switch ((sender as Button)?.Tag as string)
+        {
+            case "Otwórz": OpenDocument(sender, e); break;
+            case "Zapisz": SaveDocument(sender, e); break;
+            case "Zapisz jako": _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is {} b) await SaveAsync(b, true); }); break;
+            case "Cofnij": DocumentView.Editor.Undo(); break;
+            case "Ponów": DocumentView.Editor.Redo(); break;
+            case "Kopiuj": DocumentView.Editor.Copy(); break;
+            case "Wklej": DocumentView.Editor.Paste(); break;
+            case "Wytnij": DocumentView.Editor.Cut(); break;
+            case "Zamień": DocumentView.OpenSearch(true); break;
+        }
+    }
     private void ShowEditorMenu(object? sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu();
         void Add(string label, Action action) { var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); }
-        Add("Zapisz jako… (Ctrl+Shift+S)", () => _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } b) await SaveAsync(b, true); }));
-        menu.Items.Add(new Separator());
-        Add("Cofnij", () => DocumentView.Editor.Undo()); Add("Ponów", () => DocumentView.Editor.Redo());
-        Add("Wytnij", () => DocumentView.Editor.Cut()); Add("Kopiuj", () => DocumentView.Editor.Copy()); Add("Wklej", () => DocumentView.Editor.Paste()); Add("Zaznacz wszystko", () => DocumentView.Editor.SelectAll());
-        menu.Items.Add(new Separator());
-        Add("Zamień… (Ctrl+H)", () => DocumentView.OpenSearch(true));
         Add("Przejdź do wiersza… (Ctrl+G)", () => _ = GoToLineAsync());
         Add("Zawijanie linii", DocumentView.ToggleWrap); Add("Numery linii", DocumentView.ToggleLineNumbers);
         Add("Powiększ (Ctrl++)", () => DocumentView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => DocumentView.ChangeZoom(-10));
+        Add("Minimapa dokumentu — włącz/wyłącz", DocumentView.ToggleMinimap);
         Add("Czcionka…", () => _ = ChooseFontAsync());
+        menu.Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedRight;
         menu.Open((Button)sender!);
     }
     private async Task GoToLineAsync()

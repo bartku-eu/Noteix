@@ -1,0 +1,24 @@
+# Poprawki interfejsu — 0.2.0-dev.2 (2026-11-06)
+
+Wdrożono listę 12 punktów zgłoszoną przez użytkownika:
+
+1. Usunięto przycisk nowego dokumentu obok Otwórz. Dodawanie karty pozostaje na belce; nowy dokument jest dostępny przez Ctrl+N i kafelek na stronie głównej.
+2. Otwórz i Zapisz mają konturowe ikony.
+3. Zapisz jako, Cofnij, Ponów, Kopiuj, Wklej, Wytnij i Zamień są na pasku. Poniżej szerokości 1120 DIP opisy znikają; pozostają ikony i tooltipy. Pasek może zawijać się przy skrajnie małej szerokości.
+4. Ikony mają wspólne rozmiary, wyśrodkowanie i odstępy od opisów.
+5. Kontrolki pozycji, kodowania, linii, języka i zoomu przeniesiono do wspólnej dolnej belki. Komunikaty operacji nadal są dostępne w ukrytym polu Status, nie zajmują drugiego wiersza w edytorze.
+6. Menu ma ikonę hamburgera po prawej, obok wyszukiwania. Usunięto z menu powtórzenia akcji przeniesionych na pasek; dodano odstępy, narożniki i wyrównanie popupu do prawej krawędzi przycisku.
+7. Belka okna ma 42 zamiast 48 DIP.
+8. Zamknięcie i dodawanie kart mają mniejsze obszary hover i wyrównanie w pionie.
+9. Nagłówki i tekst pustych list ostatnich plików/folderów są wyśrodkowane.
+10. Paski przewijania mają 18 DIP i wyłączone automatyczne chowanie; są dostępne korytarze do klikania stronami i uchwyty.
+11. Opcjonalna minimapa jest przełączana w menu i zapamiętywana w ustawieniach. Pokazuje monochromatyczną miniaturę tekstu i obszar widoku; kliknięcie lub przeciągnięcie przenosi widok. Złote znaczniki po prawej oznaczają wyniki wyszukiwania także przy wyłączonej minimapie. Wyniki korzystają z opcji wielkości liter, całych słów i Regex. Limit 10000 dopasowań chroni interfejs przed nadmierną liczbą znaczników. Widok próbuje tekst w zależności od wysokości, nie rysuje wszystkich wierszy ogromnego dokumentu.
+12. Wyszukiwanie jest panelem nad edytorem: zaokrąglone rogi, cień, margines od krawędzi, spójne pola i przyciski. Escape zamyka panel.
+
+## Weryfikacja
+
+Build Debug: bez błędów i ostrzeżeń. 81 testów: 81 zaliczonych (62 Core/integracja, 19 Editor). Dodano testy wariantów 640/1280 DIP, liczby i zakresu akcji paska, pojedynczego rodzica dolnych kontrolek, przełączania minimapy i wszystkich dopasowań wyszukiwania.
+
+Obejrzano natywny edytor z plikiem C#, ikonami na pasku, grubszymi paskami przewijania i jedną dolną belką. Po tym sprawdzeniu dopracowano położenie/zakres menu i styl kontrolek dolnej belki; końcowy kod skompilowano i przetestowano ponownie.
+
+Minimapa jest pierwszą wersją, nie pełną kopią VS Code: nie ma miniaturowego kolorowania składni. Nie wykonano pełnego testu dotykowego ani wizualnego wszystkich kombinacji DPI, minimapy i wyszukiwania. Znaczniki pojawiają się po krótkiej przerwie (200 ms) od zmiany zapytania/opcji lub treści.

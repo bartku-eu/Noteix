@@ -12,6 +12,17 @@ public static class TextSearch
         if (options.WholeWord) pattern = @"(?<!\w)(?:" + pattern + @")(?!\w)";
         return new Regex(pattern, RegexOptions.CultureInvariant | (options.MatchCase ? RegexOptions.None : RegexOptions.IgnoreCase), TimeSpan.FromMilliseconds(500));
     }
+    public static IReadOnlyList<TextMatch> All(string text, string query, SearchOptions options)
+    {
+        var results = new List<TextMatch>();
+        var pattern = Pattern(query, options);
+        foreach (Match match in pattern.Matches(text))
+        {
+            results.Add(new(match.Index, match.Length));
+            if (results.Count >= 10000) break;
+        }
+        return results;
+    }
     public static TextMatch? Next(string text, string query, int start, SearchOptions options)
     {
         var regex = Pattern(query, options);
