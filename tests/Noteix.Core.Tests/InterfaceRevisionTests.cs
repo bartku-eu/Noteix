@@ -24,7 +24,14 @@ public sealed class InterfaceRevisionTests
             Assert.DoesNotContain(tools.Children.OfType<Button>(), b => b.Tag as string == "Nowy plik");
             Assert.NotNull(window.FindControl<ContentControl>("UnifiedStatus")!.Content);
             var pane = window.FindControl<DocumentPane>("DocumentView")!;
-            pane.SetMinimap(true); Assert.True(pane.MinimapEnabled);
+            ((MainWindowViewModel)window.DataContext!).OpenDocument(new Noteix.Editor.DocumentBuffer());
+            window.UpdateLayout();
+            var editorWidth = pane.Editor.Bounds.Width;
+            pane.SetMinimap(true); window.UpdateLayout(); Assert.True(pane.MinimapEnabled);
+            Assert.Equal(editorWidth, pane.Editor.Bounds.Width);
+            Assert.True(pane.FindControl<Border>("FloatingOverview")!.IsVisible);
+            Assert.NotNull(pane.FindControl<ExperimentalAcrylicBorder>("MinimapGlass")!.Material);
+            Assert.Equal(window.OffScreenMargin, window.FindControl<Grid>("WindowLayout")!.Margin);
             Assert.Equal(110, pane.FindControl<DocumentOverview>("Overview")!.Width);
             pane.ToggleMinimap(); Assert.False(pane.MinimapEnabled);
         }

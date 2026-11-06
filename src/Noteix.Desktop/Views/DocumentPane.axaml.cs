@@ -30,12 +30,16 @@ public partial class DocumentPane : UserControl
     {
         InitializeComponent();
         Overview.Attach(TextEditor);
+        SearchOverview.Attach(TextEditor);
+        SizeChanged += (_, _) => PositionOverview();
+        SearchBar.SizeChanged += (_, _) => PositionOverview();
+        SearchBar.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) Avalonia.Threading.Dispatcher.UIThread.Post(PositionOverview); };
         Query.TextChanged += (_, _) => ScheduleMarkers();
         CaseSensitive.IsCheckedChanged += (_, _) => ScheduleMarkers();
         WholeWord.IsCheckedChanged += (_, _) => ScheduleMarkers();
         UseRegex.IsCheckedChanged += (_, _) => ScheduleMarkers();
         TextEditor.TextArea.Caret.PositionChanged += (_, _) => UpdateStatus();
-        ActualThemeVariantChanged += (_, _) => ApplyHighlighting();
+        ActualThemeVariantChanged += (_, _) => { ApplyHighlighting(); StyleOverviewGlass(); };
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape && SearchBar.IsVisible) { HideSearch(this, e); e.Handled = true; }
@@ -92,7 +96,7 @@ public partial class DocumentPane : UserControl
         Query.Focus(); Query.SelectAll();
     }
     private void SearchKey(object? sender, KeyEventArgs e) { if (e.Key == Key.Enter) { FindNext(sender, e); e.Handled = true; } else if (e.Key == Key.Escape) { HideSearch(sender, e); e.Handled = true; } }
-    private void HideSearch(object? sender, RoutedEventArgs e) { SearchBar.IsVisible = false; Overview.SetMatches([]); TextEditor.Focus(); }
+    private void HideSearch(object? sender, RoutedEventArgs e) { SearchBar.IsVisible = false; Overview.SetMatches([]); SearchOverview.SetMatches([]); TextEditor.Focus(); }
     private void FindNext(object? sender, RoutedEventArgs e)
     {
         try
@@ -163,7 +167,30 @@ public partial class DocumentPane : UserControl
     public void ToggleLineNumbers() { TextEditor.ShowLineNumbers = !TextEditor.ShowLineNumbers; LineNumbersOverride = TextEditor.ShowLineNumbers; PreferencesChanged?.Invoke(); }
 
     public bool MinimapEnabled { get; private set; }
-    public void SetMinimap(bool enabled) { MinimapEnabled = enabled; Overview.ShowText = enabled; }
+    public void SetMinimap(bool enabled)
+    {
+        MinimapEnabled = enabled; Overview.ShowText = enabled;
+        FloatingOverview.IsVisible = enabled; SearchOverview.IsVisible = !enabled;
+        StyleOverviewGlass(); PositionOverview();
+    }
+    private void StyleOverviewGlass()
+    {
+        var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        MinimapGlass.Material = new Avalonia.Media.ExperimentalAcrylicMaterial
+        {
+            BackgroundSource = Avalonia.Media.AcrylicBackgroundSource.Digger,
+            TintColor = Avalonia.Media.Color.Parse(dark ? "#202B3C" : "#EAF0F7"),
+            TintOpacity = 0.38, MaterialOpacity = 0.6,
+            FallbackColor = Avalonia.Media.Color.Parse(dark ? "#DD202B3C" : "#DDEAF0F7")
+        };
+    }
+    private void PositionOverview()
+    {
+        var top = SearchBar.IsVisible ? Math.Max(14, SearchBar.Bounds.Bottom + 12) : 14;
+        top = Math.Min(top, Math.Max(14, Bounds.Height - 94));
+        FloatingOverview.Margin = new Thickness(0, top, 30, 14);
+        FloatingOverview.Height = Math.Max(0, Math.Min(360, Bounds.Height - top - 14));
+    }
     public void ToggleMinimap() { SetMinimap(!MinimapEnabled); PreferencesChanged?.Invoke(); }
     public Control DetachStatus()
     {
@@ -183,13 +210,14 @@ public partial class DocumentPane : UserControl
     private void RefreshMarkers(object? sender, EventArgs e)
     {
         markerTimer?.Stop();
-        if (!SearchBar.IsVisible || string.IsNullOrEmpty(Query.Text)) { Overview.SetMatches([]); return; }
+        if (!SearchBar.IsVisible || string.IsNullOrEmpty(Query.Text)) { Overview.SetMatches([]); SearchOverview.SetMatches([]); return; }
         try
         {
             var matches = TextSearch.All(TextEditor.Text, Query.Text, Options);
-            Overview.SetMatches(matches.Select(m => TextEditor.Document.GetLineByOffset(m.Offset).LineNumber).Distinct().ToArray());
+            var lines = matches.Select(m => TextEditor.Document.GetLineByOffset(m.Offset).LineNumber).Distinct().ToArray();
+            Overview.SetMatches(lines); SearchOverview.SetMatches(lines);
             SearchStatus.Text = $"Wyniki: {matches.Count}";
         }
-        catch (Exception ex) when (ex is ArgumentException or RegexMatchTimeoutException) { Overview.SetMatches([]); SearchStatus.Text = "Sprawdź wyrażenie wyszukiwania."; }
+        catch (Exception ex) when (ex is ArgumentException or RegexMatchTimeoutException) { Overview.SetMatches([]); SearchOverview.SetMatches([]); SearchStatus.Text = "Sprawdź wyrażenie wyszukiwania."; }
     }
 }

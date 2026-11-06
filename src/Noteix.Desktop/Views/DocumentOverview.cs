@@ -31,7 +31,7 @@ public sealed class DocumentOverview : Control
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         if (showText)
         {
-            context.FillRectangle(new SolidColorBrush(dark ? Color.Parse("#18253B") : Color.Parse("#F5F8FD")), new Rect(Bounds.Size));
+
             var stride = Math.Max(1, (int)Math.Ceiling(count / Math.Max(1, height / 2.5)));
             for (var i = 0; i < count; i += stride)
             {

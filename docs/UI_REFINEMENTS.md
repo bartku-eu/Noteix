@@ -22,3 +22,12 @@ Build Debug: bez błędów i ostrzeżeń. 81 testów: 81 zaliczonych (62 Core/in
 Obejrzano natywny edytor z plikiem C#, ikonami na pasku, grubszymi paskami przewijania i jedną dolną belką. Po tym sprawdzeniu dopracowano położenie/zakres menu i styl kontrolek dolnej belki; końcowy kod skompilowano i przetestowano ponownie.
 
 Minimapa jest pierwszą wersją, nie pełną kopią VS Code: nie ma miniaturowego kolorowania składni. Nie wykonano pełnego testu dotykowego ani wizualnego wszystkich kombinacji DPI, minimapy i wyszukiwania. Znaczniki pojawiają się po krótkiej przerwie (200 ms) od zmiany zapytania/opcji lub treści.
+
+## 0.2.0-dev.3 — 2026-11-06
+
+- Minimapa jest nakładką z zaokrąglonym tłem acrylic, cieniem i przezroczystością, nie osobną kolumną. Na rendererach bez obsługi acrylic stosowany jest półprzezroczysty kolor zastępczy.
+- Edytor zachowuje pełną szerokość niezależnie od minimapy. Znaczniki wyszukiwania mają osobną wąską nakładkę przy wyłączonej minimapie. Panel przesuwa się poniżej wyszukiwarki.
+- Margines głównej zawartości śledzi OffScreenMargin okna, chroniąc logo i kontrolki przed obcięciem przy maksymalizacji.
+- Szare, neutralne ikony z okrągłymi zakończeniami i łączeniami konturów; złagodzone wybrane geometrie ikon.
+- Testy: 81/81. Dodano do testów układu sprawdzenie niezmiennej szerokości edytora po włączeniu minimapy, obecności materiału acrylic i marginesu okna.
+- Obejrzano natywną nakładkę i zmaksymalizowane okno z pełnym logo. Nie sprawdzono wszystkich kombinacji DPI i monitorów.

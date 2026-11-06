@@ -13,8 +13,16 @@
     <WrapPanel><CheckBox Name="CaseSensitive" Content="Wielkość liter" Margin="0,0,14,0"/><CheckBox Name="WholeWord" Content="Całe słowa" Margin="0,0,14,0"/><CheckBox Name="UseRegex" Content="Regex"/><TextBlock Name="SearchStatus" VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap"/></WrapPanel>
    </StackPanel>
   </Border>
-  <Grid ColumnDefinitions="*,Auto">  <edit:TextEditor Grid.Column="0" Name="TextEditor" FontFamily="Consolas, DejaVu Sans Mono, monospace" FontSize="14" Padding="14,10" Background="Transparent" Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
-<views:DocumentOverview Name="Overview" Grid.Column="1"/></Grid>
+  <edit:TextEditor Name="TextEditor" FontFamily="Consolas, DejaVu Sans Mono, monospace" FontSize="14" Padding="14,10" Background="Transparent" Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+  <Border Name="FloatingOverview" ZIndex="5" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Width="132" Height="320" Margin="0,14,30,14" CornerRadius="14" BorderThickness="1" BorderBrush="#406E7C91" BoxShadow="0 6 20 0 #28000000" ClipToBounds="True">
+   <Grid>
+    <ExperimentalAcrylicBorder Name="MinimapGlass" CornerRadius="14" IsHitTestVisible="False">
+     <ExperimentalAcrylicBorder.Material><ExperimentalAcrylicMaterial BackgroundSource="Digger" TintColor="#EAF0F7" TintOpacity="0.38" MaterialOpacity="0.6" FallbackColor="#DDEAF0F7"/></ExperimentalAcrylicBorder.Material>
+    </ExperimentalAcrylicBorder>
+    <views:DocumentOverview Name="Overview" Margin="10"/>
+   </Grid>
+  </Border>
+  <views:DocumentOverview Name="SearchOverview" ZIndex="4" HorizontalAlignment="Right" Margin="0,0,19,0"/>
   <Border Name="StatusPanel" Grid.Row="0" IsVisible="False" BorderThickness="0,1,0,0" BorderBrush="#208098BB" Padding="10,0">
    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
     <TextBlock Name="CaretStatus" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>

@@ -19,6 +19,8 @@ public partial class MainWindow : Window
         this.settingsStore = settingsStore;
         InitializeComponent();
         InitializeEditorIntegration();
+        PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
+        WindowLayout.Margin = OffScreenMargin;
         var statusPanel = DocumentView.DetachStatus();
         UnifiedStatus.Content = statusPanel;
         SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);

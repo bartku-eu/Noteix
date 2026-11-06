@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-dev.3 — 2026-11-06
+
+Nakładana minimapa z acrylic/blur i kolorem zastępczym, pełna szerokość edytora, korekta marginesu maksymalizacji oraz szare i łagodniejsze kontury ikon. Sprawdzone natywnie i testami (81/81).
+
 ## 0.2.0-dev.2 — 2026-11-06
 
 Wdrożenie 12 poprawek interfejsu: responsywny pasek z ikonami, hamburger po prawej, jedna dolna belka, niższa belka kart, większe paski przewijania, pływająca wyszukiwarka oraz opcjonalna minimapa i znaczniki wyników. Zakres i testy: UI_REFINEMENTS.md.
