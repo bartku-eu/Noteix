@@ -40,3 +40,14 @@ Wyszukiwanie obsługuje tekst dosłowny, całe słowa, wielkość liter i Regex 
 SettingsStore odczytuje JSON z wartościami domyślnymi dla brakujących/niepoprawnych danych. Zapisuje przez plik tymczasowy. Ustawienia edytora obejmują czcionkę, rozmiar, zawijanie oraz opcjonalne globalne nadpisanie numerów linii. Bez nadpisania numery są włączane dla kodu i wyłączane dla TXT/LOG. Zoom jest bieżącym stanem widoku.
 
 Wersja pochodzi z Directory.Build.props. Testy Core obejmują także integrację okna na Avalonia.Headless; testy Editor dotyczą buforów i kolorowania. Testy okna mają osobne magazyny ustawień i tymczasowe dokumenty, nie korzystają z danych użytkownika.
+
+
+## Etap 3 — przestrzenie folderów
+
+HomeWorkspaceViewModel rozróżnia stronę startową, pojedynczy plik i folder. Folder zachowuje zbiór odwiedzonych DocumentBuffer, a aktywny Buffer jest tylko wyborem do prezentacji. AllBuffers obejmuje także dokumenty ukryte. Zamknięcie ostatniego właściciela wymaga ochrony jego zmienionych dokumentów; zamknięcie jednego z kilku właścicieli nie usuwa wspólnego bufora. Zamknięcie aplikacji sprawdza sumę wszystkich buforów, bez duplikatów.
+
+FolderNode doczytuje dzieci asynchronicznie. FolderFiles w Core odpowiada za listowanie, filtr, walidację nazw i granic folderu oraz tworzenie i zmianę nazwy pliku bez nadpisywania celu. Wyszukiwanie w podfolderach ma anulowanie, limit 500 wyników i 20000 odwiedzonych katalogów. Dowiązania/reparse points są pomijane i operacje przez nie blokowane. Operacje eksploratora, schowka i Kosza są w Desktop, bez zależności platformowych w Core.
+
+NavigationHistory<T> przechowuje do 200 odwiedzin buforów, ma oddzielny kursor Wstecz/Dalej i obcina przyszłą gałąź po nowej wizycie. Nie jest historią zmian tekstu. Rename relokuje współdzielony bufor bez uznawania zmian za zapisane. Ręczny ponowny odczyt aktualizuje istniejący bufor, aby pozostali właściciele nie zostali z niezależnymi kopiami.
+
+Ostatnie ścieżki są częścią AppSettings (po 10), nie stanowią przywracania sesji. Drzewo odświeża się na żądanie i po operacjach w aplikacji; nie ma jeszcze watchera zmian zewnętrznych. Odświeżenie odbudowuje węzły i może zwinąć rozwinięte podfoldery.

@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.2.0-dev.3**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.3.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -31,11 +31,27 @@ Można przekazać ścieżkę pliku jako argument, np.:
 
 Szczegóły 12 poprawek interfejsu, opcjonalnej minimapy i znaczników wyszukiwania: [docs/UI_REFINEMENTS.md](docs/UI_REFINEMENTS.md).
 
+## Foldery i projekty — etap 3
+
+- Kafelek „Otwórz folder”, Ctrl+Shift+O, argument ścieżki albo menu hamburgera otwiera zwykły folder systemowy jako jedną przestrzeń roboczą. Nie powstają pliki projektu Noteix.
+- Sidebar pokazuje foldery i pliki, doczytuje podfoldery po rozwinięciu i filtruje nazwy plików także wewnątrz podfolderów. Przy aktywnym filtrze widoczna jest lista dopasowań z względnymi ścieżkami.
+- Wybór pliku zastępuje zawartość jednego edytora bez tworzenia dodatkowej karty. Niezapisany tekst, Undo/Redo oraz kursor pozostają w pamięci. Kropki oznaczają zmiany w plikach i projekcie.
+- Wstecz/Dalej (Alt+← / Alt+→) obsługuje historię dokumentów, niezależnie od Undo/Redo.
+- Separator pozwala zmienić szerokość sidebara; menu hamburgera pozwala go ukryć.
+- Menu pliku: otwórz, zmień nazwę, kopiuj ścieżkę, pokaż w Eksploratorze, właściwości i usuń do Kosza. Menu wolnego miejsca/folderu: nowy plik, nowy folder, odświeżenie i ścieżka.
+- Usuwanie w Windows wymaga potwierdzenia i korzysta z Kosza. Folder można usunąć tylko wtedy, gdy jest pusty. Nie ma rekurencyjnego usuwania ani zmiany nazw całych drzew folderów.
+- Lista ostatnich plików i folderów jest automatycznie zapisywana w ustawieniach (po 10 pozycji).
+- Przy zamknięciu projektu lub aplikacji chronione są także bufory niewidoczne w aktywnym edytorze; wspólne pliki korzystają z jednego bufora między przestrzeniami.
+
+Szczegóły ograniczeń i testów: [docs/STAGE3.md](docs/STAGE3.md).
+
 ## Skróty
 
 | Akcja | Skrót |
 | --- | --- |
 | Nowa karta startowa / nowy dokument | Ctrl+T / Ctrl+N |
+| Otwórz folder | Ctrl+Shift+O |
+| Historia plików | Alt+← / Alt+→ |
 | Otwórz / zapisz / zapisz jako | Ctrl+O / Ctrl+S / Ctrl+Shift+S |
 | Zamknij kartę | Ctrl+W |
 | Następna / poprzednia karta | Ctrl+Tab / Ctrl+Shift+Tab |
@@ -43,7 +59,7 @@ Szczegóły 12 poprawek interfejsu, opcjonalnej minimapy i znaczników wyszukiwa
 | Cofnij / ponów | Ctrl+Z / Ctrl+Y |
 | Powiększ / pomniejsz | Ctrl++ / Ctrl+- |
 
-Foldery, sidebar, split, porównywanie i sesje są planowane w kolejnych etapach. Listy ostatnich plików i folderów nie są jeszcze zasilane historią. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
+Foldery i sidebar są dostępne. Split, porównywanie i sesje należą do kolejnych etapów. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 

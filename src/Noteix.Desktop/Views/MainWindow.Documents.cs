@@ -45,8 +45,8 @@ public partial class MainWindow
     });
     public async Task OpenPathAsync(string path)
     {
-        if (Directory.Exists(path)) { Status.Text = "Obsługa folderów pojawi się w etapie 3."; return; }
-        if (ViewModel.Documents.Find(path) is { } existing) { ViewModel.OpenDocument(existing); return; }
+        if (Directory.Exists(path)) { await OpenFolderPathAsync(path); return; }
+        if (ViewModel.Documents.Find(path) is { } existing) { ViewModel.OpenDocument(existing); RememberPath(path, false); return; }
         if (new FileInfo(path).Length > 20 * 1024 * 1024 && await ChooseAsync("Duży plik", "Ten plik przekracza 20 MB. Otwieranie i edycja mogą potrwać dłużej.", "Otwórz", "Anuluj") != 0) return;
         LoadedText loaded;
         try { loaded = await files.ReadAsync(path); }
@@ -58,6 +58,7 @@ public partial class MainWindow
             loaded = await files.ReadAsync(path, encodings[choice]);
         }
         ViewModel.OpenDocument(ViewModel.Documents.Open(loaded));
+        RememberPath(path, false);
         Status.Text = loaded.Content.IsGuessed ? "Kodowanie rozpoznane heurystycznie (≈). Możesz je zmienić na pasku stanu." : "Plik otwarty";
         DocumentView.Editor.Focus();
     }
@@ -85,6 +86,8 @@ public partial class MainWindow
         var fingerprint = await files.SaveAsync(path, snapshot, encoding, expected);
         ViewModel.Documents.RegisterSave(buffer, path);
         buffer.AcceptSave(path, fingerprint, snapshot, encoding);
+        RememberPath(path, false);
+        await RefreshFolderViewsAsync();
         Status.Text = "Zapisano: " + Path.GetFileName(path);
         return !buffer.IsModified;
     }
@@ -96,14 +99,15 @@ public partial class MainWindow
     }
     private async Task CloseWorkspaceAsync(HomeWorkspaceViewModel workspace)
     {
-        if (workspace.Buffer is { } buffer && !await ProtectAsync(buffer)) return;
+        foreach (var buffer in workspace.AllBuffers.ToArray())
+            if (!ViewModel.IsShared(buffer, workspace) && !await ProtectAsync(buffer)) return;
         ViewModel.CloseWorkspaceCommand.Execute(workspace);
     }
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
         if (DataContext is not MainWindowViewModel) return;
         if (allowClose) return;
-        if (!ViewModel.Workspaces.Any(w => w.Buffer?.IsModified == true) && !ioBusy) return;
+        if (!ViewModel.AllBuffers.Any(b => b.IsModified) && !ioBusy) return;
         e.Cancel = true;
         if (closingPrompt || ioBusy) return;
         closingPrompt = true;
@@ -112,7 +116,7 @@ public partial class MainWindow
             await FileAction(async () =>
             {
                 var approved = new List<(DocumentBuffer Buffer, string Text, TextEncoding Encoding)>();
-                foreach (var buffer in ViewModel.Workspaces.Select(w => w.Buffer).OfType<DocumentBuffer>().Distinct().ToArray())
+                foreach (var buffer in ViewModel.AllBuffers.ToArray())
                 {
                     if (!await ProtectAsync(buffer)) return;
                     approved.Add((buffer, buffer.Document.Text, buffer.Encoding));
@@ -130,8 +134,7 @@ public partial class MainWindow
         if (buffer?.Path is null) { Status.Text = "Najpierw zapisz dokument."; return; }
         if (!await ProtectAsync(buffer)) return;
         var loaded = await files.ReadAsync(buffer.Path, encoding);
-        ViewModel.Documents.Release(buffer);
-        workspace!.Buffer = ViewModel.Documents.Open(loaded);
+        buffer.Reload(loaded);
         Status.Text = "Ponownie otwarto plik: " + DocumentPane.EncodingLabel(encoding);
     }
     private async Task<int> ChooseAsync(string title, string message, params string[] choices)
@@ -162,7 +165,7 @@ public partial class MainWindow
         {
             case "Otwórz": OpenDocument(sender, e); break;
             case "Zapisz": SaveDocument(sender, e); break;
-            case "Zapisz jako": _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is {} b) await SaveAsync(b, true); }); break;
+            case "Zapisz jako": _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } b) await SaveAsync(b, true); }); break;
             case "Cofnij": DocumentView.Editor.Undo(); break;
             case "Ponów": DocumentView.Editor.Redo(); break;
             case "Kopiuj": DocumentView.Editor.Copy(); break;
@@ -175,6 +178,8 @@ public partial class MainWindow
     {
         var menu = new ContextMenu();
         void Add(string label, Action action) { var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); }
+        Add("Otwórz folder…", () => OpenFolder(this, new RoutedEventArgs()));
+        Add("Pokaż/ukryj pliki projektu", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
         Add("Przejdź do wiersza… (Ctrl+G)", () => _ = GoToLineAsync());
         Add("Zawijanie linii", DocumentView.ToggleWrap); Add("Numery linii", DocumentView.ToggleLineNumbers);
         Add("Powiększ (Ctrl++)", () => DocumentView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => DocumentView.ChangeZoom(-10));

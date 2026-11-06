@@ -26,6 +26,8 @@ public partial class MainWindow : Window
         SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);
         Classes.Set("compact", Width < 1120);
         settings = settingsStore.Load();
+        DataContextChanged += (_, _) => LoadRecentPaths();
+        Opened += (_, _) => LoadRecentPaths();
         DocumentView.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
         DocumentView.SetMinimap(settings.Minimap);
         DocumentView.PreferencesChanged += () =>
@@ -47,7 +49,7 @@ public partial class MainWindow : Window
             switch (e.Key)
             {
                 case Key.N: NewDocument(sender, e); e.Handled = true; return;
-                case Key.O: OpenDocument(sender, e); e.Handled = true; return;
+                case Key.O: if (shift) OpenFolder(sender, e); else OpenDocument(sender, e); e.Handled = true; return;
                 case Key.W: if (ViewModel.SelectedWorkspace is { } workspace) _ = FileAction(() => CloseWorkspaceAsync(workspace)); e.Handled = true; return;
                 case Key.S: _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } buffer) await SaveAsync(buffer, shift); }); e.Handled = true; return;
             }
@@ -57,6 +59,10 @@ public partial class MainWindow : Window
                 if (e.Key == Key.G) { _ = GoToLineAsync(); e.Handled = true; return; }
                 if (e.Key is Key.OemPlus or Key.Add or Key.OemMinus or Key.Subtract) { DocumentView.ChangeZoom(e.Key is Key.OemPlus or Key.Add ? 10 : -10); e.Handled = true; return; }
             }
+        }
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)
+        {
+            if (!ioBusy) ViewModel.SelectedWorkspace?.NavigateHistory(e.Key == Key.Left ? -1 : 1); e.Handled = true; return;
         }
         if (e.Key != Key.Tab || !e.KeyModifiers.HasFlag(KeyModifiers.Control) || DataContext is not MainWindowViewModel vm) return;
         var direction = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1;

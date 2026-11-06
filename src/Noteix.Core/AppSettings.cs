@@ -9,6 +9,8 @@ public sealed record AppSettings
     public AppTheme Theme { get; init; } = AppTheme.System;
     public string FontFamily { get; init; } = "Consolas, DejaVu Sans Mono, monospace";
     public double FontSize { get; init; } = 14;
+    public string[] RecentFiles { get; init; } = [];
+    public string[] RecentFolders { get; init; } = [];
     public bool Minimap { get; init; }
     public bool WordWrap { get; init; }
     public bool? LineNumbers { get; init; }
@@ -24,6 +26,8 @@ public sealed class SettingsStore(string path)
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Options);
             return settings is not null && Enum.IsDefined(settings.Theme) ? settings with
             {
+                RecentFiles = settings.RecentFiles?.Where(p => !string.IsNullOrWhiteSpace(p)).Take(10).ToArray() ?? [],
+                RecentFolders = settings.RecentFolders?.Where(p => !string.IsNullOrWhiteSpace(p)).Take(10).ToArray() ?? [],
                 FontFamily = string.IsNullOrWhiteSpace(settings.FontFamily) ? "Consolas, DejaVu Sans Mono, monospace" : settings.FontFamily,
                 FontSize = double.IsFinite(settings.FontSize) ? Math.Clamp(settings.FontSize, 8, 40) : 14
             } : new();

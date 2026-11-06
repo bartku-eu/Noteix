@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-dev.1 — 2026-11-06
+
+Etap 3 — Foldery i sidebar. Otwieranie folderów, doczytywane drzewo, filtrowanie nazw, zachowanie ukrytych buforów, historia nawigacji, menu operacji na plikach, Kosz Windows dla plików/pustych folderów oraz zapis ostatnich plików i folderów. Kompilacja bez ostrzeżeń, 105/105 testów. Szczegóły: STAGE3.md.
+
 ## 0.2.0-dev.3 — 2026-11-06
 
 Nakładana minimapa z acrylic/blur i kolorem zastępczym, pełna szerokość edytora, korekta marginesu maksymalizacji oraz szare i łagodniejsze kontury ikon. Sprawdzone natywnie i testami (81/81).

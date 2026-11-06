@@ -1,3 +1,9 @@
+# Bieżąca weryfikacja — 0.3.0-dev.1
+
+Etap 3: 105/105 testów (86 Core/integracja + 19 Editor), kompilacja bez ostrzeżeń i błędów. Zakres natywnej próby, testów i ograniczeń opisuje [STAGE3.md](STAGE3.md).
+
+Poniżej zachowano szczegółowy raport etapu 2.
+
 # Weryfikacja 0.2.0-dev.1
 
 Data: 2026-11-05. Windows 11, .NET SDK 10.0.403. Build Debug framework-dependent, net10.0.

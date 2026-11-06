@@ -50,6 +50,17 @@ public sealed class DocumentBuffer : ObservableObject
         if (ending == LineEnding.Mixed) return;
         Document.Replace(0, Document.TextLength, TextCodec.NormalizeLines(Document.Text, ending));
     }
+    public void Relocate(string path)
+    {
+        Path = System.IO.Path.GetFullPath(path); OnPropertyChanged(nameof(Path)); OnPropertyChanged(nameof(IsCode)); Notify();
+    }
+    public void Reload(LoadedText loaded)
+    {
+        savedText = loaded.Content.Text; savedEncoding = encoding = loaded.Content.Encoding;
+        Fingerprint = loaded.Fingerprint; IsGuessed = loaded.Content.IsGuessed;
+        Document.Replace(0, Document.TextLength, savedText); Document.UndoStack.ClearAll();
+        OnPropertyChanged(nameof(Encoding)); Notify();
+    }
     public void AcceptSave(string path, string fingerprint, string text, TextEncoding savedAsEncoding)
     {
         Path = System.IO.Path.GetFullPath(path); Fingerprint = fingerprint;
