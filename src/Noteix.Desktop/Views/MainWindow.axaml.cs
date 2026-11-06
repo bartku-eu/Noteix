@@ -31,6 +31,7 @@ public partial class MainWindow : Window
         {
             pane.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
             pane.SetMinimap(settings.Minimap);
+            pane.HorizontalScrollSpeed = settings.HorizontalScrollSpeed;
             pane.PreferencesChanged += () =>
             {
                 settings = settings with { FontFamily = pane.Editor.FontFamily.Name, FontSize = pane.BaseFontSize, WordWrap = pane.Editor.WordWrap, LineNumbers = pane.LineNumbersOverride, Minimap = pane.MinimapEnabled };
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
     }
     private void NavigateTabs(object? sender, KeyEventArgs e)
     {
+        if (e.Key == Key.F7 && splitWorkspace?.ComparisonEnabled == true) { MoveDifference(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1); e.Handled = true; return; }
         if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
@@ -83,7 +85,10 @@ public partial class MainWindow : Window
     }
     private void ApplyTheme()
     {
+        ThemeCatalog.Apply(this, settings.Palette);
+        foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette);
         if (Application.Current is { } app) app.RequestedThemeVariant = settings.Theme switch { AppTheme.Light => ThemeVariant.Light, AppTheme.Dark => ThemeVariant.Dark, _ => ThemeVariant.Default };
+        DocumentView.ConfigurePalette(settings.Palette); RightDocumentView.ConfigurePalette(settings.Palette);
     }
     private void Minimize(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize(object? sender, RoutedEventArgs e)
@@ -109,8 +114,11 @@ public partial class MainWindow : Window
     }
     private async void ShowSettings(object? sender, RoutedEventArgs e)
     {
-        var dialog = CreateDialog("Ustawienia", 420, 300);
-        var theme = new ComboBox { ItemsSource = new[] { "Systemowy", "Jasny", "Ciemny" }, SelectedIndex = (int)settings.Theme, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        var dialog = CreateDialog("Ustawienia", 460, 510);
+        dialog.CanResize = true; dialog.MinWidth = 340; dialog.MinHeight = 280;
+        var theme = new ComboBox { Name = "ThemeChoice", ItemsSource = new[] { "Systemowy", "Jasny", "Ciemny" }, SelectedIndex = (int)settings.Theme, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        var palette = new ComboBox { Name = "PaletteChoice", ItemsSource = ThemeCatalog.Names, SelectedIndex = (int)settings.Palette, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        var horizontalSpeed = new NumericUpDown { Name = "HorizontalSpeed", Minimum = 1, Maximum = 8, Increment = 0.5m, Value = (decimal)settings.HorizontalScrollSpeed, FormatString = "0.0×" };
         var error = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, Foreground = Avalonia.Media.Brushes.IndianRed };
         theme.SelectionChanged += (_, _) =>
         {
@@ -120,9 +128,26 @@ public partial class MainWindow : Window
             try { settingsStore.Save(settings); error.Text = ""; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { error.Text = "Nie udało się zapisać ustawień. " + ex.Message; }
         };
+        palette.SelectionChanged += (_, _) =>
+        {
+            if (palette.SelectedIndex < 0) return;
+            settings = settings with { Palette = (AppPalette)palette.SelectedIndex }; ApplyTheme(); SaveAppearance();
+        };
+        horizontalSpeed.ValueChanged += (_, _) =>
+        {
+            settings = settings with { HorizontalScrollSpeed = (double)(horizontalSpeed.Value ?? 3) };
+            DocumentView.HorizontalScrollSpeed = RightDocumentView.HorizontalScrollSpeed = settings.HorizontalScrollSpeed; SaveAppearance();
+        };
+        void SaveAppearance()
+        {
+            try { settingsStore.Save(settings); error.Text = ""; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { error.Text = "Nie udało się zapisać ustawień. " + ex.Message; }
+        }
         var close = new Button { Content = "Zamknij", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
         close.Click += (_, _) => dialog.Close();
-        dialog.Content = new StackPanel { Margin = new Thickness(24), Spacing = 16, Children = { new TextBlock { Text = "Wygląd", FontSize = 22, FontWeight = Avalonia.Media.FontWeight.SemiBold }, new TextBlock { Text = "Motyw aplikacji" }, theme, error, close } };
+        dialog.Content = new StackPanel { Margin = new Thickness(24), Spacing = 16, Children = { new TextBlock { Text = "Wygląd", FontSize = 22, FontWeight = Avalonia.Media.FontWeight.SemiBold }, new TextBlock { Text = "Motyw aplikacji" }, theme, new TextBlock { Text = "Paleta kolorystyczna" }, palette, new TextBlock { Text = "Szybkość bocznej rolki (poziomo)" }, horizontalSpeed, error, close } };
+        var settingsContent = dialog.Content; dialog.Content = null;
+        dialog.Content = new ScrollViewer { Content = settingsContent };
         await dialog.ShowDialog(this);
     }
     private async void ShowAbout(object? sender, RoutedEventArgs e)
@@ -146,5 +171,23 @@ public partial class MainWindow : Window
         };
         await dialog.ShowDialog(this);
     }
-    private static Window CreateDialog(string title, double width, double height) => new() { Title = title, Width = width, Height = height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false };
+    private Window CreateDialog(string title, double width, double height)
+    {
+        var screen = Screens.ScreenFromWindow(this);
+        var dialog = new Window
+        {
+            Title = title, Width = Math.Min(width, screen is null ? width : screen.WorkingArea.Width / screen.Scaling - 32),
+            Height = Math.Min(height, screen is null ? height : screen.WorkingArea.Height / screen.Scaling - 32),
+            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false
+        };
+        ThemeCatalog.Apply(dialog, settings.Palette);
+        dialog.Styles.Add(new Avalonia.Styling.Style(selector => selector.OfType<Window>())
+        {
+            Setters = { new Avalonia.Styling.Setter(BackgroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("HomeSurface")),
+                new Avalonia.Styling.Setter(ForegroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("Ink")) }
+        });
+        dialog.Styles.Add(new Avalonia.Styling.Style(selector => selector.OfType<Button>())
+        { Setters = { new Avalonia.Styling.Setter(Button.CornerRadiusProperty, new CornerRadius(7)), new Avalonia.Styling.Setter(Button.MinHeightProperty, 34d) } });
+        return dialog;
+    }
 }

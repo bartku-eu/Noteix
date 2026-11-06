@@ -1,6 +1,6 @@
-# Bieżąca weryfikacja — 0.4.0-dev.1
+# Bieżąca weryfikacja — 0.5.0-dev.1
 
-Etap 4: 136/136 testów (96 Core/integracja + 40 Editor), kompilacja bez ostrzeżeń i błędów. Gramatyki .NET/web, współdzielone dokumenty i niezależny stan paneli, aktywne polecenia, ochrona zmian, zapamiętywanie proporcji i offsetów oraz synchronizacja przewijania. Zakres próby natywnej i ograniczeń: [STAGE4.md](STAGE4.md). Poprzedni etap: [STAGE3.md](STAGE3.md).
+Etap 5: 165/165 testów (125 Core/integracja + 40 Editor), kompilacja bez ostrzeżeń i błędów. Porównywanie dokumentów i nawigacja, edycja/Undo i odrzucanie starych wyników, rolki myszy, lokalna minimapa oraz pięć palet z zachowaniem jasnego/ciemnego/systemowego trybu. Próba natywna i ograniczenia: [STAGE5.md](STAGE5.md). Poprzednie etapy: [STAGE4.md](STAGE4.md), [STAGE3.md](STAGE3.md).
 
 Poniżej zachowano szczegółowy raport etapu 2.
 

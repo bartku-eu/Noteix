@@ -5,8 +5,8 @@
 2. Zakończony: edytor 0.2.0-dev.1 — nowe dokumenty, otwieranie/zapis/Zapisz jako, kodowania, BOM i zakończenia linii, składnia, numery linii, status, szukanie i zamiana, czcionka/zoom, ochrona niezapisanych zmian. Współdzielony rejestr buforów, obsługa argumentów ścieżek i blokada zapisu przy konflikcie stanowią podstawę kolejnych etapów.
 3. Zakończony (0.3.0-dev.1): otwieranie folderu, drzewo plików i filtrowanie, operacje na plikach, zastępowanie dokumentu w aktywnym panelu, historia nawigacji i menu kontekstowe. Uzupełnienie list ostatnich plików i folderów.
 4. Zakończony (0.4.0-dev.1): gramatyki TextMate dla C#/.NET, Razor i web, dwa panele z niezależnym stanem, aktywne polecenia edycji, otwieranie w drugim panelu, proporcje i opcjonalna synchronizacja przewijania. Szczegóły: STAGE4.md.
-5. Następny: porównywanie plików — wskazanie dwóch dokumentów, czytelne różnice i nawigacja między zmianami; dodatkowo Ctrl + rolka do powiększania oraz szybsze przewijanie poziome boczną rolką myszy.
-6. Sesje, odzyskiwanie, aktywne monitorowanie plików na dysku, wydajność, pełna weryfikacja DPI i dotyku na Surface Go 2.
+5. Zakończony (0.5.0-dev.1): porównywanie dokumentów, wyróżnienia i nawigacja między różnicami, Ctrl + rolka do zoomu, szybsza boczna rolka z regulacją, lokalne rozmyte tło minimapy i dodatkowe palety. Szczegóły: STAGE5.md.
+6. Następny: sesje, odzyskiwanie, aktywne monitorowanie plików na dysku, wydajność, pełna weryfikacja DPI i dotyku na Surface Go 2.
 7. Windows framework-dependent RC.
 
 Bieżące sprawdzanie konfliktu przy zapisie nie jest jeszcze aktywnym monitorowaniem plików: zmiana w innym programie nie odświeża automatycznie edytora.
@@ -31,11 +31,14 @@ Wdrożono AvaloniaEdit.TextMate 11.3.0 z gramatykami TextMateSharp 1.0.65, zgodn
 
 Podział pionowy, zmiana proporcji, wskazanie aktywnego panelu, otwieranie z sidebara bezpośrednio w drugim panelu, niezależne kursory i przewijanie oraz opcjonalna synchronizacja przewijania. Jeden sidebar i brak zagnieżdżonych kart plików. Weryfikacja współdzielonych buforów, Undo/Redo i ochrony zmian.
 
-## Rozszerzony zakres etapu 5 — porównywanie i obsługa myszy
+## Zakres etapu 5 — porównywanie, mysz i wygląd (wdrożony)
 
 - Porównywanie dwóch dokumentów w panelach: wyróżnienie dodanych, usuniętych i zmienionych fragmentów oraz przechodzenie do poprzedniej/następnej różnicy.
 - Ctrl + pionowa rolka myszy: przybliżanie/oddalanie tekstu w panelu pod wskaźnikiem, ze wskazaniem aktualnego zoomu na pasku stanu. Zachować istniejące granice powiększenia i skróty Ctrl++/Ctrl+-. Gest powiększania nie powinien jednocześnie przewijać dokumentu.
 - Przyspieszyć przewijanie poziome boczną rolką Logitech MX Master 4. Obecna obsługa działa, ale przesuwa tekst zbyt wolno. Sprawdzić interpretację poziomego sygnału rolki, dobrać wyższe tempo i zachować płynność oraz kierunek przewijania w obu panelach. W razie potrzeby udostępnić regulację czułości poziomej w ustawieniach edytora.
 - Zweryfikować oba gesty przy różnych powiększeniach i w dwóch panelach; rzeczywiste tempo bocznej rolki potwierdzić na myszy użytkownika.
 
-Zmiany obsługi myszy dopisano do planu; ich implementacja należy do etapu 5.
+- Minimapa: lokalny podgląd kodu spod nakładki z rozmyciem i przezroczystym tintem, bez pobierania tapety pulpitu.
+- Dodatkowe palety całej aplikacji i składni: Grafit, Głębia oceanu, Śliwkowy zmierzch, Piaskowa. Zachowany niezależny wybór Systemowy/Jasny/Ciemny.
+
+Wdrożenie, testy i ograniczenia opisuje STAGE5.md. Rzeczywiste tempo rolki Logitech MX Master 4 pozostaje do potwierdzenia na urządzeniu użytkownika.

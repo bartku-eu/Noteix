@@ -57,3 +57,19 @@ Ostatnie ścieżki są częścią AppSettings (po 10), nie stanowią przywracani
 Każda przestrzeń ma LeftPanel/RightPanel i wybór ActivePanel. EditorPanel przechowuje osobną NavigationHistory i EditorViewState dla każdego odwiedzonego bufora (kursor, kierunek zaznaczenia, poziomy/pionowy offset). DocumentBuffer nadal jest pojedynczym źródłem tekstu, dirty state, kodowania i wspólnej historii Undo/Redo. Przy podziale jeden TextDocument może jednocześnie należeć do obu edytorów. Zamknięcie panelu zatrzymuje jego dokumenty w zbiorze właściciela; menu dokumentów umożliwia ponowne pokazanie także pliku bez nazwy.
 
 MainWindow kieruje zapis, wyszukiwanie, edycję, zoom i status do ActiveView. Zapis chroni wszystkie widoki na czas operacji. Stany i proporcje paneli zachowują się podczas przełączania kart, ale nie są jeszcze zapisywane jako sesja na dysk. Synchronizacja wylicza względny pionowy offset i blokuje wzajemną rekurencję; kliknięcie i kółko myszy wskazują panel źródłowy. Przywracanie offsetu używa ScrollViewer.Offset po układzie, ponieważ metody ScrollToVerticalOffset/ScrollToHorizontalOffset w AvaloniaEdit 11.3.0 są puste.
+
+## Etap 5 — porównywanie
+
+TextComparison w Core używa DiffPlex 1.9.0 z jawnym podziałem CR/LF/CRLF na wiersze. Zakończenia linii są normalizowane wyłącznie w migawce porównania; oryginalne bufory pozostają bez zmian. Końcowy pusty wiersz, spacje i wielkość liter są znaczące. Grupy różnic mapują zakresy obu dokumentów. Zmienione wiersze wyznaczają mocniejszy fragment przez wspólny prefiks/sufiks, z ochroną granic par UTF-16.
+
+Porównywanie w MainWindow.Comparison operuje na migawkach aktualnych buforów, z opóźnieniem 220 ms. Globalny SemaphoreSlim dopuszcza jeden przebieg DiffPlex naraz. Zmiana dokumentu/treści/przestrzeni/trybu anuluje oczekujące obliczenie i odrzuca nieaktualne wyniki; samo uruchomione obliczenie biblioteki nie jest przerywane w środku. Limity 1000000 znaków i 10000 wierszy ograniczają zakres tej pierwszej wersji. DifferenceRenderer rysuje tylko widoczne linie i wyróżniony zakres; znaczniki minimapy mają osobne dane od wyników wyszukiwania. Klamra zerowego zakresu w drugim panelu otrzymuje poziomą linię zamiast sztucznie wstawianego tekstu.
+
+Wybór dokumentów nie rejestruje odczytanych plików ani nie zmienia paneli przed zatwierdzeniem i poprawnym odczytem obu plików. Otwarty dokument jest wybierany ze wspólnego rejestru; porównanie nie zeruje Undo i nie wymusza zapisu. Zamknięcie panelu kończy jego tryb porównania, zachowując istniejącą ochronę wszystkich buforów.
+
+## Wygląd i wejście myszy
+
+AppTheme nadal przechowuje System/Light/Dark. Niezależny AppPalette wybiera zestaw zasobów UI dla obu wariantów i odpowiadający schemat TextMate. ThemeCatalog aktualizuje zasoby okna i otwartych dialogów; DocumentPane.ConfigurePalette zmienia wyłącznie renderowanie. SettingsStore sanitizuje enum palety i mnożnik rolki, a brak nowych pól w starszym JSON daje wartości domyślne.
+
+MinimapBackdrop używa VisualBrush wskazującego wyłącznie TextEditor z tego samego DocumentPane. SourceRect w jednostkach bezwzględnych śledzi obszar pod nakładką; BlurEffect i tint są lokalnymi warstwami. Brak ExperimentalAcrylicBorder i źródła Digger: pulpit nie jest już źródłem tła. Zaokrąglenie, położenie i pełna szerokość edytora pozostają zachowane.
+
+DocumentPane przechwytuje Ctrl + pionową rolkę w fazie Tunnel, akumuluje ułamkowe delty i zmienia zoom co 10%. Zdarzenie jest obsłużone, aby jednocześnie nie przesunąć tekstu. Pozioma delta rolki przesuwa ScrollViewer.Offset o 48 × mnożnik; domyślnie mnożnik wynosi 3, zakres ustawień 1–8. Ruch poziomy nie zmienia pionowego offsetu. Przewijanie pionowe bez Ctrl obsługuje standardowy edytor.

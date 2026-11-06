@@ -39,7 +39,7 @@ public partial class MainWindow
         DocumentView.GotFocus += (_, _) => Activate(false); RightDocumentView.GotFocus += (_, _) => Activate(true);
         DocumentView.Editor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(DocumentView, RightDocumentView);
         RightDocumentView.Editor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(RightDocumentView, DocumentView);
-        Closed += (_, _) => { DocumentView.ReleaseResources(); RightDocumentView.ReleaseResources(); if (splitModel is not null) splitModel.PropertyChanged -= SelectedSplitChanged; if (splitWorkspace is not null) splitWorkspace.PropertyChanged -= SplitChanged; };
+        Closed += (_, _) => { ReleaseComparison(); DocumentView.ReleaseResources(); RightDocumentView.ReleaseResources(); if (splitModel is not null) splitModel.PropertyChanged -= SelectedSplitChanged; if (splitWorkspace is not null) splitWorkspace.PropertyChanged -= SplitChanged; };
     }
     private void SelectedSplitChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName == nameof(MainWindowViewModel.SelectedWorkspace)) BindSplitWorkspace(); }
     private void BindSplitWorkspace()
@@ -47,7 +47,7 @@ public partial class MainWindow
         if (splitWorkspace is not null) splitWorkspace.PropertyChanged -= SplitChanged;
         splitWorkspace = splitModel?.SelectedWorkspace;
         if (splitWorkspace is not null) splitWorkspace.PropertyChanged += SplitChanged;
-        UpdateSplit();
+        UpdateSplit(); BindComparisonWorkspace();
     }
     private void SplitChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is nameof(HomeWorkspaceViewModel.IsSplit) or nameof(HomeWorkspaceViewModel.RightActive) or nameof(HomeWorkspaceViewModel.SynchronizeScrolling)) UpdateSplit(); }
     private void UpdateSplit()

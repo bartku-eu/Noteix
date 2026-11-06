@@ -4,9 +4,12 @@ using System.Text.Json.Serialization;
 namespace Noteix.Core;
 
 public enum AppTheme { System, Light, Dark }
+public enum AppPalette { Default, Graphite, Ocean, Plum, Sand }
 public sealed record AppSettings
 {
     public AppTheme Theme { get; init; } = AppTheme.System;
+    public AppPalette Palette { get; init; }
+    public double HorizontalScrollSpeed { get; init; } = 3;
     public string FontFamily { get; init; } = "Consolas, DejaVu Sans Mono, monospace";
     public double FontSize { get; init; } = 14;
     public string[] RecentFiles { get; init; } = [];
@@ -26,6 +29,8 @@ public sealed class SettingsStore(string path)
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), Options);
             return settings is not null && Enum.IsDefined(settings.Theme) ? settings with
             {
+                Palette = Enum.IsDefined(settings.Palette) ? settings.Palette : AppPalette.Default,
+                HorizontalScrollSpeed = double.IsFinite(settings.HorizontalScrollSpeed) ? Math.Clamp(settings.HorizontalScrollSpeed, 1, 8) : 3,
                 RecentFiles = settings.RecentFiles?.Where(p => !string.IsNullOrWhiteSpace(p)).Take(10).ToArray() ?? [],
                 RecentFolders = settings.RecentFolders?.Where(p => !string.IsNullOrWhiteSpace(p)).Take(10).ToArray() ?? [],
                 FontFamily = string.IsNullOrWhiteSpace(settings.FontFamily) ? "Consolas, DejaVu Sans Mono, monospace" : settings.FontFamily,

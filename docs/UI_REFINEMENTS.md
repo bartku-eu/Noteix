@@ -31,3 +31,9 @@ Minimapa jest pierwszą wersją, nie pełną kopią VS Code: nie ma miniaturoweg
 - Szare, neutralne ikony z okrągłymi zakończeniami i łączeniami konturów; złagodzone wybrane geometrie ikon.
 - Testy: 81/81. Dodano do testów układu sprawdzenie niezmiennej szerokości edytora po włączeniu minimapy, obecności materiału acrylic i marginesu okna.
 - Obejrzano natywną nakładkę i zmaksymalizowane okno z pełnym logo. Nie sprawdzono wszystkich kombinacji DPI i monitorów.
+
+## 0.5.0-dev.1 — korekta źródła przezroczystości
+
+Poprzedni acrylic mógł pokazywać pulpit. Zastąpiono go lokalnym VisualBrush edytora, BlurEffect i przezroczystą warstwą koloru. Minimapa pokazuje rozmyty kod dokładnie z obszaru pod nakładką, zachowuje pozycję poniżej wyszukiwarki i nie zajmuje oddzielnej kolumny. Próba natywna potwierdziła widoczny długi komentarz z kodu pod minimapą bez tapety Windows.
+
+Dodano Ctrl + rolkę do zoomu, szybszą rolkę poziomą z regulacją i cztery dodatkowe palety. Szczegóły testów i zakresu: STAGE5.md.

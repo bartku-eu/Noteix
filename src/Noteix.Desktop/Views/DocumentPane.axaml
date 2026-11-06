@@ -16,9 +16,8 @@
   <edit:TextEditor Name="TextEditor" FontFamily="Consolas, DejaVu Sans Mono, monospace" FontSize="14" Padding="14,10" Background="Transparent" Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
   <Border Name="FloatingOverview" ZIndex="5" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Width="132" Height="320" Margin="0,14,30,14" CornerRadius="14" BorderThickness="1" BorderBrush="#406E7C91" BoxShadow="0 6 20 0 #28000000" ClipToBounds="True">
    <Grid>
-    <ExperimentalAcrylicBorder Name="MinimapGlass" CornerRadius="14" IsHitTestVisible="False">
-     <ExperimentalAcrylicBorder.Material><ExperimentalAcrylicMaterial BackgroundSource="Digger" TintColor="#EAF0F7" TintOpacity="0.38" MaterialOpacity="0.6" FallbackColor="#DDEAF0F7"/></ExperimentalAcrylicBorder.Material>
-    </ExperimentalAcrylicBorder>
+    <Border Name="MinimapBackdrop" CornerRadius="14" IsHitTestVisible="False"><Border.Effect><BlurEffect Radius="3"/></Border.Effect></Border>
+    <Border Name="MinimapGlass" CornerRadius="14" IsHitTestVisible="False"/>
     <views:DocumentOverview Name="Overview" Margin="10"/>
    </Grid>
   </Border>

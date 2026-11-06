@@ -30,7 +30,8 @@ public sealed class InterfaceRevisionTests
             pane.SetMinimap(true); window.UpdateLayout(); Assert.True(pane.MinimapEnabled);
             Assert.Equal(editorWidth, pane.Editor.Bounds.Width);
             Assert.True(pane.FindControl<Border>("FloatingOverview")!.IsVisible);
-            Assert.NotNull(pane.FindControl<ExperimentalAcrylicBorder>("MinimapGlass")!.Material);
+            Assert.IsType<Avalonia.Media.VisualBrush>(pane.FindControl<Border>("MinimapBackdrop")!.Background);
+            Assert.IsType<Avalonia.Media.SolidColorBrush>(pane.FindControl<Border>("MinimapGlass")!.Background);
             Assert.Equal(window.OffScreenMargin, window.FindControl<Grid>("WindowLayout")!.Margin);
             Assert.Equal(110, pane.FindControl<DocumentOverview>("Overview")!.Width);
             pane.ToggleMinimap(); Assert.False(pane.MinimapEnabled);

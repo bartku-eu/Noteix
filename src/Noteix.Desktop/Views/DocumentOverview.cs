@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using AvaloniaEdit;
+using Noteix.Core;
 using System.Globalization;
 namespace Noteix.Desktop.Views;
 
@@ -10,6 +11,8 @@ public sealed class DocumentOverview : Control
 {
     private TextEditor? editor;
     private int[] matches = [];
+    private IReadOnlyList<LineDifference> differences = [];
+    public void SetDifferences(IReadOnlyList<LineDifference> value) { differences = value; InvalidateVisual(); }
     
     private bool showText;
     public bool ShowText { get => showText; set { showText = value; Width = value ? 110 : 12; InvalidateVisual(); } }
@@ -49,6 +52,8 @@ public sealed class DocumentOverview : Control
             }
             context.DrawRectangle(new SolidColorBrush(Color.Parse("#284A90E2")), new Pen(Brushes.SteelBlue, 1), new Rect(0, first * height / count, Width - 1, Math.Min(height - first * height / count, Math.Max(6, visible * height / count))));
         }
+        foreach (var difference in differences)
+            context.FillRectangle(difference.Kind switch { DifferenceKind.Added => Brushes.SeaGreen, DifferenceKind.Removed => Brushes.IndianRed, _ => Brushes.DarkGoldenrod }, new Rect(0, (difference.Line - 1) * height / count, 4, 3));
         foreach (var line in matches) context.FillRectangle(Brushes.Goldenrod, new Rect(Width - 7, (line - 1) * height / count, 6, 3));
     }
     protected override void OnPointerPressed(PointerPressedEventArgs e)

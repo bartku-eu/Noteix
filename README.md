@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.4.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.5.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -56,6 +56,18 @@ Szczegóły ograniczeń i testów: [docs/STAGE3.md](docs/STAGE3.md).
 
 Zakres testów i ograniczeń: [docs/STAGE4.md](docs/STAGE4.md).
 
+## Porównywanie, mysz i palety — etap 5
+
+- Przycisk „Porównaj pliki” na pasku lub menu hamburgera otwiera wybór dwóch otwartych dokumentów albo plików z dysku. Uwzględniana jest aktualna treść buforów, także niezapisana.
+- Porównanie wyróżnia zmienione wiersze na złoto, dodane na zielono i usunięte na czerwono. W zmienionych wierszach mocniejsze tło wskazuje fragment od pierwszego do ostatniego zmienionego znaku. Znaczniki pojawiają się również przy przewijaniu/minimapie.
+- Przyciski ↑/↓ i F7/Shift+F7 przechodzą między grupami różnic, z zawijaniem na końcu. Edycja odświeża porównanie po krótkiej przerwie. Krzyżyk paska kończy porównywanie, zachowując oba dokumenty.
+- Ctrl + pionowa rolka zmienia zoom panelu pod wskaźnikiem co 10%, w zakresie 50–250%, bez przewijania treści.
+- Boczna rolka ma wyższe tempo. Ustawienia → „Szybkość bocznej rolki (poziomo)” pozwalają dobrać mnożnik 1–8, domyślnie 3.
+- Minimapa ma lokalne rozmyte tło z aktualnego edytora. Przez nakładkę widać kod tej karty, a nie pulpit Windows.
+- Ustawienia zachowują wybór „Systemowy / Jasny / Ciemny”. Osobna lista palet oferuje Klasyczną oraz cztery dodatkowe: Grafit, Głębia oceanu, Śliwkowy zmierzch i Piaskowa. Paleta zmienia okno, dialogi i schemat składni; każda obsługuje jasny i ciemny wariant.
+
+Porównywanie obsługuje do 1 miliona znaków i 10000 wierszy na dokument. Zmiany samych zakończeń linii zgłaszane są osobnym komunikatem. To porównywanie tekstu, bez automatycznego scalania ani sztucznego wyrównywania wierszy. Szczegóły: [docs/STAGE5.md](docs/STAGE5.md).
+
 ## Skróty
 
 | Akcja | Skrót |
@@ -68,9 +80,10 @@ Zakres testów i ograniczeń: [docs/STAGE4.md](docs/STAGE4.md).
 | Następna / poprzednia karta | Ctrl+Tab / Ctrl+Shift+Tab |
 | Znajdź / zamień / przejdź do wiersza | Ctrl+F / Ctrl+H / Ctrl+G |
 | Cofnij / ponów | Ctrl+Z / Ctrl+Y |
-| Powiększ / pomniejsz | Ctrl++ / Ctrl+- |
+| Następna / poprzednia różnica | F7 / Shift+F7 |
+| Powiększ / pomniejsz | Ctrl++ / Ctrl+- lub Ctrl + rolka |
 
-Foldery, sidebar i dwa panele są dostępne. Następny etap to porównywanie; sesje i odzyskiwanie pozostają na etapie 6. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
+Foldery, sidebar, dwa panele i porównywanie są dostępne. Następny etap 6 obejmuje sesje, odzyskiwanie i monitorowanie zmian plików. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 

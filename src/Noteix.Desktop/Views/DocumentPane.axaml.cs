@@ -23,6 +23,17 @@ public partial class DocumentPane : UserControl
     private TextMate.Installation? textMate;
     private readonly XamlMarkupColorizer markupColorizer;
     private readonly NoteixGrammarOptions grammarOptions = new(ThemeName.LightPlus);
+    private readonly DifferenceRenderer differenceRenderer = new();
+    public int DifferenceLineCount => differenceRenderer.LineCount;
+    public void SetDifferences(ComparisonResult? result, bool right, int selected = -1)
+    {
+        differenceRenderer.Set(result is null ? [] : right ? result.RightLines : result.LeftLines, result?.Hunks ?? [], right);
+        differenceRenderer.SelectedIndex = selected;
+        TextEditor.TextArea.TextView.InvalidateLayer(AvaloniaEdit.Rendering.KnownLayer.Background);
+        Overview.SetDifferences(result is null ? [] : right ? result.RightLines : result.LeftLines);
+        SearchOverview.SetDifferences(result is null ? [] : right ? result.RightLines : result.LeftLines);
+    }
+    public void GoToDifference(int line) { line = Math.Clamp(line, 1, TextEditor.Document.LineCount); TextEditor.CaretOffset = TextEditor.Document.GetLineByNumber(line).Offset; TextEditor.ScrollToLine(line); }
     public string? GrammarScope => SyntaxCatalog.Scope(Buffer?.Path);
     public TextEditor Editor => TextEditor;
     public void ScrollToOffsets(double horizontal, double vertical)
@@ -53,6 +64,27 @@ public partial class DocumentPane : UserControl
 
     public event Action<TextEncoding>? ReopenRequested;
     public event Action? PreferencesChanged;
+    public AppPalette Palette { get; private set; }
+    public double HorizontalScrollSpeed { get; set; } = 3;
+    public int ZoomPercent => zoom;
+    private double wheelZoomRemainder;
+    public void ConfigurePalette(AppPalette palette) { Palette = palette; ApplyHighlighting(); StyleOverviewGlass(); }
+    private void WheelChanged(object? sender, PointerWheelEventArgs e)
+    {
+        if (Buffer is null || e.Handled) return;
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Delta.Y != 0)
+        {
+            wheelZoomRemainder += e.Delta.Y;
+            var steps = (int)wheelZoomRemainder;
+            if (steps != 0) { wheelZoomRemainder -= steps; ChangeZoom(steps * 10); }
+            e.Handled = true; return;
+        }
+        if (e.Delta.X != 0 && !TextEditor.WordWrap)
+        {
+            ScrollToOffsets(TextEditor.HorizontalOffset - e.Delta.X * 48 * HorizontalScrollSpeed, TextEditor.VerticalOffset);
+            e.Handled = true;
+        }
+    }
     public double BaseFontSize => baseSize;
     public bool? LineNumbersOverride { get; private set; }
     private DocumentBuffer? bound;
@@ -68,8 +100,14 @@ public partial class DocumentPane : UserControl
     public DocumentPane()
     {
         InitializeComponent();
+        TextEditor.TextArea.TextView.BackgroundRenderers.Add(differenceRenderer);
         markupColorizer = new XamlMarkupColorizer(() => Buffer?.Path, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
+        AddHandler(PointerWheelChangedEvent, WheelChanged, RoutingStrategies.Tunnel);
+        LayoutUpdated += (_, _) => UpdateOverviewBackdrop();
+        FloatingOverview.SizeChanged += (_, _) => UpdateOverviewBackdrop();
+        TextEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => MinimapBackdrop.InvalidateVisual();
+        TextEditor.TextChanged += (_, _) => MinimapBackdrop.InvalidateVisual();
         Overview.Attach(TextEditor);
         SearchOverview.Attach(TextEditor);
         SizeChanged += (_, _) => PositionOverview();
@@ -93,6 +131,7 @@ public partial class DocumentPane : UserControl
             SavePosition();
             bound.PropertyChanged -= BufferChanged;
         }
+        SetDifferences(null, false);
         bindingRevision++; bound = Buffer;
         TextEditor.Document = bound?.Document ?? new TextDocument();
         if (bound is not null)
@@ -121,14 +160,14 @@ public partial class DocumentPane : UserControl
     private void ApplyHighlighting()
     {
         textMate ??= TextEditor.InstallTextMate(grammarOptions);
-        textMate.SetTheme(grammarOptions.LoadTheme(ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus));
+        textMate.SetTheme(grammarOptions.LoadTheme(ThemeCatalog.Syntax(Palette, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark)));
         textMate.SetGrammar(SyntaxCatalog.Scope(Buffer?.Path));
         TextEditor.TextArea.TextView.LineTransformers.Remove(markupColorizer);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
-        TextEditor.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#1E1E1E" : "#FFFFFF"));
+        TextEditor.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.background", out var background) ? background : dark ? "#1E1E1E" : "#FFFFFF"));
         PaneRoot.Background = TextEditor.Background;
-        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#D4D4D4" : "#202020"));
+        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.foreground", out var foreground) ? foreground : dark ? "#D4D4D4" : "#202020"));
         TextEditor.TextArea.IndentationStrategy = Buffer?.Path is { } file && Path.GetExtension(file).Equals(".cs", StringComparison.OrdinalIgnoreCase)
          ? new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(TextEditor.Options)
          : new AvaloniaEdit.Indentation.DefaultIndentationStrategy();
@@ -231,20 +270,32 @@ public partial class DocumentPane : UserControl
     private void StyleOverviewGlass()
     {
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
-        MinimapGlass.Material = new Avalonia.Media.ExperimentalAcrylicMaterial
+        MinimapGlass.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#78202B3C" : "#70EAF0F7"));
+        UpdateOverviewBackdrop();
+    }
+    private Rect? backdropRegion;
+    private void UpdateOverviewBackdrop()
+    {
+        if (!MinimapEnabled || FloatingOverview.Bounds.Width <= 0 || FloatingOverview.Bounds.Height <= 0) return;
+        var origin = FloatingOverview.TranslatePoint(default, TextEditor) ?? default;
+        var region = new Rect(origin, FloatingOverview.Bounds.Size);
+        if (backdropRegion == region) return;
+        backdropRegion = region;
+        MinimapBackdrop.Background = new Avalonia.Media.VisualBrush
         {
-            BackgroundSource = Avalonia.Media.AcrylicBackgroundSource.Digger,
-            TintColor = Avalonia.Media.Color.Parse(dark ? "#202B3C" : "#EAF0F7"),
-            TintOpacity = 0.38, MaterialOpacity = 0.6,
-            FallbackColor = Avalonia.Media.Color.Parse(dark ? "#DD202B3C" : "#DDEAF0F7")
+            Visual = TextEditor,
+            SourceRect = new RelativeRect(region, RelativeUnit.Absolute),
+            Stretch = Avalonia.Media.Stretch.Fill
         };
     }
+
     private void PositionOverview()
     {
         var top = SearchBar.IsVisible ? Math.Max(14, SearchBar.Bounds.Bottom + 12) : 14;
         top = Math.Min(top, Math.Max(14, Bounds.Height - 94));
         FloatingOverview.Margin = new Thickness(0, top, 30, 14);
         FloatingOverview.Height = Math.Max(0, Math.Min(360, Bounds.Height - top - 14));
+        UpdateOverviewBackdrop();
     }
     public void ToggleMinimap() { SetMinimap(!MinimapEnabled); PreferencesChanged?.Invoke(); }
     public Control DetachStatus()

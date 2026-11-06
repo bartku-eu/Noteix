@@ -181,6 +181,7 @@ public partial class MainWindow
         void Add(string label, Action action) { var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); }
         Add("Otwórz folder…", () => OpenFolder(this, new RoutedEventArgs()));
         Add("Pokaż/ukryj pliki projektu", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
+        Add("Porównaj dwa dokumenty…", () => ChooseComparison(this, new RoutedEventArgs()));
         Add("Podziel edytor / jeden panel", () => ToggleSplit(this, new RoutedEventArgs()));
         Add("Synchronizacja przewijania — włącz/wyłącz", () => ToggleScrollSync(this, new RoutedEventArgs()));
         var documents = new MenuItem { Header = "Dokumenty w tej karcie" };

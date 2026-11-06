@@ -86,7 +86,7 @@ public sealed class WindowTests
             var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "⚙");
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var dialog = Assert.Single(window.OwnedWindows);
-            var combo = Assert.Single(dialog.GetVisualDescendants().OfType<ComboBox>());
+            var combo = dialog.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "ThemeChoice");
             combo.SelectedIndex = 2;
             Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Application.Current!.RequestedThemeVariant);
             Assert.Equal(AppTheme.Dark, store.Load().Theme);

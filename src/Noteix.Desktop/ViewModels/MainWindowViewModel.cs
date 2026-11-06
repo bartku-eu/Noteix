@@ -66,6 +66,8 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool isSplit;
     [ObservableProperty] private bool rightActive;
     [ObservableProperty] private bool synchronizeScrolling;
+    [ObservableProperty] private bool comparisonEnabled;
+    [ObservableProperty] private string comparisonMessage = "";
     public Avalonia.Controls.GridLength LeftSize { get; set; } = new(1, Avalonia.Controls.GridUnitType.Star);
     private Avalonia.Controls.GridLength rightWidth = new(1, Avalonia.Controls.GridUnitType.Star);
     public Avalonia.Controls.GridLength RightSize
@@ -111,6 +113,7 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     public void ClosePanel(bool right)
     {
         if (!IsSplit) return;
+        ComparisonEnabled = false;
         // Buffers remain owned by this workspace until its close guard has handled them.
         if (!right && RightPanel.Buffer is not null) { if (RightPanel.Buffer is { } doc && RightPanel.Position(doc) is { } state) LeftPanel.Restore(doc, state); else LeftPanel.Buffer = RightPanel.Buffer; }
         RightPanel.Buffer = null; RightActive = false; IsSplit = false;
