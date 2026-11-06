@@ -11,6 +11,7 @@ namespace Noteix.Desktop.Views;
 
 public partial class MainWindow
 {
+    private bool suppressProjectOpen;
     private void LoadRecentPaths()
     {
         if (DataContext is not MainWindowViewModel vm) return;
@@ -41,6 +42,7 @@ public partial class MainWindow
     }
     private async void ProjectSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
+        if (suppressProjectOpen) return;
         if (ProjectTree.SelectedItem is FolderNode { IsDirectory: false, IsPlaceholder: false } node)
             if (ViewModel.SelectedWorkspace?.Buffer?.Path is not { } current || !FolderFiles.SamePath(current, node.Path)) await FileAction(() => OpenPathAsync(node.Path));
     }
@@ -64,6 +66,11 @@ public partial class MainWindow
         if (!isDirectory)
         {
             Add("Otwórz", () => OpenPathAsync(selectedPath));
+            Add("Otwórz w drugim panelu", async () =>
+            {
+                var other = !workspace.RightActive; workspace.Split(); ViewModel.SelectedWorkspace = workspace; workspace.RightActive = other;
+                await OpenPathAsync(selectedPath);
+            });
             Add("Zmień nazwę…", async () =>
             {
                 var name = await AskNameAsync("Zmień nazwę pliku", Path.GetFileName(selectedPath)); if (name is null) return;

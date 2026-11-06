@@ -18,29 +18,30 @@ public partial class MainWindow
     public Task OpenArgumentAsync(string path) => FileAction(() => OpenPathAsync(path));
     private void InitializeEditorIntegration()
     {
-        DocumentView.ReopenRequested += encoding => _ = FileAction(async () => await ReopenAsync(encoding));
+        foreach (var pane in new[] { DocumentView, RightDocumentView })
+            pane.ReopenRequested += encoding => { Activate(pane == RightDocumentView); _ = FileAction(async () => await ReopenAsync(encoding)); };
         Closing += OnClosing;
     }
     private async Task FileAction(Func<Task> action)
     {
         if (ioBusy) { Status.Text = "Poczekaj na zakończenie operacji na pliku."; return; }
         ioBusy = true;
-        DocumentView.Editor.IsReadOnly = true;
+        DocumentView.Editor.IsReadOnly = RightDocumentView.Editor.IsReadOnly = true;
         try { await action(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException or System.Text.DecoderFallbackException or System.Text.EncoderFallbackException)
         {
             Status.Text = "Operacja nie powiodła się.";
             await ChooseAsync("Nie udało się wykonać operacji", ex.Message, "OK");
         }
-        finally { ioBusy = false; DocumentView.Editor.IsReadOnly = false; }
+        finally { ioBusy = false; DocumentView.Editor.IsReadOnly = RightDocumentView.Editor.IsReadOnly = false; }
     }
     private void NewDocument(object? sender, RoutedEventArgs e)
     {
-        if (!ioBusy) { ViewModel.OpenDocument(new DocumentBuffer()); Status.Text = "Nowy dokument • Ctrl+S, aby zapisać"; DocumentView.Editor.Focus(); }
+        if (!ioBusy) { ViewModel.OpenDocument(new DocumentBuffer()); Status.Text = "Nowy dokument • Ctrl+S, aby zapisać"; ActiveView.Editor.Focus(); }
     }
     private async void OpenDocument(object? sender, RoutedEventArgs e) => await FileAction(async () =>
     {
-        var paths = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Otwórz plik", AllowMultiple = false, FileTypeFilter = [new FilePickerFileType("Pliki tekstowe i kod") { Patterns = ["*.txt", "*.log", "*.html", "*.css", "*.js", "*.json", "*.cs", "*.xml", "*.yaml", "*.yml", "*.md", "*.ini", "*.sql"] }, FilePickerFileTypes.All] });
+        var paths = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Otwórz plik", AllowMultiple = false, FileTypeFilter = [new FilePickerFileType("Pliki tekstowe i kod") { Patterns = ["*.txt", "*.log", "*.html", "*.css", "*.js", "*.json", "*.cs", "*.csx", "*.xaml", "*.axaml", "*.csproj", "*.props", "*.targets", "*.config", "*.resx", "*.slnx", "*.razor", "*.cshtml", "*.ts", "*.tsx", "*.jsx", "*.scss", "*.jsonc", "*.xml", "*.yaml", "*.yml", "*.md", "*.ini", "*.sql"] }, FilePickerFileTypes.All] });
         if (paths.Count > 0 && paths[0].TryGetLocalPath() is { } path) await OpenPathAsync(path);
     });
     public async Task OpenPathAsync(string path)
@@ -60,7 +61,7 @@ public partial class MainWindow
         ViewModel.OpenDocument(ViewModel.Documents.Open(loaded));
         RememberPath(path, false);
         Status.Text = loaded.Content.IsGuessed ? "Kodowanie rozpoznane heurystycznie (≈). Możesz je zmienić na pasku stanu." : "Plik otwarty";
-        DocumentView.Editor.Focus();
+        ActiveView.Editor.Focus();
     }
     private async void SaveDocument(object? sender, RoutedEventArgs e) => await FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } buffer) await SaveAsync(buffer); });
     private async Task<bool> SaveAsync(DocumentBuffer buffer, bool saveAs = false)
@@ -157,7 +158,7 @@ public partial class MainWindow
         var value = await resultTask;
         return value ?? -1;
     }
-    private void ShowFind(object? sender, RoutedEventArgs e) => DocumentView.OpenSearch(false);
+    private void ShowFind(object? sender, RoutedEventArgs e) => ActiveView.OpenSearch(false);
     private void ToolbarAction(object? sender, RoutedEventArgs e)
     {
         if (ioBusy) return;
@@ -166,12 +167,12 @@ public partial class MainWindow
             case "Otwórz": OpenDocument(sender, e); break;
             case "Zapisz": SaveDocument(sender, e); break;
             case "Zapisz jako": _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } b) await SaveAsync(b, true); }); break;
-            case "Cofnij": DocumentView.Editor.Undo(); break;
-            case "Ponów": DocumentView.Editor.Redo(); break;
-            case "Kopiuj": DocumentView.Editor.Copy(); break;
-            case "Wklej": DocumentView.Editor.Paste(); break;
-            case "Wytnij": DocumentView.Editor.Cut(); break;
-            case "Zamień": DocumentView.OpenSearch(true); break;
+            case "Cofnij": ActiveView.Editor.Undo(); break;
+            case "Ponów": ActiveView.Editor.Redo(); break;
+            case "Kopiuj": ActiveView.Editor.Copy(); break;
+            case "Wklej": ActiveView.Editor.Paste(); break;
+            case "Wytnij": ActiveView.Editor.Cut(); break;
+            case "Zamień": ActiveView.OpenSearch(true); break;
         }
     }
     private void ShowEditorMenu(object? sender, RoutedEventArgs e)
@@ -180,10 +181,19 @@ public partial class MainWindow
         void Add(string label, Action action) { var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); }
         Add("Otwórz folder…", () => OpenFolder(this, new RoutedEventArgs()));
         Add("Pokaż/ukryj pliki projektu", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
+        Add("Podziel edytor / jeden panel", () => ToggleSplit(this, new RoutedEventArgs()));
+        Add("Synchronizacja przewijania — włącz/wyłącz", () => ToggleScrollSync(this, new RoutedEventArgs()));
+        var documents = new MenuItem { Header = "Dokumenty w tej karcie" };
+        foreach (var buffer in ViewModel.SelectedWorkspace?.AllBuffers ?? [])
+        {
+            var item = new MenuItem { Header = buffer.Title };
+            item.Click += (_, _) => { if (!ioBusy) ViewModel.SelectedWorkspace?.Navigate(buffer); }; documents.Items.Add(item);
+        }
+        menu.Items.Add(documents);
         Add("Przejdź do wiersza… (Ctrl+G)", () => _ = GoToLineAsync());
-        Add("Zawijanie linii", DocumentView.ToggleWrap); Add("Numery linii", DocumentView.ToggleLineNumbers);
-        Add("Powiększ (Ctrl++)", () => DocumentView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => DocumentView.ChangeZoom(-10));
-        Add("Minimapa dokumentu — włącz/wyłącz", DocumentView.ToggleMinimap);
+        Add("Zawijanie linii", ActiveView.ToggleWrap); Add("Numery linii", ActiveView.ToggleLineNumbers);
+        Add("Powiększ (Ctrl++)", () => ActiveView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => ActiveView.ChangeZoom(-10));
+        Add("Minimapa dokumentu — włącz/wyłącz", ActiveView.ToggleMinimap);
         Add("Czcionka…", () => _ = ChooseFontAsync());
         menu.Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedRight;
         menu.Open((Button)sender!);
@@ -191,16 +201,16 @@ public partial class MainWindow
     private async Task GoToLineAsync()
     {
         var dialog = CreateDialog("Przejdź do wiersza", 340, 180);
-        var line = new NumericUpDown { Minimum = 1, Maximum = DocumentView.Editor.Document.LineCount, Value = DocumentView.Editor.TextArea.Caret.Line };
-        var go = new Button { Content = "Przejdź" }; go.Click += (_, _) => { DocumentView.Editor.ScrollToLine((int)(line.Value ?? 1)); DocumentView.Editor.TextArea.Caret.Line = (int)(line.Value ?? 1); dialog.Close(); DocumentView.Editor.Focus(); };
+        var line = new NumericUpDown { Minimum = 1, Maximum = ActiveView.Editor.Document.LineCount, Value = ActiveView.Editor.TextArea.Caret.Line };
+        var go = new Button { Content = "Przejdź" }; go.Click += (_, _) => { ActiveView.Editor.ScrollToLine((int)(line.Value ?? 1)); ActiveView.Editor.TextArea.Caret.Line = (int)(line.Value ?? 1); dialog.Close(); ActiveView.Editor.Focus(); };
         dialog.Content = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { line, go } }; await dialog.ShowDialog(this);
     }
     private async Task ChooseFontAsync()
     {
         var dialog = CreateDialog("Czcionka edytora", 380, 230);
-        var family = new TextBox { Text = DocumentView.Editor.FontFamily.Name, Watermark = "Nazwa czcionki" };
-        var size = new NumericUpDown { Minimum = 8, Maximum = 40, Value = (decimal)DocumentView.Editor.FontSize };
-        var apply = new Button { Content = "Zastosuj" }; apply.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(family.Text)) DocumentView.SetFont(family.Text, (double)(size.Value ?? 14)); dialog.Close(); };
+        var family = new TextBox { Text = ActiveView.Editor.FontFamily.Name, Watermark = "Nazwa czcionki" };
+        var size = new NumericUpDown { Minimum = 8, Maximum = 40, Value = (decimal)ActiveView.Editor.FontSize };
+        var apply = new Button { Content = "Zastosuj" }; apply.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(family.Text)) ActiveView.SetFont(family.Text, (double)(size.Value ?? 14)); dialog.Close(); };
         dialog.Content = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { family, size, apply } }; await dialog.ShowDialog(this);
     }
 }

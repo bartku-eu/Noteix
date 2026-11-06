@@ -4,8 +4,8 @@
 1. Zakończony: fundament — custom titlebar, karty, motywy, ustawienia, ekran startowy i wersjonowanie.
 2. Zakończony: edytor 0.2.0-dev.1 — nowe dokumenty, otwieranie/zapis/Zapisz jako, kodowania, BOM i zakończenia linii, składnia, numery linii, status, szukanie i zamiana, czcionka/zoom, ochrona niezapisanych zmian. Współdzielony rejestr buforów, obsługa argumentów ścieżek i blokada zapisu przy konflikcie stanowią podstawę kolejnych etapów.
 3. Zakończony (0.3.0-dev.1): otwieranie folderu, drzewo plików i filtrowanie, operacje na plikach, zastępowanie dokumentu w aktywnym panelu, historia nawigacji i menu kontekstowe. Uzupełnienie list ostatnich plików i folderów.
-4. Następny: lepsze kolorowanie C#/.NET i web/ASP.NET Core, następnie split — dwa panele, wybór aktywnego panelu, otwieranie w drugim panelu i synchronizacja przewijania.
-5. Porównywanie.
+4. Zakończony (0.4.0-dev.1): gramatyki TextMate dla C#/.NET, Razor i web, dwa panele z niezależnym stanem, aktywne polecenia edycji, otwieranie w drugim panelu, proporcje i opcjonalna synchronizacja przewijania. Szczegóły: STAGE4.md.
+5. Następny: porównywanie plików — wskazanie dwóch dokumentów, czytelne różnice i nawigacja między zmianami.
 6. Sesje, odzyskiwanie, aktywne monitorowanie plików na dysku, wydajność, pełna weryfikacja DPI i dotyku na Surface Go 2.
 7. Windows framework-dependent RC.
 
@@ -17,7 +17,7 @@ Nie przygotowujemy Linux, self-contained ani instalatorów. Zakres weryfikacji o
 
 ### 4A — Kolorowanie składni
 
-Obecne proste definicje są niewystarczające; .xaml i .axaml nie są jeszcze rozpoznawane. Przed implementacją ocenić zgodne z Avalonia 11.3.22 rozwiązania kolorowania i gramatyki, zamiast rozbudowywać jedną ogólną listę słów.
+Wdrożono AvaloniaEdit.TextMate 11.3.0 z gramatykami TextMateSharp 1.0.65, zgodnie z poniższym zakresem. Raport implementacji, testy i ograniczenia: STAGE4.md.
 
 - C# (.cs, .csx): szerszy zestaw słów kluczowych, komentarze i XML documentation, atrybuty, dyrektywy, typy i identyfikatory w zakresie dostępnym dla wybranego silnika; poprawne ciągi interpolowane, verbatim i raw strings.
 - XAML/Avalonia (.xaml, .axaml): elementy, atrybuty, wartości, przestrzenie nazw, komentarze, markup extensions i wyrażenia Binding.

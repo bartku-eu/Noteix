@@ -2,9 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using AvaloniaEdit.Highlighting;
+using AvaloniaEdit.TextMate;
+using TextMateSharp.Grammars;
 using Noteix.Core;
 using Noteix.Editor;
 using System.ComponentModel;
@@ -15,7 +17,40 @@ public partial class DocumentPane : UserControl
 {
     public static readonly StyledProperty<DocumentBuffer?> BufferProperty = AvaloniaProperty.Register<DocumentPane, DocumentBuffer?>(nameof(Buffer));
     public DocumentBuffer? Buffer { get => GetValue(BufferProperty); set => SetValue(BufferProperty, value); }
+    public static readonly StyledProperty<EditorPanel?> PanelProperty = AvaloniaProperty.Register<DocumentPane, EditorPanel?>(nameof(Panel));
+    public EditorPanel? Panel { get => GetValue(PanelProperty); set => SetValue(PanelProperty, value); }
+    private EditorPanel? boundPanel;
+    private TextMate.Installation? textMate;
+    private readonly XamlMarkupColorizer markupColorizer;
+    private readonly NoteixGrammarOptions grammarOptions = new(ThemeName.LightPlus);
+    public string? GrammarScope => SyntaxCatalog.Scope(Buffer?.Path);
     public TextEditor Editor => TextEditor;
+    public void ScrollToOffsets(double horizontal, double vertical)
+    {
+        TextEditor.ApplyTemplate();
+        if (TextEditor.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } viewer) viewer.Offset = new Vector(horizontal, vertical);
+    }
+    private int bindingRevision;
+    public void SavePosition()
+    {
+        if (bound is null) return;
+        if (boundPanel is not null) boundPanel.Remember(bound, new(TextEditor.CaretOffset, TextEditor.SelectionStart, TextEditor.SelectionLength, TextEditor.HorizontalOffset, TextEditor.VerticalOffset));
+        else { bound.CaretOffset = TextEditor.CaretOffset; bound.ScrollOffset = TextEditor.VerticalOffset; }
+    }
+    private void BindPanel()
+    {
+        SavePosition();
+        if (boundPanel is not null) { boundPanel.PropertyChanged -= PanelChanged; boundPanel.RestoreRequested -= RestorePosition; }
+        if (bound is not null) bound.PropertyChanged -= BufferChanged;
+        bound = null; boundPanel = Panel;
+        if (boundPanel is not null) { boundPanel.PropertyChanged += PanelChanged; boundPanel.RestoreRequested += RestorePosition; }
+        Buffer = boundPanel?.Buffer;
+        if (!ReferenceEquals(bound, Buffer)) BindBuffer();
+    }
+    private void RestorePosition() { if (bound is not null) bound.PropertyChanged -= BufferChanged; bound = null; BindBuffer(); }
+    private void PanelChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName == nameof(EditorPanel.Buffer)) Buffer = boundPanel?.Buffer; }
+    public void ReleaseResources() { bindingRevision++; SavePosition(); markerTimer?.Stop(); textMate?.Dispose(); textMate = null; if (boundPanel is not null) { boundPanel.PropertyChanged -= PanelChanged; boundPanel.RestoreRequested -= RestorePosition; } if (bound is not null) bound.PropertyChanged -= BufferChanged; }
+
     public event Action<TextEncoding>? ReopenRequested;
     public event Action? PreferencesChanged;
     public double BaseFontSize => baseSize;
@@ -25,10 +60,16 @@ public partial class DocumentPane : UserControl
     private int zoom = 100;
     private int? previousMatch;
     private string? previousQuery;
-    static DocumentPane() => BufferProperty.Changed.AddClassHandler<DocumentPane>((pane, _) => pane.BindBuffer());
+    static DocumentPane()
+    {
+        BufferProperty.Changed.AddClassHandler<DocumentPane>((pane, _) => pane.BindBuffer());
+        PanelProperty.Changed.AddClassHandler<DocumentPane>((pane, _) => pane.BindPanel());
+    }
     public DocumentPane()
     {
         InitializeComponent();
+        markupColorizer = new XamlMarkupColorizer(() => Buffer?.Path, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+        TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         Overview.Attach(TextEditor);
         SearchOverview.Attach(TextEditor);
         SizeChanged += (_, _) => PositionOverview();
@@ -49,16 +90,22 @@ public partial class DocumentPane : UserControl
     {
         if (bound is not null)
         {
-            bound.CaretOffset = TextEditor.CaretOffset; bound.ScrollOffset = TextEditor.VerticalOffset;
+            SavePosition();
             bound.PropertyChanged -= BufferChanged;
         }
-        bound = Buffer;
+        bindingRevision++; bound = Buffer;
         TextEditor.Document = bound?.Document ?? new TextDocument();
         if (bound is not null)
         {
             bound.PropertyChanged += BufferChanged;
-            TextEditor.CaretOffset = Math.Min(bound.CaretOffset, bound.Document.TextLength);
-            TextEditor.ScrollToVerticalOffset(bound.ScrollOffset);
+            var state = boundPanel?.Position(bound);
+            TextEditor.CaretOffset = Math.Clamp(state?.Caret ?? bound.CaretOffset, 0, bound.Document.TextLength);
+            if (state is not null) TextEditor.Select(Math.Clamp(state.SelectionStart, 0, bound.Document.TextLength), Math.Min(state.SelectionLength, bound.Document.TextLength - Math.Clamp(state.SelectionStart, 0, bound.Document.TextLength)));
+            if (state is not null) TextEditor.CaretOffset = Math.Clamp(state.Caret, 0, bound.Document.TextLength);
+            var horizontal = state?.Horizontal ?? 0; var vertical = state?.Vertical ?? bound.ScrollOffset;
+            ScrollToOffsets(horizontal, vertical);
+            var revision = ++bindingRevision;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (revision == bindingRevision) ScrollToOffsets(horizontal, vertical); }, Avalonia.Threading.DispatcherPriority.Loaded);
             TextEditor.ShowLineNumbers = LineNumbersOverride ?? bound.IsCode;
         }
         SearchBar.IsVisible = false;
@@ -73,11 +120,19 @@ public partial class DocumentPane : UserControl
     }
     private void ApplyHighlighting()
     {
-        TextEditor.SyntaxHighlighting = SyntaxCatalog.Get(Buffer?.Path, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+        textMate ??= TextEditor.InstallTextMate(grammarOptions);
+        textMate.SetTheme(grammarOptions.LoadTheme(ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus));
+        textMate.SetGrammar(SyntaxCatalog.Scope(Buffer?.Path));
+        TextEditor.TextArea.TextView.LineTransformers.Remove(markupColorizer);
+        TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
+        var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        TextEditor.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#1E1E1E" : "#FFFFFF"));
+        PaneRoot.Background = TextEditor.Background;
+        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#D4D4D4" : "#202020"));
         TextEditor.TextArea.IndentationStrategy = Buffer?.Path is { } file && Path.GetExtension(file).Equals(".cs", StringComparison.OrdinalIgnoreCase)
          ? new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(TextEditor.Options)
          : new AvaloniaEdit.Indentation.DefaultIndentationStrategy();
-        LanguageStatus.Text = TextEditor.SyntaxHighlighting?.Name ?? (Buffer?.IsCode == true ? Path.GetExtension(Buffer.Path)!.TrimStart('.').ToUpperInvariant() : "Tekst");
+        LanguageStatus.Text = SyntaxCatalog.Name(Buffer?.Path);
     }
     private void UpdateStatus()
     {

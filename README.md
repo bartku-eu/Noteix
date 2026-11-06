@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.3.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.4.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -23,7 +23,7 @@ Można przekazać ścieżkę pliku jako argument, np.:
 - UTF-8, UTF-8 BOM, UTF-16 LE/BE i Windows-1250. Symbol ≈ oznacza rozpoznanie heurystyczne. Kliknięcie kodowania pozwala zmienić kodowanie zapisu albo otworzyć plik ponownie z wybranym kodowaniem.
 - Zachowanie CRLF, LF, CR i mieszanych zakończeń linii. Kliknięcie informacji o liniach pozwala jawnie przekonwertować cały dokument.
 - Zapis przez plik tymczasowy z opróżnieniem buforów i zastąpieniem pliku docelowego. Konflikt z zewnętrzną modyfikacją albo usunięciem blokuje zapis i pozostawia edytowany tekst w pamięci.
-- Podstawowe kolorowanie HTML, CSS, JavaScript, JSON, C#, XML, YAML, Markdown, INI i SQL w jasnym i ciemnym motywie. TXT i LOG domyślnie bez składni i numerów linii.
+- Kolorowanie TextMate: C#/CSX, XAML/AXAML, XML i projekty .NET, Razor/Blazor, HTML, CSS/SCSS, JavaScript/TypeScript, JSX/TSX, JSON/JSONC, YAML, Markdown, INI i SQL. Palety Light+/Dark+, stan wielowierszowy i dodatkowe wyróżnianie markup extensions XAML. TXT i LOG domyślnie bez składni i numerów linii.
 - Szukanie i zamiana, wielkość liter, całe słowa i wyrażenia regularne z limitem czasu wykonania.
 - Pasek stanu: wiersz, kolumna, kodowanie, zakończenia linii, język i zoom.
 - Menu hamburgera: Zapisz jako, operacje edycji, przejście do wiersza, zawijanie, numery linii, zoom i czcionka.
@@ -45,6 +45,17 @@ Szczegóły 12 poprawek interfejsu, opcjonalnej minimapy i znaczników wyszukiwa
 
 Szczegóły ograniczeń i testów: [docs/STAGE3.md](docs/STAGE3.md).
 
+## Kolorowanie i dwa panele — etap 4
+
+- Przycisk podziału po prawej stronie paska albo menu hamburgera włącza dwa edytory. Początkowo pokazują ten sam dokument; kliknięcie panelu wskazuje, gdzie trafią kolejne otwierane pliki i polecenia edycji.
+- W drzewie projektu wybierz prawym przyciskiem „Otwórz w drugim panelu”. Prawy klik nie zastępuje dokumentu. Separator zmienia proporcje; nie powstają zagnieżdżone karty.
+- Każdy panel ma własny kursor, zaznaczenie, historię plików i przewijanie. Ta sama ścieżka korzysta ze wspólnego tekstu i Undo/Redo. Dolny pasek i wyszukiwanie dotyczą aktywnego panelu, wskazanego niebieską linią.
+- Przycisk ze strzałkami obok podziału włącza opcjonalne przewijanie według względnej pozycji w dokumentach. Domyślnie panele przewijają się niezależnie.
+- Zamknięcie panelu pozostawia jego dokumenty w bieżącej karcie. Są dostępne w menu „Dokumenty w tej karcie”; niezapisane zmiany są chronione przy zamykaniu karty i programu. Po zamknięciu lewego panelu prawy przejmuje jego miejsce.
+- Gramatyki nie wymagają serwera językowego ani połączenia sieciowego podczas edycji. Kolorowanie pozostaje składniowe, bez IntelliSense i diagnostyki kompilatora.
+
+Zakres testów i ograniczeń: [docs/STAGE4.md](docs/STAGE4.md).
+
 ## Skróty
 
 | Akcja | Skrót |
@@ -59,7 +70,7 @@ Szczegóły ograniczeń i testów: [docs/STAGE3.md](docs/STAGE3.md).
 | Cofnij / ponów | Ctrl+Z / Ctrl+Y |
 | Powiększ / pomniejsz | Ctrl++ / Ctrl+- |
 
-Foldery i sidebar są dostępne. Split, porównywanie i sesje należą do kolejnych etapów. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
+Foldery, sidebar i dwa panele są dostępne. Następny etap to porównywanie; sesje i odzyskiwanie pozostają na etapie 6. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 

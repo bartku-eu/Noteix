@@ -3,13 +3,13 @@
 ## Warstwy
 
 - **Noteix.Core**: niezależne od UI ustawienia, kodowania/BOM, rozpoznawanie i konwersja zakończeń linii, odczyt/zapis plików, fingerprinty danych oraz wyszukiwanie i zamiana.
-- **Noteix.Editor**: bufor dokumentu AvaloniaEdit, historia Undo/Redo, stan modyfikacji, bazowa treść po zapisie, pozycja kursora/przewijania, rejestr buforów według pełnej ścieżki i definicje składni dla obu motywów.
+- **Noteix.Editor**: bufor dokumentu AvaloniaEdit, historia Undo/Redo, stan modyfikacji, bazowa treść po zapisie, model panelu z własną historią i pozycjami kursora/przewijania, rejestr buforów według pełnej ścieżki i gramatyki składni dla obu motywów.
 - **Noteix.Desktop**: Avalonia, modele przestrzeni roboczych, widoki, systemowe okna plików, dialogi ochrony danych i skróty klawiaturowe. DocumentPane prezentuje aktywny bufor; wybór innej karty podłącza istniejący TextDocument bez zerowania Undo.
 - **Noteix.Platform** zostanie wydzielony, kiedy pojawią się właściwe funkcje integracji systemowej. Obecnie nie ma rejestracji skojarzeń ani zmian rejestru.
 
 ## Przestrzenie robocze
 
-Karta ma osobną tożsamość niezależnie od nazwy. Ekran startowy przekształca się w kartę dokumentu. Kolejny plik otwarty podczas pracy z pojedynczym plikiem otrzymuje własną przestrzeń. Ponowne otwarcie tego samego pliku aktywuje istniejący bufor i kartę. Przyszła karta folderu będzie zastępować dokument w aktywnym panelu, bez zagnieżdżonych kart plików.
+Karta ma osobną tożsamość niezależnie od nazwy. Ekran startowy przekształca się w kartę dokumentu. Kolejny plik otwarty podczas pracy z pojedynczym plikiem otrzymuje własną przestrzeń. Ponowne otwarcie tego samego pliku aktywuje istniejący bufor i kartę. Karta folderu i karta podzielona zastępują dokument w aktywnym panelu, bez zagnieżdżonych kart plików.
 
 DocumentRegistry używa pełnej ścieżki i porównania bez uwzględniania wielkości liter na Windows. Nie rozwiązuje jeszcze aliasów wynikających z dowiązań symbolicznych i hardlinków.
 
@@ -31,7 +31,7 @@ Zamknięcie karty, aplikacji i ponowne odczytanie dokumentu przechodzą przez di
 
 Avalonia 11.3.22 z AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm 8.2.1. Wybrana wersja [AvaloniaEdit](https://www.nuget.org/packages/Avalonia.AvaloniaEdit/11.3.0) wymaga Avalonia >=11.0.0 i została zweryfikowana kompilacją i testami z 11.3.22. Nie migrujemy teraz do linii Avalonia 12.
 
-Kolorowanie wykorzystuje niewielkie definicje XSHD dla 10 formatów, z osobnymi kolorami dla ciemnego motywu. To podstawowe wyróżnianie elementów składni, bez analizatora języka, IntelliSense i formatowania projektu. C# korzysta ze strategii wcięć AvaloniaEdit; inne formaty zachowują bazowe wcięcia.
+Kolorowanie wykorzystuje AvaloniaEdit.TextMate 11.3.0 / TextMateSharp.Grammars 1.0.65 i palety Light+/Dark+. SyntaxCatalog mapuje rozszerzenie przez identyfikator języka (ważne dla TSX/JSONC); pliki XAML i MSBuild korzystają z XML. NoteixGrammarOptions uzupełnia regułę bloków Razor o @code/@functions oraz prawidłowe klamry. XamlMarkupColorizer wyróżnia nazwy markup extensions i typowe nazwane argumenty. Instalacja TextMate należy do DocumentPane, aktualizuje gramatykę po zmianie ścieżki i jest zwalniana przy zamknięciu okna. To kolorowanie składni, bez IntelliSense i semantycznej analizy projektu. C# korzysta ze strategii wcięć AvaloniaEdit; inne formaty zachowują bazowe wcięcia.
 
 Wyszukiwanie obsługuje tekst dosłowny, całe słowa, wielkość liter i Regex z limitem 500 ms. Zamiana wszystkich wyników jest pojedynczą operacją Undo. Treść dopasowań regex jest obliczana w kontekście całego dokumentu, dzięki czemu działają kotwice i lookbehind.
 
@@ -51,3 +51,9 @@ FolderNode doczytuje dzieci asynchronicznie. FolderFiles w Core odpowiada za lis
 NavigationHistory<T> przechowuje do 200 odwiedzin buforów, ma oddzielny kursor Wstecz/Dalej i obcina przyszłą gałąź po nowej wizycie. Nie jest historią zmian tekstu. Rename relokuje współdzielony bufor bez uznawania zmian za zapisane. Ręczny ponowny odczyt aktualizuje istniejący bufor, aby pozostali właściciele nie zostali z niezależnymi kopiami.
 
 Ostatnie ścieżki są częścią AppSettings (po 10), nie stanowią przywracania sesji. Drzewo odświeża się na żądanie i po operacjach w aplikacji; nie ma jeszcze watchera zmian zewnętrznych. Odświeżenie odbudowuje węzły i może zwinąć rozwinięte podfoldery.
+
+## Etap 4 — stan paneli
+
+Każda przestrzeń ma LeftPanel/RightPanel i wybór ActivePanel. EditorPanel przechowuje osobną NavigationHistory i EditorViewState dla każdego odwiedzonego bufora (kursor, kierunek zaznaczenia, poziomy/pionowy offset). DocumentBuffer nadal jest pojedynczym źródłem tekstu, dirty state, kodowania i wspólnej historii Undo/Redo. Przy podziale jeden TextDocument może jednocześnie należeć do obu edytorów. Zamknięcie panelu zatrzymuje jego dokumenty w zbiorze właściciela; menu dokumentów umożliwia ponowne pokazanie także pliku bez nazwy.
+
+MainWindow kieruje zapis, wyszukiwanie, edycję, zoom i status do ActiveView. Zapis chroni wszystkie widoki na czas operacji. Stany i proporcje paneli zachowują się podczas przełączania kart, ale nie są jeszcze zapisywane jako sesja na dysk. Synchronizacja wylicza względny pionowy offset i blokuje wzajemną rekurencję; kliknięcie i kółko myszy wskazują panel źródłowy. Przywracanie offsetu używa ScrollViewer.Offset po układzie, ponieważ metody ScrollToVerticalOffset/ScrollToHorizontalOffset w AvaloniaEdit 11.3.0 są puste.

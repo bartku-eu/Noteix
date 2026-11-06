@@ -1,6 +1,6 @@
-# Bieżąca weryfikacja — 0.3.0-dev.1
+# Bieżąca weryfikacja — 0.4.0-dev.1
 
-Etap 3: 105/105 testów (86 Core/integracja + 19 Editor), kompilacja bez ostrzeżeń i błędów. Zakres natywnej próby, testów i ograniczeń opisuje [STAGE3.md](STAGE3.md).
+Etap 4: 136/136 testów (96 Core/integracja + 40 Editor), kompilacja bez ostrzeżeń i błędów. Gramatyki .NET/web, współdzielone dokumenty i niezależny stan paneli, aktywne polecenia, ochrona zmian, zapamiętywanie proporcji i offsetów oraz synchronizacja przewijania. Zakres próby natywnej i ograniczeń: [STAGE4.md](STAGE4.md). Poprzedni etap: [STAGE3.md](STAGE3.md).
 
 Poniżej zachowano szczegółowy raport etapu 2.
 

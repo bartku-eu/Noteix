@@ -229,7 +229,7 @@ public sealed class WindowTests
             await window.OpenPathAsync(path);
             var first = vm.SelectedWorkspace;
             var pane = window.FindControl<DocumentPane>("DocumentView")!;
-            Assert.True(pane.Editor.ShowLineNumbers); Assert.NotNull(pane.Editor.SyntaxHighlighting);
+            Assert.True(pane.Editor.ShowLineNumbers); Assert.Equal("source.cs", pane.GrammarScope);
             pane.Editor.Document.Insert(0, "// change\n"); pane.Editor.CaretOffset = 5;
             vm.OpenDocument(new Noteix.Editor.DocumentBuffer());
             vm.SelectedWorkspace = first;

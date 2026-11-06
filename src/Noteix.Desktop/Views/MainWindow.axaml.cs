@@ -21,21 +21,25 @@ public partial class MainWindow : Window
         InitializeEditorIntegration();
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
-        var statusPanel = DocumentView.DetachStatus();
-        UnifiedStatus.Content = statusPanel;
+        InitializeSplitIntegration();
         SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);
         Classes.Set("compact", Width < 1120);
         settings = settingsStore.Load();
         DataContextChanged += (_, _) => LoadRecentPaths();
         Opened += (_, _) => LoadRecentPaths();
-        DocumentView.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
-        DocumentView.SetMinimap(settings.Minimap);
-        DocumentView.PreferencesChanged += () =>
+        foreach (var pane in new[] { DocumentView, RightDocumentView })
         {
-            settings = settings with { FontFamily = DocumentView.Editor.FontFamily.Name, FontSize = DocumentView.BaseFontSize, WordWrap = DocumentView.Editor.WordWrap, LineNumbers = DocumentView.LineNumbersOverride, Minimap = DocumentView.MinimapEnabled };
-            try { settingsStore.Save(settings); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status.Text = "Nie udało się zapisać ustawień edytora: " + ex.Message; }
-        };
+            pane.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
+            pane.SetMinimap(settings.Minimap);
+            pane.PreferencesChanged += () =>
+            {
+                settings = settings with { FontFamily = pane.Editor.FontFamily.Name, FontSize = pane.BaseFontSize, WordWrap = pane.Editor.WordWrap, LineNumbers = pane.LineNumbersOverride, Minimap = pane.MinimapEnabled };
+                var other = pane == DocumentView ? RightDocumentView : DocumentView;
+                other.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers); other.SetMinimap(settings.Minimap);
+                try { settingsStore.Save(settings); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status.Text = "Nie udało się zapisać ustawień edytora: " + ex.Message; }
+            };
+        }
         ApplyTheme();
         Status.Text = $"Noteix {Version}";
         Opened += (_, _) => FitToScreen();
@@ -55,9 +59,9 @@ public partial class MainWindow : Window
             }
             if (ViewModel.SelectedWorkspace?.Buffer is not null)
             {
-                if (e.Key is Key.F or Key.H) { DocumentView.OpenSearch(e.Key == Key.H); e.Handled = true; return; }
+                if (e.Key is Key.F or Key.H) { ActiveView.OpenSearch(e.Key == Key.H); e.Handled = true; return; }
                 if (e.Key == Key.G) { _ = GoToLineAsync(); e.Handled = true; return; }
-                if (e.Key is Key.OemPlus or Key.Add or Key.OemMinus or Key.Subtract) { DocumentView.ChangeZoom(e.Key is Key.OemPlus or Key.Add ? 10 : -10); e.Handled = true; return; }
+                if (e.Key is Key.OemPlus or Key.Add or Key.OemMinus or Key.Subtract) { ActiveView.ChangeZoom(e.Key is Key.OemPlus or Key.Add ? 10 : -10); e.Handled = true; return; }
             }
         }
         if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)

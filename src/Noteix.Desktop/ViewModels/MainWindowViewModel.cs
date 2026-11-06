@@ -24,7 +24,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand] private void AddWorkspace() { var workspace = new HomeWorkspaceViewModel(); Workspaces.Add(workspace); SelectedWorkspace = workspace; }
     public void OpenDocument(DocumentBuffer buffer)
     {
-        if (SelectedWorkspace?.IsFolder == true) { SelectedWorkspace.Navigate(buffer); return; }
+        if (SelectedWorkspace is { } current && (current.IsFolder || current.IsSplit)) { SelectedWorkspace.Navigate(buffer); return; }
         if (Workspaces.FirstOrDefault(w => !w.IsFolder && w.Buffer == buffer) is { } existing) { SelectedWorkspace = existing; return; }
         if (SelectedWorkspace?.IsHome != true) AddWorkspace();
         SelectedWorkspace!.Navigate(buffer);
@@ -60,7 +60,61 @@ public sealed record RecentPath(string Path)
 }
 public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
 {
-    [ObservableProperty] private DocumentBuffer? buffer;
+    public EditorPanel LeftPanel { get; } = new();
+    public EditorPanel RightPanel { get; } = new();
+    public EditorPanel ActivePanel => RightActive ? RightPanel : LeftPanel;
+    [ObservableProperty] private bool isSplit;
+    [ObservableProperty] private bool rightActive;
+    [ObservableProperty] private bool synchronizeScrolling;
+    public Avalonia.Controls.GridLength LeftSize { get; set; } = new(1, Avalonia.Controls.GridUnitType.Star);
+    private Avalonia.Controls.GridLength rightWidth = new(1, Avalonia.Controls.GridUnitType.Star);
+    public Avalonia.Controls.GridLength RightSize
+    {
+        get => IsSplit ? rightWidth : new(0);
+        set { if (IsSplit && value.Value > 0 && !rightWidth.Equals(value)) { rightWidth = value; OnPropertyChanged(); } }
+    }
+    public DocumentBuffer? Buffer { get => ActivePanel.Buffer; set => ActivePanel.Buffer = value; }
+    private bool retainedSplit;
+    private readonly HashSet<DocumentBuffer> observed = [];
+    private void RebindBuffers()
+    {
+        foreach (var old in observed.Where(b => !AllBuffers.Contains(b)).ToArray()) { old.PropertyChanged -= BufferChanged; observed.Remove(old); }
+        foreach (var document in AllBuffers) if (observed.Add(document)) { document.PropertyChanged -= BufferChanged; document.PropertyChanged += BufferChanged; }
+    }
+    public HomeWorkspaceViewModel()
+    {
+        LeftPanel.PropertyChanged += PanelChanged; RightPanel.PropertyChanged += PanelChanged;
+    }
+    private void PanelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(EditorPanel.Buffer))
+        {
+            if ((IsFolder || retainedSplit) && ((EditorPanel)sender!).Buffer is { } document) retained.Add(document);
+            RebindBuffers(); OnPropertyChanged(nameof(Buffer)); NotifyView();
+        }
+        HistoryChanged();
+    }
+    private void NotifyView()
+    {
+        OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(IsHome)); OnPropertyChanged(nameof(HasDocument));
+        OnPropertyChanged(nameof(ShowEmptyFolder)); OnPropertyChanged(nameof(ShowDocumentHeader)); UpdateIndicators();
+    }
+    partial void OnRightActiveChanged(bool value) { OnPropertyChanged(nameof(ActivePanel)); OnPropertyChanged(nameof(Buffer)); NotifyView(); HistoryChanged(); }
+    partial void OnIsSplitChanged(bool value) { OnPropertyChanged(nameof(RightSize)); NotifyView(); }
+    public void Split()
+    {
+        retainedSplit = true;
+        foreach (var document in AllBuffers.ToArray()) retained.Add(document);
+        RebindBuffers(); IsSplit = true;
+        if (RightPanel.Buffer is null && LeftPanel.Buffer is { } current) RightPanel.Navigate(current);
+    }
+    public void ClosePanel(bool right)
+    {
+        if (!IsSplit) return;
+        // Buffers remain owned by this workspace until its close guard has handled them.
+        if (!right && RightPanel.Buffer is not null) { if (RightPanel.Buffer is { } doc && RightPanel.Position(doc) is { } state) LeftPanel.Restore(doc, state); else LeftPanel.Buffer = RightPanel.Buffer; }
+        RightPanel.Buffer = null; RightActive = false; IsSplit = false;
+    }
     [ObservableProperty] private string? folderPath;
     [ObservableProperty] private bool sidebarVisible = true;
     [ObservableProperty] private string filterText = "";
@@ -69,7 +123,6 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     [ObservableProperty] private ObservableCollection<FolderNode> entries = [];
     private DocumentRegistry? registry;
     private readonly HashSet<DocumentBuffer> retained = [];
-    private readonly NavigationHistory<DocumentBuffer> history = new();
     private CancellationTokenSource? filterCancellation;
     private int revision;
     public bool IsFolder => FolderPath is not null;
@@ -79,16 +132,16 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
         get => HasSidebar ? sidebarWidth : new(0);
         set { if (HasSidebar && value.Value > 0) { sidebarWidth = value; OnPropertyChanged(); } }
     }
-    public bool ShowDocumentHeader => IsFolder && HasDocument;
+    public bool ShowDocumentHeader => (IsFolder || IsSplit) && HasDocument;
     public bool HasDocument => Buffer is not null;
     public bool ShowEmptyFolder => IsFolder && Buffer is null;
-    public bool IsHome => !IsFolder && Buffer is null;
+    public bool IsHome => !IsFolder && !IsSplit && Buffer is null;
     public bool HasSidebar => IsFolder && SidebarVisible;
     public string FolderTitle => FolderPath is null ? "" : new DirectoryInfo(FolderPath).Name;
-    public string Title => IsFolder ? FolderTitle + (AllBuffers.Any(b => b.IsModified) ? " •" : "") : Buffer?.Title ?? "Strona startowa";
-    public IEnumerable<DocumentBuffer> AllBuffers => IsFolder ? retained.Concat(Buffer is null ? [] : new[] { Buffer }).Distinct() : Buffer is null ? [] : new[] { Buffer };
-    public bool CanBack => history.CanBack;
-    public bool CanForward => history.CanForward;
+    public string Title => (IsFolder ? FolderTitle : Buffer?.Title.TrimEnd(' ', '•') ?? (IsSplit ? "Dwa panele" : "Strona startowa")) + (AllBuffers.Any(b => b.IsModified) ? " •" : "");
+    public IEnumerable<DocumentBuffer> AllBuffers => retained.Concat(new[] { LeftPanel.Buffer, RightPanel.Buffer }.OfType<DocumentBuffer>()).Distinct();
+    public bool CanBack => ActivePanel.CanBack;
+    public bool CanForward => ActivePanel.CanForward;
     public async Task InitializeFolderAsync(string path, DocumentRegistry documents)
     {
         registry = documents; FolderPath = path; await RefreshAsync();
@@ -113,12 +166,6 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { if (current == revision) FolderMessage = ex.Message; }
     }
-    partial void OnBufferChanged(DocumentBuffer? oldValue, DocumentBuffer? newValue)
-    {
-        if (oldValue is not null && !IsFolder) oldValue.PropertyChanged -= BufferChanged;
-        if (newValue is not null && (!IsFolder || retained.Add(newValue))) newValue.PropertyChanged += BufferChanged;
-        OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(IsHome)); OnPropertyChanged(nameof(HasDocument)); OnPropertyChanged(nameof(ShowEmptyFolder)); OnPropertyChanged(nameof(ShowDocumentHeader)); UpdateIndicators();
-    }
     private void BufferChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is nameof(DocumentBuffer.Title) or nameof(DocumentBuffer.Path)) { OnPropertyChanged(nameof(Title)); UpdateIndicators(); } }
     private void UpdateIndicators()
     {
@@ -134,20 +181,21 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
         }
         SelectedEntry = Find(Entries);
     }
-    public void Navigate(DocumentBuffer document, bool record = true) { Buffer = document; if (record) history.Visit(document); HistoryChanged(); }
-    public void NavigateHistory(int direction) { if (history.Move(direction) is { } document) Navigate(document, false); }
+    public void Navigate(DocumentBuffer document, bool record = true) { if (record) ActivePanel.Navigate(document); else Buffer = document; HistoryChanged(); }
+    public void NavigateHistory(int direction) => ActivePanel.Move(direction);
     private void HistoryChanged() { OnPropertyChanged(nameof(CanBack)); OnPropertyChanged(nameof(CanForward)); }
     public void Forget(DocumentBuffer document)
     {
-        retained.Remove(document); history.Remove(document); document.PropertyChanged -= BufferChanged;
+        retained.Remove(document); LeftPanel.Forget(document); RightPanel.Forget(document); observed.Remove(document); document.PropertyChanged -= BufferChanged;
         if (Buffer == document) Buffer = null;
         HistoryChanged(); OnPropertyChanged(nameof(Title)); UpdateIndicators();
     }
     public void Dispose()
     {
         filterCancellation?.Cancel(); filterCancellation?.Dispose(); filterCancellation = null; revision++;
+        LeftPanel.PropertyChanged -= PanelChanged; RightPanel.PropertyChanged -= PanelChanged;
         foreach (var document in AllBuffers.ToArray()) document.PropertyChanged -= BufferChanged;
-        retained.Clear(); Buffer = null;
+        retained.Clear(); observed.Clear(); LeftPanel.Clear(); RightPanel.Clear();
     }
     public override string ToString() => Title;
 }

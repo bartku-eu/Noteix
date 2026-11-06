@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0-dev.1 — 2026-11-06
+
+Etap 4 — TextMate i dwa panele. Gramatyki C#/CSX, XAML/AXAML i MSBuild, Razor/Blazor, TypeScript/JSX/TSX, SCSS i JSONC; jasna/ciemna paleta i wielowierszowe konstrukcje. Oddzielne kursory, zaznaczenia, historia i przewijanie; wspólny tekst/Undo dla tej samej ścieżki, otwieranie w drugim panelu i regulowane proporcje. Aktywny panel steruje paskiem narzędzi i statusem. Opcjonalna synchronizacja przewijania. Ukryte dokumenty nadal chroni zamknięcie karty/aplikacji, a menu pozwala je przywrócić. Naprawione listy ostatnich pozycji na ekranie startowym oraz otwieranie pliku przy prawym kliknięciu. 136/136 testów, kompilacja bez ostrzeżeń. Szczegóły: STAGE4.md.
+
 ## 0.3.0-dev.1 — 2026-11-06
 
 Etap 3 — Foldery i sidebar. Otwieranie folderów, doczytywane drzewo, filtrowanie nazw, zachowanie ukrytych buforów, historia nawigacji, menu operacji na plikach, Kosz Windows dla plików/pustych folderów oraz zapis ostatnich plików i folderów. Kompilacja bez ostrzeżeń, 105/105 testów. Szczegóły: STAGE3.md.

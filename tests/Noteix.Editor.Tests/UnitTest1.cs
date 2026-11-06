@@ -42,30 +42,25 @@ public class DocumentBufferTests
         buffer.Document.UndoStack.Undo(); Assert.False(buffer.IsModified);
     }
     [Theory]
-    [InlineData("txt")]
-    [InlineData("log")]
-    [InlineData("dat")]
-    public void PlainTextHasNoHighlighting(string extension) { Assert.Null(SyntaxCatalog.Get("file." + extension, false)); }
+    [InlineData("txt")][InlineData("log")][InlineData("dat")]
+    public void PlainTextHasNoHighlighting(string extension) => Assert.Null(SyntaxCatalog.Scope("file." + extension));
     [Theory]
-    [InlineData("html")]
-    [InlineData("css")]
-    [InlineData("js")]
-    [InlineData("json")]
-    [InlineData("cs")]
-    [InlineData("xml")]
-    [InlineData("yaml")]
-    [InlineData("md")]
-    [InlineData("ini")]
-    [InlineData("sql")]
-    public void LanguagesLoadInBothThemes(string extension)
+    [InlineData("cs", "source.cs")][InlineData("csx", "source.cs")]
+    [InlineData("xaml", "text.xml")][InlineData("axaml", "text.xml")][InlineData("csproj", "text.xml")]
+    [InlineData("slnx", "text.xml")][InlineData("props", "text.xml")][InlineData("targets", "text.xml")][InlineData("config", "text.xml")][InlineData("resx", "text.xml")]
+    [InlineData("razor", "text.html.cshtml")][InlineData("cshtml", "text.html.cshtml")]
+    [InlineData("tsx", "source.tsx")][InlineData("jsx", "source.js.jsx")][InlineData("jsonc", "source.json.comments")]
+    [InlineData("html", "text.html.derivative")][InlineData("css", "source.css")][InlineData("scss", "source.css.scss")]
+    [InlineData("ts", "source.ts")][InlineData("js", "source.js")][InlineData("json", "source.json")]
+    [InlineData("xml", "text.xml")][InlineData("yaml", "source.yaml")][InlineData("md", "text.html.markdown")][InlineData("ini", "source.ini")][InlineData("sql", "source.sql")]
+    public void CorrectGrammarLoadsInBothThemes(string extension, string scope)
     {
-        foreach (var dark in new[] { false, true })
+        Assert.Equal(scope, SyntaxCatalog.Scope("file." + extension));
+        foreach (var theme in new[] { TextMateSharp.Grammars.ThemeName.LightPlus, TextMateSharp.Grammars.ThemeName.DarkPlus })
         {
-            var definition = SyntaxCatalog.Get("file." + extension, dark); Assert.NotNull(definition);
-            var document = new AvaloniaEdit.Document.TextDocument("# heading\n[section]\na: \"value\" // note\nSELECT 42 FROM table;\n<h1 class=\"title\">Text</h1>\n");
-            using var highlighter = new AvaloniaEdit.Highlighting.DocumentHighlighter(document, definition);
-            var sections = Enumerable.Range(1, document.LineCount).Sum(line => highlighter.HighlightLine(line).Sections.Count);
-            Assert.True(sections > 0);
+            var options = new NoteixGrammarOptions(theme);
+            var registry = new TextMateSharp.Registry.Registry(options);
+            Assert.NotNull(registry.LoadGrammar(scope));
         }
     }
 }
