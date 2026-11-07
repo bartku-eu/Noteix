@@ -37,3 +37,13 @@ Minimapa jest pierwszą wersją, nie pełną kopią VS Code: nie ma miniaturoweg
 Poprzedni acrylic mógł pokazywać pulpit. Zastąpiono go lokalnym VisualBrush edytora, BlurEffect i przezroczystą warstwą koloru. Minimapa pokazuje rozmyty kod dokładnie z obszaru pod nakładką, zachowuje pozycję poniżej wyszukiwarki i nie zajmuje oddzielnej kolumny. Próba natywna potwierdziła widoczny długi komentarz z kodu pod minimapą bez tapety Windows.
 
 Dodano Ctrl + rolkę do zoomu, szybszą rolkę poziomą z regulacją i cztery dodatkowe palety. Szczegóły testów i zakresu: STAGE5.md.
+
+## 0.6.0-dev.1 — nawigacja, paski i ustawienia
+
+- Wypełnione trójkąty nawigacji po plikach (18 DIP), opisy Alt+←/→ i separator od narzędzi edycji.
+- Wyśrodkowane ikony i etykiety górnego paska oraz wspólna wysokość i wyrównanie kontrolek dolnego statusu.
+- Zaokrąglony uchwyt w stałym obszarze 18 DIP. Pasek pojawia się podczas przewijania lub przy krawędzi pod myszą, potem zanika bez zmiany szerokości tekstu. Podczas przeciągania pozostaje widoczny.
+- SettingsWindow z własnym titlebarem i sekcjami Wygląd / Edytor / Pliki i sesje. Czcionka, zawijanie, numery linii i minimapa są trwałymi preferencjami w ustawieniach; hamburger zachowuje bieżące działania.
+- Natywnie obejrzano wszystkie strony ustawień, dolny status, trójkąty i ujawnianie/wygaszanie uchwytu. Testy logicznych rozmiarów ustawień: 340×280, 480×360, 640×400 i 900×700. To nie zastępuje fizycznej próby DPI i dotyku Surface Go 2.
+
+Pełny raport sesji i odzyskiwania: STAGE6.md.

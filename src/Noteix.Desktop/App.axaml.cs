@@ -27,12 +27,7 @@ public partial class App : Application
             {
                 DataContext = new MainWindowViewModel(),
             };
-            if (desktop.Args is { Length: > 0 } args)
-                desktop.MainWindow.Opened += async (_, _) =>
-                {
-                    foreach (var path in args)
-                        await ((MainWindow)desktop.MainWindow).OpenArgumentAsync(path);
-                };
+            ((MainWindow)desktop.MainWindow).StartupPaths = desktop.Args ?? [];
         }
 
         base.OnFrameworkInitializationCompleted();

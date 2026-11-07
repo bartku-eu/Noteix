@@ -13,6 +13,9 @@ public partial class MainWindowViewModel : ViewModelBase
     public ObservableCollection<RecentPath> RecentFolders { get; } = [];
     [ObservableProperty] private HomeWorkspaceViewModel? selectedWorkspace;
     public DocumentRegistry Documents { get; } = new();
+    [ObservableProperty] private string notificationText = "";
+    public bool HasNotification => !string.IsNullOrWhiteSpace(NotificationText);
+    partial void OnNotificationTextChanged(string value) => OnPropertyChanged(nameof(HasNotification));
     public bool NoRecentFiles => RecentFiles.Count == 0;
     public bool NoRecentFolders => RecentFolders.Count == 0;
     public MainWindowViewModel()
@@ -143,6 +146,7 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     public string FolderTitle => FolderPath is null ? "" : new DirectoryInfo(FolderPath).Name;
     public string Title => (IsFolder ? FolderTitle : Buffer?.Title.TrimEnd(' ', '•') ?? (IsSplit ? "Dwa panele" : "Strona startowa")) + (AllBuffers.Any(b => b.IsModified) ? " •" : "");
     public IEnumerable<DocumentBuffer> AllBuffers => retained.Concat(new[] { LeftPanel.Buffer, RightPanel.Buffer }.OfType<DocumentBuffer>()).Distinct();
+    public void Retain(DocumentBuffer document) { retained.Add(document); RebindBuffers(); OnPropertyChanged(nameof(Title)); }
     public bool CanBack => ActivePanel.CanBack;
     public bool CanForward => ActivePanel.CanForward;
     public async Task InitializeFolderAsync(string path, DocumentRegistry documents)

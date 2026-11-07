@@ -2,8 +2,6 @@
  <UserControl.Styles>
   <Style Selector="Button"><Setter Property="CornerRadius" Value="7"/><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="10,5"/><Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/><Setter Property="BorderThickness" Value="0"/></Style>
   <Style Selector="TextBox"><Setter Property="CornerRadius" Value="7"/></Style>
-  <Style Selector="ScrollBar"><Setter Property="AllowAutoHide" Value="False"/></Style><Style Selector="ScrollBar:vertical"><Setter Property="Width" Value="18"/><Setter Property="MinWidth" Value="18"/></Style>
-  <Style Selector="ScrollBar:horizontal"><Setter Property="Height" Value="18"/><Setter Property="MinHeight" Value="18"/></Style>
  </UserControl.Styles>
  <Grid Name="PaneRoot" RowDefinitions="*" Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
   <Border Grid.Row="0" ZIndex="10" VerticalAlignment="Top" HorizontalAlignment="Right" MaxWidth="620" Margin="16,12,28,0" Name="SearchBar" IsVisible="False" Padding="12" CornerRadius="12" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" BoxShadow="0 6 22 0 #308098BB" BorderThickness="1" BorderBrush="#408098BB">
@@ -22,13 +20,13 @@
    </Grid>
   </Border>
   <views:DocumentOverview Name="SearchOverview" ZIndex="4" HorizontalAlignment="Right" Margin="0,0,19,0"/>
-  <Border Name="StatusPanel" Grid.Row="0" IsVisible="False" BorderThickness="0,1,0,0" BorderBrush="#208098BB" Padding="10,0">
+  <Border Name="StatusPanel" Grid.Row="0" Height="30" VerticalAlignment="Center" IsVisible="False" BorderThickness="0,1,0,0" BorderBrush="#208098BB" Padding="10,0">
    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
-    <TextBlock Name="CaretStatus" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-    <Button Grid.Column="1" Classes="chrome footer" Name="EncodingButton" Click="ChooseEncoding" FontSize="11" Padding="6,2" ToolTip.Tip="Kodowanie zapisu / otwórz ponownie"/>
-    <Button Grid.Column="2" Classes="chrome footer" Name="LinesButton" Click="ChooseLines" FontSize="11" Padding="6,2" ToolTip.Tip="Zakończenia linii"/>
-    <TextBlock Grid.Column="3" Name="LanguageStatus" FontSize="11" Margin="8,0" VerticalAlignment="Center"/>
-    <Button Grid.Column="4" Classes="chrome footer" Name="ZoomButton" Content="100%" Click="ResetZoom" FontSize="11" Padding="6,2" ToolTip.Tip="Przywróć powiększenie 100%"/>
+    <TextBlock FontFamily="Segoe UI" Name="CaretStatus" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    <Button Grid.Column="1" Classes="chrome footer" Name="EncodingButton" Click="ChooseEncoding" FontSize="11" Height="28" MinHeight="28" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Kodowanie zapisu / otwórz ponownie"/>
+    <Button Grid.Column="2" Classes="chrome footer" Name="LinesButton" Click="ChooseLines" FontSize="11" Height="28" MinHeight="28" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Zakończenia linii"/>
+    <TextBlock FontFamily="Segoe UI" Grid.Column="3" Name="LanguageStatus" FontSize="11" Margin="8,0" VerticalAlignment="Center"/>
+    <Button Grid.Column="4" Classes="chrome footer" Name="ZoomButton" Content="100%" Click="ResetZoom" FontSize="11" Height="28" MinHeight="28" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Przywróć powiększenie 100%"/>
    </Grid>
   </Border>
  </Grid>

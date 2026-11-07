@@ -90,6 +90,9 @@ public static class FolderFiles
 public sealed class NavigationHistory<T> where T : class
 {
     private readonly List<T> items = []; private int index = -1;
+    public IReadOnlyList<T> Items => items;
+    public int Index => index;
+    public void Restore(IEnumerable<T> values, int current) { items.Clear(); items.AddRange(values.Take(200)); index = items.Count == 0 ? -1 : Math.Clamp(current, 0, items.Count - 1); }
     public bool CanBack => index > 0;
     public bool CanForward => index >= 0 && index < items.Count - 1;
     public void Visit(T item)

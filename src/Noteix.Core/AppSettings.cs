@@ -14,6 +14,10 @@ public sealed record AppSettings
     public double FontSize { get; init; } = 14;
     public string[] RecentFiles { get; init; } = [];
     public string[] RecentFolders { get; init; } = [];
+    public bool RestoreSession { get; init; } = true;
+    public bool RecoveryEnabled { get; init; } = true;
+    public bool MonitorFiles { get; init; } = true;
+    public bool AutoReloadCleanFiles { get; init; } = true;
     public bool Minimap { get; init; }
     public bool WordWrap { get; init; }
     public bool? LineNumbers { get; init; }
@@ -21,6 +25,7 @@ public sealed record AppSettings
 
 public sealed class SettingsStore(string path)
 {
+    public string DirectoryPath => Path.GetDirectoryName(Path.GetFullPath(path))!;
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
     public AppSettings Load()
     {

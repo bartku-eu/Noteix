@@ -6,10 +6,10 @@
 3. Zakończony (0.3.0-dev.1): otwieranie folderu, drzewo plików i filtrowanie, operacje na plikach, zastępowanie dokumentu w aktywnym panelu, historia nawigacji i menu kontekstowe. Uzupełnienie list ostatnich plików i folderów.
 4. Zakończony (0.4.0-dev.1): gramatyki TextMate dla C#/.NET, Razor i web, dwa panele z niezależnym stanem, aktywne polecenia edycji, otwieranie w drugim panelu, proporcje i opcjonalna synchronizacja przewijania. Szczegóły: STAGE4.md.
 5. Zakończony (0.5.0-dev.1): porównywanie dokumentów, wyróżnienia i nawigacja między różnicami, Ctrl + rolka do zoomu, szybsza boczna rolka z regulacją, lokalne rozmyte tło minimapy i dodatkowe palety. Szczegóły: STAGE5.md.
-6. Następny: sesje, odzyskiwanie, aktywne monitorowanie plików na dysku, wydajność, poprawki pasków przewijania i wyrównania interfejsu, własny styl okna ustawień oraz pełna weryfikacja DPI i dotyku na Surface Go 2.
-7. Windows framework-dependent RC.
+6. Wdrożony (0.6.0-dev.1): sesje, odzyskiwanie, monitorowanie dysku, usprawnienia bufora, nowe paski przewijania, wyrównanie belek, własne ustawienia oraz rozdzielenie preferencji od hamburgera. Testy logicznych rozmiarów i natywna próba Windows wykonane; fizyczna weryfikacja Surface Go 2 / DPI / dotyku pozostaje przed RC. Szczegóły: STAGE6.md.
+7. Następny: Windows framework-dependent RC — sprzętowa weryfikacja Surface Go 2, DPI/dotyku i rolki MX Master 4, testy stabilności oraz przygotowanie kandydata wydania.
 
-Bieżące sprawdzanie konfliktu przy zapisie nie jest jeszcze aktywnym monitorowaniem plików: zmiana w innym programie nie odświeża automatycznie edytora.
+Od etapu 6 aktywny monitor plików odświeża czyste bufory i zgłasza konflikty dla lokalnych zmian; niezależna kontrola fingerprintu nadal chroni zapis.
 
 Nie przygotowujemy Linux, self-contained ani instalatorów. Zakres weryfikacji opisuje VALIDATION.md.
 
@@ -53,4 +53,9 @@ Wdrożenie, testy i ograniczenia opisuje STAGE5.md. Rzeczywiste tempo rolki Logi
 - Rozróżnienie historii plików i historii edycji: lewą parę strzałek opisać czytelniej jako poprzedni/następny oglądany plik (Alt+← / Alt+→), z wyraźnym oddzieleniem od Cofnij/Ponów. To historia dokumentów aktywnego panelu, nie cofanie lub ponawianie zmian tekstu.
 - Zweryfikować zachowanie w obu panelach, po maksymalizacji i przy różnych DPI; pasek dolny i górny mają zachować wyrównanie także na małym ekranie.
 
-Powyższe punkty są zapisane do realizacji w etapie 6; to uzupełnienie planu, nie wdrożenie zmian interfejsu.
+Wdrożone w etapie 6, razem z poniższym uzupełnieniem użytkownika:
+
+- Nowe większe ikony historii plików: trójkąty w lewo i w prawo, 18 DIP, czytelne opisy i separator przed narzędziami edycji.
+- Hamburger zachowuje działania bieżące: pliki, foldery, sidebar, podział, porównanie, synchronizację, wybór dokumentu, przejście do wiersza i zoom. Trwałe preferencje (czcionka, zawijanie, numery linii, minimapa, wygląd, rolka i sesje) są w ustawieniach.
+
+Sesje/odzyskiwanie i monitorowanie dysku wdrożono, a weryfikację logicznych rozmiarów i natywną próbę Windows opisuje STAGE6.md. Fizycznej próby Surface Go 2 i pełnej macierzy DPI/dotyku nie deklarujemy jako wykonanej — pozostaje bramką przed RC.

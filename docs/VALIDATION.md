@@ -1,6 +1,8 @@
-# Bieżąca weryfikacja — 0.5.0-dev.1
+# Bieżąca weryfikacja — 0.6.0-dev.1
 
-Etap 5: 165/165 testów (125 Core/integracja + 40 Editor), kompilacja bez ostrzeżeń i błędów. Porównywanie dokumentów i nawigacja, edycja/Undo i odrzucanie starych wyników, rolki myszy, lokalna minimapa oraz pięć palet z zachowaniem jasnego/ciemnego/systemowego trybu. Próba natywna i ograniczenia: [STAGE5.md](STAGE5.md). Poprzednie etapy: [STAGE4.md](STAGE4.md), [STAGE3.md](STAGE3.md).
+Etap 6: 193/193 testów (151 Core/integracja + 42 Editor), kompilacja bez ostrzeżeń i błędów. Sesje i integralność kopii, odzyskiwanie po awarii, współdzielenie buforów, monitor dysku i ochrona zmian, liczniki CR/LF, nowe paski, wyrównanie i ustawienia. Natywnie potwierdzono rzeczywiste przerwanie procesu / odzyskanie tekstu oraz automatyczne odświeżenie pliku. Pełny raport i granice: [STAGE6.md](STAGE6.md). Fizyczna weryfikacja Surface Go 2 / DPI / dotyku i dłuższa stabilność pozostają bramką przed RC.
+
+Poprzednie raporty: [STAGE5.md](STAGE5.md), [STAGE4.md](STAGE4.md), [STAGE3.md](STAGE3.md).
 
 Poniżej zachowano szczegółowy raport etapu 2.
 

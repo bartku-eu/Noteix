@@ -1,0 +1,19 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Styles.Resources>
+  <ControlTheme x:Key="NoteixScrollThumb" TargetType="Thumb"><Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource SystemControlForegroundBaseMediumBrush}" CornerRadius="8" Margin="4"/></ControlTemplate></Setter></ControlTheme>
+  <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+   <Setter Property="AllowAutoHide" Value="False"/><Setter Property="Opacity" Value="0"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.18"/></Transitions></Setter>
+   <Setter Property="Template"><ControlTemplate><Border Background="Transparent" CornerRadius="8"><Track Name="PART_Track" Orientation="{TemplateBinding Orientation}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
+    <Track.DecreaseButton><RepeatButton Name="PART_PageUpButton" Background="Transparent" Focusable="False"><RepeatButton.Template><ControlTemplate><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseButton>
+    <Track.IncreaseButton><RepeatButton Name="PART_PageDownButton" Background="Transparent" Focusable="False"><RepeatButton.Template><ControlTemplate><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseButton>
+    <Thumb Theme="{StaticResource NoteixScrollThumb}" MinHeight="32" MinWidth="32"/>
+   </Track></Border></ControlTemplate></Setter>
+   <Style Selector="^:vertical"><Setter Property="Width" Value="18"/><Setter Property="MinWidth" Value="18"/></Style>
+   <Style Selector="^:horizontal"><Setter Property="Height" Value="18"/><Setter Property="MinHeight" Value="18"/></Style>
+   <Style Selector="^:vertical /template/ Track"><Setter Property="IsDirectionReversed" Value="True"/></Style>
+   <Style Selector="^:vertical /template/ Thumb"><Setter Property="MinWidth" Value="0"/></Style>
+   <Style Selector="^:horizontal /template/ Thumb"><Setter Property="MinHeight" Value="0"/></Style>
+  </ControlTheme>
+ </Styles.Resources>
+</Styles>

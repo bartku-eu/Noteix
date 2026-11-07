@@ -10,7 +10,13 @@ public sealed class DocumentBuffer : ObservableObject
     private TextEncoding savedEncoding;
     private TextEncoding encoding;
     private bool isModified;
-    private LineEnding lineEnding;
+    private int crlf, lf, cr;
+    private (int Start, int End, int CrLf, int Lf, int Cr) beforeChange;
+    private string? externalMessage;
+    public string? ExternalMessage { get => externalMessage; set => SetProperty(ref externalMessage, value); }
+    public string SavedText => savedText;
+    public TextEncoding SavedEncoding => savedEncoding;
+    public string SessionId { get; } = Guid.NewGuid().ToString("N");
     public TextDocument Document { get; }
     public string? Path { get; private set; }
     public string? Fingerprint { get; private set; }
@@ -24,7 +30,7 @@ public sealed class DocumentBuffer : ObservableObject
         get => encoding;
         set { if (value == encoding && !IsGuessed) return; SetProperty(ref encoding, value); IsGuessed = false; Notify(); }
     }
-    public LineEnding LineEnding => lineEnding;
+    public LineEnding LineEnding => (crlf > 0 ? 1 : 0) + (lf > 0 ? 1 : 0) + (cr > 0 ? 1 : 0) > 1 ? LineEnding.Mixed : lf > 0 ? LineEnding.Lf : cr > 0 ? LineEnding.Cr : LineEnding.CrLf;
     public bool IsCode => SyntaxCatalog.IsCode(Path);
 
     public DocumentBuffer(LoadedText? loaded = null)
@@ -35,15 +41,41 @@ public sealed class DocumentBuffer : ObservableObject
         savedText = loaded?.Content.Text ?? "";
         savedEncoding = encoding = loaded?.Content.Encoding ?? TextEncoding.Utf8;
         Document = new TextDocument(savedText);
-        lineEnding = TextCodec.DetectLineEnding(savedText);
+        (crlf, lf, cr) = CountEndings(0, Document.TextLength);
+        Document.Changing += (_, e) =>
+        {
+            var start = Math.Max(0, e.Offset - 1); var end = Math.Min(Document.TextLength, e.Offset + e.RemovalLength + 1);
+            var counts = CountEndings(start, end); beforeChange = (start, end, counts.Item1, counts.Item2, counts.Item3);
+        };
+        Document.Changed += (_, e) =>
+        {
+            var counts = CountEndings(beforeChange.Start, beforeChange.End + e.InsertionLength - e.RemovalLength);
+            crlf += counts.Item1 - beforeChange.CrLf; lf += counts.Item2 - beforeChange.Lf; cr += counts.Item3 - beforeChange.Cr;
+        };
         Document.TextChanged += (_, _) => Notify();
     }
     private void Notify()
     {
-        var text = Document.Text;
-        isModified = text != savedText || encoding != savedEncoding;
-        lineEnding = TextCodec.DetectLineEnding(text);
+        isModified = Document.TextLength != savedText.Length || encoding != savedEncoding || Document.Text != savedText;
         OnPropertyChanged(nameof(IsModified)); OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(LineEnding)); OnPropertyChanged(nameof(IsGuessed));
+    }
+    private (int, int, int) CountEndings(int start, int end)
+    {
+        var pairs = 0; var singles = 0; var returns = 0;
+        for (var i = start; i < Math.Min(end, Document.TextLength); i++)
+        {
+            var value = Document.GetCharAt(i);
+            if (value == '\r') { if (i + 1 < Document.TextLength && Document.GetCharAt(i + 1) == '\n') pairs++; else returns++; }
+            else if (value == '\n' && (i == 0 || Document.GetCharAt(i - 1) != '\r')) singles++;
+        }
+        return (pairs, singles, returns);
+    }
+    public SessionDocument Snapshot(bool recoverText) => new(SessionId, Path, recoverText ? Document.Text : null, recoverText ? savedText : null, Encoding, savedEncoding, Fingerprint, IsGuessed);
+    public static DocumentBuffer Recover(SessionDocument value)
+    {
+        var buffer = new DocumentBuffer(); buffer.Path = value.Path; buffer.Fingerprint = value.Fingerprint;
+        buffer.savedText = value.SavedText ?? ""; buffer.savedEncoding = value.SavedEncoding; buffer.encoding = value.Encoding; buffer.IsGuessed = value.IsGuessed;
+        buffer.Document.Text = value.Text ?? ""; buffer.Document.UndoStack.ClearAll(); buffer.Notify(); return buffer;
     }
     public void ConvertLines(LineEnding ending)
     {
@@ -57,7 +89,7 @@ public sealed class DocumentBuffer : ObservableObject
     public void Reload(LoadedText loaded)
     {
         savedText = loaded.Content.Text; savedEncoding = encoding = loaded.Content.Encoding;
-        Fingerprint = loaded.Fingerprint; IsGuessed = loaded.Content.IsGuessed;
+        ExternalMessage = null; Fingerprint = loaded.Fingerprint; IsGuessed = loaded.Content.IsGuessed;
         Document.Replace(0, Document.TextLength, savedText); Document.UndoStack.ClearAll();
         OnPropertyChanged(nameof(Encoding)); Notify();
     }
@@ -65,7 +97,7 @@ public sealed class DocumentBuffer : ObservableObject
     {
         Path = System.IO.Path.GetFullPath(path); Fingerprint = fingerprint;
         savedText = text; savedEncoding = savedAsEncoding;
-        IsGuessed = false;
+        IsGuessed = false; ExternalMessage = null;
         OnPropertyChanged(nameof(Path)); OnPropertyChanged(nameof(IsCode)); Notify();
     }
 }

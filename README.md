@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.5.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.6.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -26,7 +26,7 @@ Można przekazać ścieżkę pliku jako argument, np.:
 - Kolorowanie TextMate: C#/CSX, XAML/AXAML, XML i projekty .NET, Razor/Blazor, HTML, CSS/SCSS, JavaScript/TypeScript, JSX/TSX, JSON/JSONC, YAML, Markdown, INI i SQL. Palety Light+/Dark+, stan wielowierszowy i dodatkowe wyróżnianie markup extensions XAML. TXT i LOG domyślnie bez składni i numerów linii.
 - Szukanie i zamiana, wielkość liter, całe słowa i wyrażenia regularne z limitem czasu wykonania.
 - Pasek stanu: wiersz, kolumna, kodowanie, zakończenia linii, język i zoom.
-- Menu hamburgera: Zapisz jako, operacje edycji, przejście do wiersza, zawijanie, numery linii, zoom i czcionka.
+- Hamburger: bieżące działania na plikach i panelach, porównywanie, synchronizacja, lista dokumentów, przejście do wiersza i zoom. Ustawienia: trwałe preferencje wyglądu, edytora, myszy, sesji i monitorowania.
 - Automatyczny zapis motywu, czcionki, rozmiaru, zawijania i wyboru numerów linii do `%LOCALAPPDATA%/Noteix/settings.json`.
 
 Szczegóły 12 poprawek interfejsu, opcjonalnej minimapy i znaczników wyszukiwania: [docs/UI_REFINEMENTS.md](docs/UI_REFINEMENTS.md).
@@ -68,6 +68,19 @@ Zakres testów i ograniczeń: [docs/STAGE4.md](docs/STAGE4.md).
 
 Porównywanie obsługuje do 1 miliona znaków i 10000 wierszy na dokument. Zmiany samych zakończeń linii zgłaszane są osobnym komunikatem. To porównywanie tekstu, bez automatycznego scalania ani sztucznego wyrównywania wierszy. Szczegóły: [docs/STAGE5.md](docs/STAGE5.md).
 
+## Sesje, odzyskiwanie i interfejs — etap 6
+
+- Przywracanie kart, folderów, obu paneli, układu, niezależnych kursorów/zaznaczeń/przewijania, historii plików i ukrytych dokumentów. Tryb porównania i synchronizacji również wraca.
+- Lokalne kopie niezapisanego tekstu powstają co około 2 sekundy po zmianach. Po nieprawidłowym zamknięciu program proponuje odzyskanie; pominięta kopia zostaje zachowana. Kopie nie zapisują automatycznie oryginalnych plików.
+- Sesje przechowywane są w `%LOCALAPPDATA%/Noteix/sessions`: zapis atomowy, kontrola integralności i kopia `.bak`. Równocześnie otwarte okna mają osobne sesje. Archiwum wykorzystanych kopii pozostaje w podfolderze `archive`.
+- Oryginalny tekst i kodowania pozostają chronione. Przywrócenie nie nadpisuje plików na dysku; zmieniona wersja dyskowa wywołuje komunikat. Gdy ten sam plik jest już otwarty z innym tekstem, odzyskany tekst pojawia się jako osobny dokument do zapisania.
+- Monitor plików automatycznie odświeża niezmienione lokalnie dokumenty. Jeśli masz własne zmiany, zachowuje je i proponuje ponowne otwarcie albo zapis kopii. Usunięty plik pozostaje w edytorze i wymaga decyzji przy zamykaniu.
+- Ustawienia mają własną belkę i zakładki Wygląd / Edytor / Pliki i sesje. Czcionka, zawijanie, numery linii i minimapa zostały przeniesione z hamburgera do preferencji. Sesje, kopie odzyskiwania i monitor można wyłączyć niezależnie.
+- Zaokrąglone paski przewijania ujawniają się podczas przewijania i przy krawędzi pod myszą; znikają po bezczynności. Ich pokazywanie nie zmienia szerokości edytora.
+- Większe trójkątne przyciski nawigacji przechodzą między plikami (Alt+←/→), oddzielnie od Cofnij/Ponów. Górny pasek i dolny status mają skorygowane wyrównanie.
+
+Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym magazynem. Limit pojedynczej kopii wynosi 64 MB. Historia Undo nie jest odtwarzana po ponownym uruchomieniu, a ostatnie zmiany od poprzedniej udanej kopii mogą wymagać ponownego wpisania. Szczegóły testów i ograniczeń: [docs/STAGE6.md](docs/STAGE6.md).
+
 ## Skróty
 
 | Akcja | Skrót |
@@ -83,7 +96,7 @@ Porównywanie obsługuje do 1 miliona znaków i 10000 wierszy na dokument. Zmian
 | Następna / poprzednia różnica | F7 / Shift+F7 |
 | Powiększ / pomniejsz | Ctrl++ / Ctrl+- lub Ctrl + rolka |
 
-Foldery, sidebar, dwa panele i porównywanie są dostępne. Następny etap 6 obejmuje sesje, odzyskiwanie i monitorowanie zmian plików. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
+Sesje, odzyskiwanie i monitorowanie plików są dostępne. Następny etap 7 to przygotowanie Windows framework-dependent RC po zamknięciu sprzętowej weryfikacji DPI/dotyku. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 

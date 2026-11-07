@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0-dev.1 — 2026-11-07
+
+Etap 6 — Przywracanie sesji i ukrytych buforów, lokalne kopie odzyskiwania z integralnością/.bak i ochroną wielu instancji, odzyskiwanie po awarii bez nadpisania dysku. Monitor plików odświeża czyste bufory i chroni lokalne zmiany/delecje. Nowoczesne znikające paski z ujawnianiem przy krawędzi, wycentrowane belki, większe trójkąty nawigacji i własne okno ustawień. Trwałe preferencje przeniesiono z hamburgera do trzech sekcji ustawień. Przyrostowe liczenie zakończeń linii i opóźnione migawki porównania ograniczają koszt pisania. 193/193 testów, natywna próba rzeczywistego przerwania procesu i odzyskania tekstu oraz odświeżenia pliku. Szczegóły i sprzętowe ograniczenia weryfikacji: STAGE6.md.
+
 ## 0.5.0-dev.1 — 2026-11-06
 
 Etap 5 — Porównywanie otwartych dokumentów i plików z dysku, grupy różnic, wyróżnienia wierszy/fragmentów, znaczniki i F7/Shift+F7. Odświeżanie podczas edycji bez zmiany treści i Undo. Ctrl + rolka do zoomu; przyspieszona boczna rolka i regulacja 1–8. Minimapa rozmywa lokalny kod zamiast pulpitu. Cztery dodatkowe palety aplikacji/dialogów/składni przy zachowaniu Systemowy/Jasny/Ciemny. Ustawienia mają przewijanie i mieszczą się na mniejszym ekranie. 165/165 testów. Szczegóły: STAGE5.md.

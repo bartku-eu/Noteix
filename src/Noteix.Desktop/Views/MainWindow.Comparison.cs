@@ -64,14 +64,14 @@ public partial class MainWindow
         if (workspace.LeftPanel.Buffer is not { } left || workspace.RightPanel.Buffer is not { } right)
         { workspace.ComparisonMessage = "Wybierz dokument dla obu paneli."; return; }
         workspace.ComparisonMessage = "Porównywanie…";
-        var a = left.Document.Text; var b = right.Document.Text;
-        ComparisonWork = ComputeComparisonAsync(workspace, left, right, a, b, comparisonCancellation.Token);
+        ComparisonWork = ComputeComparisonAsync(workspace, left, right, comparisonCancellation.Token);
     }
-    private async Task ComputeComparisonAsync(HomeWorkspaceViewModel workspace, DocumentBuffer left, DocumentBuffer right, string a, string b, CancellationToken token)
+    private async Task ComputeComparisonAsync(HomeWorkspaceViewModel workspace, DocumentBuffer left, DocumentBuffer right, CancellationToken token)
     {
         try
         {
             await Task.Delay(220, token);
+            var a = left.Document.Text; var b = right.Document.Text;
             await ComparisonGate.WaitAsync(token);
             ComparisonResult result;
             try { result = await Task.Run(() => TextComparison.Compare(a, b), token); }

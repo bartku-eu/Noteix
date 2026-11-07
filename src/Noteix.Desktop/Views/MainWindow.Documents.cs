@@ -92,10 +92,11 @@ public partial class MainWindow
         Status.Text = "Zapisano: " + Path.GetFileName(path);
         return !buffer.IsModified;
     }
-    private async Task<bool> ProtectAsync(DocumentBuffer buffer)
+    private async Task<bool> ProtectAsync(DocumentBuffer buffer, bool recordDiscard = false)
     {
-        if (!buffer.IsModified) return true;
-        var choice = await ChooseAsync("Niezapisane zmiany", $"Zapisać zmiany w dokumencie „{buffer.Title.TrimEnd(' ', '•')}”?", "Zapisz", "Nie zapisuj", "Anuluj");
+        if (!buffer.IsModified && buffer.ExternalMessage is null) return true;
+        var choice = await ChooseAsync("Niezapisane zmiany", $"{(buffer.ExternalMessage is { } external ? external + "\n\n" : "")}Zapisać zmiany w dokumencie „{buffer.Title.TrimEnd(' ', '•')}”?", "Zapisz", "Nie zapisuj", "Anuluj");
+        if (choice == 1 && recordDiscard) discardedAtExit.Add(buffer);
         return choice == 1 || (choice == 0 && await SaveAsync(buffer));
     }
     private async Task CloseWorkspaceAsync(HomeWorkspaceViewModel workspace)
@@ -108,10 +109,10 @@ public partial class MainWindow
     {
         if (DataContext is not MainWindowViewModel) return;
         if (allowClose) return;
-        if (!ViewModel.AllBuffers.Any(b => b.IsModified) && !ioBusy) return;
+        if (!ViewModel.AllBuffers.Any(b => b.IsModified || b.ExternalMessage is not null) && !ioBusy) { FinalizeSessionClose(); return; }
         e.Cancel = true;
         if (closingPrompt || ioBusy) return;
-        closingPrompt = true;
+        closingPrompt = true; discardedAtExit.Clear();
         try
         {
             await FileAction(async () =>
@@ -119,14 +120,14 @@ public partial class MainWindow
                 var approved = new List<(DocumentBuffer Buffer, string Text, TextEncoding Encoding)>();
                 foreach (var buffer in ViewModel.AllBuffers.ToArray())
                 {
-                    if (!await ProtectAsync(buffer)) return;
+                    if (!await ProtectAsync(buffer, true)) return;
                     approved.Add((buffer, buffer.Document.Text, buffer.Encoding));
                 }
                 if (approved.Any(item => item.Buffer.Document.Text != item.Text || item.Buffer.Encoding != item.Encoding)) return;
-                allowClose = true; Close();
+                FinalizeSessionClose(); allowClose = true; Close();
             });
         }
-        finally { closingPrompt = false; }
+        finally { closingPrompt = false; if (!allowClose) { discardedAtExit.Clear(); MarkSessionDirty(); } }
     }
     private async Task ReopenAsync(TextEncoding encoding)
     {
@@ -192,10 +193,9 @@ public partial class MainWindow
         }
         menu.Items.Add(documents);
         Add("Przejdź do wiersza… (Ctrl+G)", () => _ = GoToLineAsync());
-        Add("Zawijanie linii", ActiveView.ToggleWrap); Add("Numery linii", ActiveView.ToggleLineNumbers);
         Add("Powiększ (Ctrl++)", () => ActiveView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => ActiveView.ChangeZoom(-10));
-        Add("Minimapa dokumentu — włącz/wyłącz", ActiveView.ToggleMinimap);
-        Add("Czcionka…", () => _ = ChooseFontAsync());
+        menu.Items.Add(new Separator());
+        Add("Ustawienia…", () => ShowSettings(this, new RoutedEventArgs()));
         menu.Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedRight;
         menu.Open((Button)sender!);
     }

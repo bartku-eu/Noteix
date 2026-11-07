@@ -11,6 +11,10 @@ public partial class EditorPanel : ObservableObject
     private readonly Dictionary<DocumentBuffer, EditorViewState> positions = [];
     public event Action? RestoreRequested;
     public void Restore(DocumentBuffer document, EditorViewState state) { Remember(document, state); Buffer = document; Remember(document, state); RestoreRequested?.Invoke(); }
+    public IReadOnlyList<DocumentBuffer> History => history.Items;
+    public int HistoryIndex => history.Index;
+    public void RestoreHistory(IEnumerable<DocumentBuffer> documents, int index) { history.Restore(documents, index); Changed(); }
+    public IEnumerable<KeyValuePair<DocumentBuffer, EditorViewState>> Positions => positions;
     public bool CanBack => history.CanBack;
     public bool CanForward => history.CanForward;
     public EditorViewState? Position(DocumentBuffer document) => positions.GetValueOrDefault(document);
