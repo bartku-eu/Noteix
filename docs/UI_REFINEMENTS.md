@@ -47,3 +47,7 @@ Dodano Ctrl + rolkę do zoomu, szybszą rolkę poziomą z regulacją i cztery do
 - Natywnie obejrzano wszystkie strony ustawień, dolny status, trójkąty i ujawnianie/wygaszanie uchwytu. Testy logicznych rozmiarów ustawień: 340×280, 480×360, 640×400 i 900×700. To nie zastępuje fizycznej próby DPI i dotyku Surface Go 2.
 
 Pełny raport sesji i odzyskiwania: STAGE6.md.
+
+## Uzupełnienie 0.7.0-rc.1
+
+Lista systemowych fontów z podglądem, wspólny zaokrąglony styl pól i rozwinięć oraz wyszukiwanie dopasowane do palety z lokalnym blur kodu. Zakres weryfikacji: [STAGE7.md](STAGE7.md).

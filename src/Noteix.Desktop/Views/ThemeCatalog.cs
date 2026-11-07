@@ -41,6 +41,12 @@ public static class ThemeCatalog
             var resources = (Avalonia.Controls.ResourceDictionary)existing;
             var keys = new[] { "Ink", "MutedInk", "IconInk", "TitleSurface", "TabSurface", "CardSurface", "Hairline", "SoftHover", "AccentInk", "HomeSurface" };
             for (var i = 0; i < keys.Length; i++) resources[keys[i]] = new SolidColorBrush(Color.Parse(colors[i]));
+            resources["ComboBoxDropDownBackground"] = resources["CardSurface"];
+            resources["ComboBoxDropDownBorderBrush"] = resources["Hairline"];
+            resources["ComboBoxDropDownGlyphForeground"] = resources["IconInk"];
+            resources["TextControlPlaceholderForeground"] = resources["MutedInk"];
+            var panelColor = Color.Parse(colors[4]);
+            resources["SearchSurface"] = new SolidColorBrush(Color.FromArgb(232, panelColor.R, panelColor.G, panelColor.B));
         }
     }
 }

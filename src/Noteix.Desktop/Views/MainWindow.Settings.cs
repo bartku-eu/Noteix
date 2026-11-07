@@ -38,10 +38,18 @@ public partial class MainWindow
         palette.SelectionChanged += (_, _) => { if (palette.SelectedIndex >= 0) { settings = settings with { Palette = (AppPalette)palette.SelectedIndex }; Save(); } };
         var speed = new NumericUpDown { Name = "HorizontalSpeed", Minimum = 1, Maximum = 8, Increment = 0.5m, Value = (decimal)settings.HorizontalScrollSpeed, FormatString = "0.0×" };
         speed.ValueChanged += (_, _) => { settings = settings with { HorizontalScrollSpeed = (double)(speed.Value ?? 3) }; Save(); };
-        var family = new TextBox { Name = "FontChoice", Text = settings.FontFamily, Watermark = "Nazwa czcionki" };
+        var fonts = FontCatalog.Families(settings.FontFamily);
+        var family = new ComboBox
+        {
+            Name = "FontChoice", ItemsSource = fonts, SelectedItem = fonts.First(name => name.Equals(FontCatalog.Primary(settings.FontFamily), StringComparison.OrdinalIgnoreCase)),
+            IsTextSearchEnabled = true, MaxDropDownHeight = 320, HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((name, _) => new TextBlock { Text = name ?? "", FontFamily = string.IsNullOrWhiteSpace(name) ? FontFamily.Default : new FontFamily(name), FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis })
+        };
+        Avalonia.Automation.AutomationProperties.SetName(family, "Czcionka edytora");
+        ToolTip.SetTip(family, "Wybierz czcionkę. Wpisz początek nazwy, aby szybko przejść do niej na liście.");
         var size = new NumericUpDown { Name = "FontSizeChoice", Minimum = 8, Maximum = 40, Value = (decimal)settings.FontSize };
         var applyFont = new Button { Content = "Zastosuj czcionkę" };
-        applyFont.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(family.Text)) { settings = settings with { FontFamily = family.Text, FontSize = (double)(size.Value ?? 14) }; Save(); } };
+        applyFont.Click += (_, _) => { if (family.SelectedItem is string selectedFont) { settings = settings with { FontFamily = selectedFont, FontSize = (double)(size.Value ?? 14) }; Save(); } };
         var lines = new ComboBox { Name = "LineNumbersChoice", ItemsSource = new[] { "Automatycznie dla kodu", "Zawsze pokazuj", "Ukryj" }, SelectedIndex = settings.LineNumbers is null ? 0 : settings.LineNumbers.Value ? 1 : 2, HorizontalAlignment = HorizontalAlignment.Stretch };
         lines.SelectionChanged += (_, _) => { settings = settings with { LineNumbers = lines.SelectedIndex == 0 ? null : lines.SelectedIndex == 1 }; Save(); };
         var restore = new Button { Content = "Przywróć zapisaną sesję…" };

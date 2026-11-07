@@ -1,8 +1,10 @@
-# Bieżąca weryfikacja — 0.6.0-dev.1
+# Bieżąca weryfikacja — 0.7.0-rc.1
 
-Etap 6: 193/193 testów (151 Core/integracja + 42 Editor), kompilacja bez ostrzeżeń i błędów. Sesje i integralność kopii, odzyskiwanie po awarii, współdzielenie buforów, monitor dysku i ochrona zmian, liczniki CR/LF, nowe paski, wyrównanie i ustawienia. Natywnie potwierdzono rzeczywiste przerwanie procesu / odzyskanie tekstu oraz automatyczne odświeżenie pliku. Pełny raport i granice: [STAGE6.md](STAGE6.md). Fizyczna weryfikacja Surface Go 2 / DPI / dotyku i dłuższa stabilność pozostają bramką przed RC.
+Data: 2026-11-07. Przygotowano kandydata etapu 7. Release: 209/209 testów (167 Core/integracja + 42 Editor), bez niepowodzeń. Po ostatniej korekcie zasobów palet ponowiono 15/15 testów RC; Debug skompilowano bez ostrzeżeń i błędów. Natywnie uruchomiono EXE z rozpakowanego ZIP i potwierdzono listę fontów/podglądy, kolor rozwinięcia i panel wyszukiwania. Audyt NuGet na ten dzień nie zgłosił podatności. 300 cykli edycji/cofnięcia i 10 checkpointów sesji to krótki test regresji, nie test wielogodzinny.
 
-Poprzednie raporty: [STAGE5.md](STAGE5.md), [STAGE4.md](STAGE4.md), [STAGE3.md](STAGE3.md).
+Raport, zakres i granice: [STAGE7.md](STAGE7.md). Surface Go 2, rzeczywiste DPI/dotyk, MX Master 4, wielogodzinna stabilność i komputer z samym Runtime pozostają do sprawdzenia. [Lista odbioru](RC_CHECKLIST.md).
+
+Poprzednie raporty: [STAGE6.md](STAGE6.md), [STAGE5.md](STAGE5.md), [STAGE4.md](STAGE4.md), [STAGE3.md](STAGE3.md).
 
 Poniżej zachowano szczegółowy raport etapu 2.
 

@@ -104,10 +104,10 @@ public partial class DocumentPane : UserControl
         markupColorizer = new XamlMarkupColorizer(() => Buffer?.Path, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         AddHandler(PointerWheelChangedEvent, WheelChanged, RoutingStrategies.Tunnel);
-        LayoutUpdated += (_, _) => UpdateOverviewBackdrop();
+        LayoutUpdated += (_, _) => { UpdateOverviewBackdrop(); UpdateSearchBackdrop(); };
         FloatingOverview.SizeChanged += (_, _) => UpdateOverviewBackdrop();
-        TextEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => MinimapBackdrop.InvalidateVisual();
-        TextEditor.TextChanged += (_, _) => MinimapBackdrop.InvalidateVisual();
+        TextEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => { MinimapBackdrop.InvalidateVisual(); SearchBackdrop.InvalidateVisual(); };
+        TextEditor.TextChanged += (_, _) => { MinimapBackdrop.InvalidateVisual(); SearchBackdrop.InvalidateVisual(); };
         Overview.Attach(TextEditor);
         SearchOverview.Attach(TextEditor);
         SizeChanged += (_, _) => PositionOverview();
@@ -185,7 +185,7 @@ public partial class DocumentPane : UserControl
     public void OpenSearch(bool replace)
     {
         previousMatch = null;
-        SearchBar.IsVisible = true; ScheduleMarkers(); ReplaceRow.IsVisible = replace;
+        SearchBar.IsVisible = true; ScheduleMarkers(); ReplaceRow.IsVisible = replace; UpdateSearchBackdrop();
         if (TextEditor.SelectionLength > 0 && !TextEditor.SelectedText.Contains('\n')) Query.Text = TextEditor.SelectedText;
         Query.Focus(); Query.SelectAll();
     }
@@ -289,6 +289,16 @@ public partial class DocumentPane : UserControl
         };
     }
 
+    private Rect? searchRegion;
+    private void UpdateSearchBackdrop()
+    {
+        if (!SearchBar.IsVisible || SearchBar.Bounds.Width <= 0 || SearchBar.Bounds.Height <= 0) return;
+        var origin = SearchBar.TranslatePoint(default, TextEditor) ?? default;
+        var region = new Rect(origin, SearchBar.Bounds.Size);
+        if (searchRegion == region) return;
+        searchRegion = region;
+        SearchBackdrop.Background = new Avalonia.Media.VisualBrush { Visual = TextEditor, SourceRect = new RelativeRect(region, RelativeUnit.Absolute), Stretch = Avalonia.Media.Stretch.Fill };
+    }
     private void PositionOverview()
     {
         var top = SearchBar.IsVisible ? Math.Max(14, SearchBar.Bounds.Bottom + 12) : 14;

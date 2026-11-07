@@ -32,6 +32,7 @@ public sealed class SessionStore : IDisposable
         var temporary = CurrentPath + ".tmp";
         try
         {
+            if (state.Documents.Length > 2000 || state.Workspaces.Length > 200) throw new IOException("Sesja przekracza limit 200 kart lub 2000 dokumentów. Poprzednia poprawna kopia została zachowana.");
             var payload = JsonSerializer.SerializeToUtf8Bytes(state, Options);
             if (payload.Length > MaximumBytes) throw new IOException("Kopia sesji przekracza 64 MB. Zapisz duże dokumenty na dysk, aby wznowić kopie odzyskiwania.");
             var bytes = JsonSerializer.SerializeToUtf8Bytes(new Envelope(Convert.ToHexString(SHA256.HashData(payload)), state), Options);

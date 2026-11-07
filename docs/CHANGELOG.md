@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0-rc.1 — 2026-11-07
+
+Przygotowanie etapu 7: lista systemowych fontów z podglądem zamiast wpisywania nazwy, zaokrąglone pola i listy dopasowane do palet. Panel wyszukiwania ma tło motywu z lokalną przezroczystością i rozmyciem kodu. Naprawiono obsługę pustego elementu przy recyklingu podglądu fontów oraz odrzucanie zbyt dużej liczby dokumentów/przestrzeni przed zastąpieniem prawidłowej kopii sesji. Windows x64 framework-dependent ZIP, skrypt budowania, manifest, SHA-256 i informacje o zależnościach. 209/209 testów Release; końcowa korekta zasobów palet potwierdzona 15 testami RC i natywnie. Testy sprzętowe i wielogodzinne pozostają przed zatwierdzeniem kandydata. Szczegóły: STAGE7.md.
+
 ## 0.6.0-dev.1 — 2026-11-07
 
 Etap 6 — Przywracanie sesji i ukrytych buforów, lokalne kopie odzyskiwania z integralnością/.bak i ochroną wielu instancji, odzyskiwanie po awarii bez nadpisania dysku. Monitor plików odświeża czyste bufory i chroni lokalne zmiany/delecje. Nowoczesne znikające paski z ujawnianiem przy krawędzi, wycentrowane belki, większe trójkąty nawigacji i własne okno ustawień. Trwałe preferencje przeniesiono z hamburgera do trzech sekcji ustawień. Przyrostowe liczenie zakończeń linii i opóźnione migawki porównania ograniczają koszt pisania. 193/193 testów, natywna próba rzeczywistego przerwania procesu i odzyskania tekstu oraz odświeżenia pliku. Szczegóły i sprzętowe ograniczenia weryfikacji: STAGE6.md.

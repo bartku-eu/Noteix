@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.6.0-dev.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.7.0-rc.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -80,6 +80,14 @@ Porównywanie obsługuje do 1 miliona znaków i 10000 wierszy na dokument. Zmian
 - Większe trójkątne przyciski nawigacji przechodzą między plikami (Alt+←/→), oddzielnie od Cofnij/Ponów. Górny pasek i dolny status mają skorygowane wyrównanie.
 
 Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym magazynem. Limit pojedynczej kopii wynosi 64 MB. Historia Undo nie jest odtwarzana po ponownym uruchomieniu, a ostatnie zmiany od poprzedniej udanej kopii mogą wymagać ponownego wpisania. Szczegóły testów i ograniczeń: [docs/STAGE6.md](docs/STAGE6.md).
+
+## Kandydat Windows — etap 7
+
+Przygotowano lokalny ZIP `artifacts/Noteix-0.7.0-rc.1-win-x64.zip` i EXE w folderze o tej samej nazwie. Rozpakuj całość; wymagany .NET Runtime 10 x64. Paczka nie zawiera instalatora ani runtime. Budowanie i sprawdzanie: `./scripts/Build-WindowsRc.ps1` (domyślnie uruchamia komplet testów Release).
+
+Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
+
+209 testów zaliczonych. Kandydat wymaga jeszcze testów sprzętowych i dłuższej pracy; etap 7 jest przygotowany do odbioru, nie w pełni zatwierdzony. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
 
 ## Skróty
 

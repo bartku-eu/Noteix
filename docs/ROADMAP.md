@@ -7,7 +7,7 @@
 4. Zakończony (0.4.0-dev.1): gramatyki TextMate dla C#/.NET, Razor i web, dwa panele z niezależnym stanem, aktywne polecenia edycji, otwieranie w drugim panelu, proporcje i opcjonalna synchronizacja przewijania. Szczegóły: STAGE4.md.
 5. Zakończony (0.5.0-dev.1): porównywanie dokumentów, wyróżnienia i nawigacja między różnicami, Ctrl + rolka do zoomu, szybsza boczna rolka z regulacją, lokalne rozmyte tło minimapy i dodatkowe palety. Szczegóły: STAGE5.md.
 6. Wdrożony (0.6.0-dev.1): sesje, odzyskiwanie, monitorowanie dysku, usprawnienia bufora, nowe paski przewijania, wyrównanie belek, własne ustawienia oraz rozdzielenie preferencji od hamburgera. Testy logicznych rozmiarów i natywna próba Windows wykonane; fizyczna weryfikacja Surface Go 2 / DPI / dotyku pozostaje przed RC. Szczegóły: STAGE6.md.
-7. Następny: Windows framework-dependent RC — sprzętowa weryfikacja Surface Go 2, DPI/dotyku i rolki MX Master 4, testy stabilności oraz przygotowanie kandydata wydania.
+7. Przygotowany kandydat 0.7.0-rc.1: Windows x64 framework-dependent ZIP, skrypt budowania, manifest i sumy SHA-256, instrukcja odbioru oraz poprawione czcionki/pola/panel wyszukiwania. 209 testów i natywna próba paczki zaliczone. Pozostają sprzętowa weryfikacja Surface Go 2, DPI/dotyku, rolki MX Master 4 i wielogodzinna stabilność przed zatwierdzeniem. Szczegóły: STAGE7.md.
 
 Od etapu 6 aktywny monitor plików odświeża czyste bufory i zgłasza konflikty dla lokalnych zmian; niezależna kontrola fingerprintu nadal chroni zapis.
 

@@ -71,6 +71,17 @@ public sealed class SessionStoreTests
         }
         finally { Directory.Delete(root, true); }
     }
+    [Fact] public async Task OversizedSessionDoesNotReplaceLastValidCheckpoint()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "Noteix-session-" + Guid.NewGuid());
+        try
+        {
+            using var store = new SessionStore(root); await store.SaveAsync(State("keep"));
+            var tooMany = State() with { Documents = Enumerable.Range(0, 2001).Select(_ => State().Documents[0]).ToArray() };
+            await Assert.ThrowsAsync<IOException>(() => store.SaveAsync(tooMany)); Assert.Equal("keep", Assert.Single(SessionStore.Read(store.CurrentPath)!.Documents).Text);
+        }
+        finally { Directory.Delete(root, true); }
+    }
     [Fact] public async Task FileWatcherReportsExternalReplacement()
     {
         var root = Path.Combine(Path.GetTempPath(), "Noteix-watch-" + Guid.NewGuid()); Directory.CreateDirectory(root);
