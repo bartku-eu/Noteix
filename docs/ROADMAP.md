@@ -59,3 +59,7 @@ Wdrożone w etapie 6, razem z poniższym uzupełnieniem użytkownika:
 - Hamburger zachowuje działania bieżące: pliki, foldery, sidebar, podział, porównanie, synchronizację, wybór dokumentu, przejście do wiersza i zoom. Trwałe preferencje (czcionka, zawijanie, numery linii, minimapa, wygląd, rolka i sesje) są w ustawieniach.
 
 Sesje/odzyskiwanie i monitorowanie dysku wdrożono, a weryfikację logicznych rozmiarów i natywną próbę Windows opisuje STAGE6.md. Fizycznej próby Surface Go 2 i pełnej macierzy DPI/dotyku nie deklarujemy jako wykonanej — pozostaje bramką przed RC.
+
+## Odbiór użytkownika i RTM — 2026-11-07
+
+Użytkownik rozpoczyna testy 0.7.0-rc.1 i przekaże wyniki w kolejnych dniach. Przed RTM wymagane jest dodanie brakującej ikony do pliku EXE. Na tym etapie zapisano zgłoszenie bez zmiany aplikacji i bez przebudowy testowanej paczki. Lista: RC_CHECKLIST.md.

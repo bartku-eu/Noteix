@@ -23,3 +23,7 @@ Bieżący wynik tych sprawdzeń opisuje raport `STAGE7.md`; niniejsza lista słu
 - [ ] Konto Windows z samym .NET Runtime 10 x64, bez SDK i narzędzi programistycznych.
 
 Zapisz wersję, sprzęt, DPI, kroki odtworzenia i rzeczywisty wynik. Testy logicznych rozmiarów i krótka próba natywna nie zastępują powyższych sprawdzeń.
+
+## Wymagane poprawki przed RTM
+
+- [ ] Ikona pliku EXE: osadzić ikonę Noteix w pliku wykonywalnym Windows i sprawdzić jej widoczność w Eksploratorze oraz skrócie, także po rozpakowaniu finalnej paczki. Zgłoszenie użytkownika 2026-11-07; poprawka odłożona do zakończenia bieżących testów.
