@@ -15,6 +15,8 @@ try {
     $packageDirectory = [IO.Path]::GetFullPath((Join-Path $releaseRoot "$name-$version"))
     if (-not $packageDirectory.StartsWith($releaseRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Package escaped Releases.' }
     if (Test-Path -LiteralPath $packageDirectory) { throw 'Version folder already exists. Preserve it or use a new version before rebuilding.' }
+    $reportRoot = Join-Path $repoRoot ("artifacts/release-reports/$name-$version")
+    New-Item -ItemType Directory -Path $reportRoot -Force | Out-Null
     $validationRoot = Join-Path $repoRoot 'artifacts/validation'
     New-Item -ItemType Directory -Path $validationRoot -Force | Out-Null
     if (-not $SkipTests) {
@@ -30,9 +32,6 @@ try {
     if (Test-Path -LiteralPath (Join-Path $app 'coreclr.dll')) { throw 'The package must not contain the .NET runtime.' }
     $executable = Join-Path $app "$assemblyName.exe"
     if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Missing executable.' }
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/RC_RUN.md') -Destination (Join-Path $staging 'README.md')
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/RC_CHECKLIST.md') -Destination (Join-Path $staging 'RC_CHECKLIST.md')
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/CHANGELOG.md') -Destination (Join-Path $staging 'CHANGELOG.md')
     $deps = Get-Content -LiteralPath (Join-Path $app "$assemblyName.deps.json") -Raw | ConvertFrom-Json
     $assets = Get-Content -LiteralPath (Join-Path $repoRoot 'src/Noteix.Desktop/obj/project.assets.json') -Raw | ConvertFrom-Json
     $cacheRoot = @($assets.packageFolders.PSObject.Properties)[0].Name
@@ -59,15 +58,15 @@ try {
         }
         foreach ($licenseFile in ($licenseFiles | Sort-Object FullName -Unique)) {
             $relative = $licenseFile.FullName.Substring($cacheDirectory.TrimEnd('\', '/').Length).TrimStart('\', '/')
-            $destination = Join-Path $staging ('licenses/' + $packageId + '/' + $relative)
+            $destination = Join-Path $app ('licenses/' + $packageId + '/' + $relative)
             New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($destination)) -Force | Out-Null
             Copy-Item -LiteralPath $licenseFile.FullName -Destination $destination
         }
     }
-    $noticeLines | Set-Content -LiteralPath (Join-Path $staging 'THIRD-PARTY-NOTICES.txt') -Encoding utf8
+    $noticeLines | Set-Content -LiteralPath (Join-Path $app 'THIRD-PARTY-NOTICES.txt') -Encoding utf8
     $commit = (& git rev-parse HEAD).Trim()
     $dirty = @(& git status --porcelain --untracked-files=no).Count -gt 0
-    [ordered]@{ product = $name; version = $version; runtimeIdentifier = 'win-x64'; deployment = 'framework-dependent'; framework = $runtime.runtimeOptions.framework; sourceCommit = $commit; sourceTrackedChanges = $dirty; builtAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); testsRunByThisInvocation = -not [bool]$SkipTests; pendingHardwareValidation = $true } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $staging 'manifest.json') -Encoding utf8
+    [ordered]@{ product = $name; version = $version; runtimeIdentifier = 'win-x64'; deployment = 'framework-dependent'; framework = $runtime.runtimeOptions.framework; sourceCommit = $commit; sourceTrackedChanges = $dirty; builtAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); testsRunByThisInvocation = -not [bool]$SkipTests; pendingHardwareValidation = $true } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $reportRoot 'manifest.json') -Encoding utf8
     # Resolve the shortcut against the final location, never the staging directory.
     $finalApp = Join-Path $packageDirectory 'App'
     $finalExecutable = Join-Path $finalApp "$assemblyName.exe"
@@ -82,7 +81,7 @@ try {
     $check = $shell.CreateShortcut($shortcutPath)
     if ($check.TargetPath -ne $finalExecutable -or $check.WorkingDirectory -ne $finalApp -or $check.IconLocation -ne ($finalExecutable + ',0')) { throw 'Invalid shortcut.' }
     $hashes = Get-ChildItem -LiteralPath $staging -File -Recurse | Sort-Object FullName | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.FullName.Substring($staging.Length + 1).Replace('\', '/') }
-    $hashes | Set-Content -LiteralPath (Join-Path $staging 'FILES.sha256') -Encoding utf8
+    $hashes | Set-Content -LiteralPath (Join-Path $reportRoot 'FILES.sha256') -Encoding utf8
     Move-Item -LiteralPath $staging -Destination $packageDirectory
     if (-not (Test-Path -LiteralPath $finalExecutable) -or -not (Test-Path -LiteralPath (Join-Path $packageDirectory "$name.lnk"))) { throw 'Incomplete package.' }
     Write-Output "Package folder: $packageDirectory"

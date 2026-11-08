@@ -10,6 +10,6 @@ To paczka framework-dependent: nie zawiera .NET, instalatora ani rejestracji sko
 
 Program zachowuje dotychczasowe ustawienia i sesje w `%LOCALAPPDATA%/Noteix`. Wybór czcionki jest w Ustawienia → Edytor. Dostępne są systemowe fonty; wpisanie początku nazwy na rozwiniętej liście ułatwia wybór. Zmianę zatwierdzasz przyciskiem Zastosuj czcionkę.
 
-Plik `manifest.json` zawiera wersję i identyfikator źródeł, `FILES.sha256` sumy plików. W paczce znajdują się informacje o zależnościach i dostępne pliki licencji z pakietów NuGet.
+Folder wersji zawiera wyłącznie `Noteix.lnk` i `App`. Informacje o zależnościach oraz licencje znajdują się w `App`. Dokumentacja pozostaje w `docs` repozytorium, a raport techniczny (`manifest.json`, `FILES.sha256`) w `artifacts/release-reports/Noteix-0.7.0-rc.2`, poza paczką aplikacji.
 
 Ten kandydat wymaga jeszcze testów sprzętowych opisanych w `RC_CHECKLIST.md`: Surface Go 2, DPI/dotyk, MX Master 4 i dłuższa praca. Nie oznacza finalnego wydania ani pełnej certyfikacji wszystkich komputerów.

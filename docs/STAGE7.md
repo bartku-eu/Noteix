@@ -36,3 +36,6 @@ Przygotowanie kandydata nie oznacza publikacji finalnego wydania ani zatwierdzen
 ## 0.7.0-rc.2 — 2026-11-08
 
 Poprawiono ikonę EXE (ApplicationIcon: Assets/Noteix.ico). Aktualny format zastępuje ZIP folderem Releases/Noteix-0.7.0-rc.2: App zawiera publikację Release win-x64 framework-dependent, a Noteix.lnk obok App wskazuje Noteix.Desktop.exe i jego ikonę. Nazwa i wersja odczytywane z projektu przez MSBuild. Bez zmiany logiki edytora. 209/209 testów Release ponowiono. Zasoby ikony w opublikowanym PE porównano z plikiem ICO, odczytano cel/katalog roboczy/ikonę skrótu i sprawdzono runtimeconfig Microsoft.NETCore.App 10.0.0 oraz brak coreclr.dll. Po publikacji usunięto stare artifacts i katalogi bin/obj; źródła, dokumentacja i pliki referencyjne użytkownika pozostają. Aktualna instrukcja: RC_RUN.md.
+
+
+Korekta układu rc.2 (2026-11-08): bezpośrednio w folderze wersji są wyłącznie App i Noteix.lnk. Licencje i informacje o zależnościach przeniesiono do App; dokumentację i raport techniczny poza paczkę. Skrypt publikacji zachowuje ten układ dla kolejnych wersji. Plik EXE pozostaje bez zmian.
