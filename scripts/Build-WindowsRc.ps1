@@ -2,43 +2,38 @@
 param([switch]$SkipTests)
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$artifactRoot = [IO.Path]::GetFullPath((Join-Path $repoRoot 'artifacts'))
-[xml]$props = Get-Content -LiteralPath (Join-Path $repoRoot 'Directory.Build.props') -Raw
-$version = [string]$props.Project.PropertyGroup.Version
-if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+-[a-zA-Z0-9.-]+$') { throw 'Expected an explicit prerelease version.' }
-$packageName = "Noteix-$version-win-x64"
-$validationRoot = Join-Path $artifactRoot 'validation'
-New-Item -ItemType Directory -Path $validationRoot -Force | Out-Null
-function Assert-ArtifactPath([string]$Path) {
-    $resolved = [IO.Path]::GetFullPath($Path)
-    if (-not $resolved.StartsWith($artifactRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Artifact path escaped the intended output directory.' }
-    return $resolved
-}
-function Preserve-Existing([string]$Path) {
-    $source = Assert-ArtifactPath $Path
-    if (Test-Path -LiteralPath $source) {
-        $backupRoot = Assert-ArtifactPath (Join-Path $artifactRoot 'previous-builds')
-        New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
-        $destination = Assert-ArtifactPath (Join-Path $backupRoot (([IO.Path]::GetFileName($source)) + '.' + [Guid]::NewGuid().ToString('N')))
-        Move-Item -LiteralPath $source -Destination $destination
-    }
-}
+$releaseRoot = Join-Path $repoRoot 'Releases'
 Push-Location $repoRoot
 try {
+    $evaluated = & dotnet msbuild src/Noteix.Desktop/Noteix.Desktop.csproj -nologo -getProperty:Product,Version,AssemblyName
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to read project metadata.' }
+    $metadata = ($evaluated -join "`n" | ConvertFrom-Json).Properties
+    $name = [string]$metadata.Product
+    $version = [string]$metadata.Version
+    $assemblyName = [string]$metadata.AssemblyName
+    if ($name -notmatch '^[a-zA-Z0-9._-]+$' -or $version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+-[a-zA-Z0-9.-]+$' -or $assemblyName -notmatch '^[a-zA-Z0-9._-]+$') { throw 'Invalid package metadata.' }
+    $packageDirectory = [IO.Path]::GetFullPath((Join-Path $releaseRoot "$name-$version"))
+    if (-not $packageDirectory.StartsWith($releaseRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Package escaped Releases.' }
+    if (Test-Path -LiteralPath $packageDirectory) { throw 'Version folder already exists. Preserve it or use a new version before rebuilding.' }
+    $validationRoot = Join-Path $repoRoot 'artifacts/validation'
+    New-Item -ItemType Directory -Path $validationRoot -Force | Out-Null
     if (-not $SkipTests) {
         & dotnet test Noteix.slnx -c Release --logger trx --results-directory $validationRoot
         if ($LASTEXITCODE -ne 0) { throw 'Release tests failed.' }
     }
-    $staging = Assert-ArtifactPath (Join-Path $artifactRoot ('.staging-' + [Guid]::NewGuid().ToString('N')))
-    & dotnet publish src/Noteix.Desktop/Noteix.Desktop.csproj -c Release -r win-x64 --self-contained false -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -p:ContinuousIntegrationBuild=true -o $staging
+    $staging = Join-Path $releaseRoot ('.staging-' + [Guid]::NewGuid().ToString('N'))
+    $app = Join-Path $staging 'App'
+    & dotnet publish src/Noteix.Desktop/Noteix.Desktop.csproj -c Release -r win-x64 --self-contained false -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -p:ContinuousIntegrationBuild=true -o $app
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
-    $runtime = Get-Content -LiteralPath (Join-Path $staging 'Noteix.Desktop.runtimeconfig.json') -Raw | ConvertFrom-Json
+    $runtime = Get-Content -LiteralPath (Join-Path $app "$assemblyName.runtimeconfig.json") -Raw | ConvertFrom-Json
     if ($runtime.runtimeOptions.framework.name -ne 'Microsoft.NETCore.App' -or $runtime.runtimeOptions.framework.version -notlike '10.*') { throw 'Unexpected runtime requirement.' }
-    if (Test-Path -LiteralPath (Join-Path $staging 'coreclr.dll')) { throw 'The package must not contain the .NET runtime.' }
+    if (Test-Path -LiteralPath (Join-Path $app 'coreclr.dll')) { throw 'The package must not contain the .NET runtime.' }
+    $executable = Join-Path $app "$assemblyName.exe"
+    if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Missing executable.' }
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/RC_RUN.md') -Destination (Join-Path $staging 'README.md')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/RC_CHECKLIST.md') -Destination (Join-Path $staging 'RC_CHECKLIST.md')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/CHANGELOG.md') -Destination (Join-Path $staging 'CHANGELOG.md')
-    $deps = Get-Content -LiteralPath (Join-Path $staging 'Noteix.Desktop.deps.json') -Raw | ConvertFrom-Json
+    $deps = Get-Content -LiteralPath (Join-Path $app "$assemblyName.deps.json") -Raw | ConvertFrom-Json
     $assets = Get-Content -LiteralPath (Join-Path $repoRoot 'src/Noteix.Desktop/obj/project.assets.json') -Raw | ConvertFrom-Json
     $cacheRoot = @($assets.packageFolders.PSObject.Properties)[0].Name
     $noticeLines = [Collections.Generic.List[string]]::new()
@@ -72,18 +67,25 @@ try {
     $noticeLines | Set-Content -LiteralPath (Join-Path $staging 'THIRD-PARTY-NOTICES.txt') -Encoding utf8
     $commit = (& git rev-parse HEAD).Trim()
     $dirty = @(& git status --porcelain --untracked-files=no).Count -gt 0
-    [ordered]@{ product = 'Noteix'; version = $version; runtimeIdentifier = 'win-x64'; deployment = 'framework-dependent'; framework = $runtime.runtimeOptions.framework; sourceCommit = $commit; sourceTrackedChanges = $dirty; builtAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); testsRunByThisInvocation = -not [bool]$SkipTests; pendingHardwareValidation = $true } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $staging 'manifest.json') -Encoding utf8
+    [ordered]@{ product = $name; version = $version; runtimeIdentifier = 'win-x64'; deployment = 'framework-dependent'; framework = $runtime.runtimeOptions.framework; sourceCommit = $commit; sourceTrackedChanges = $dirty; builtAtUtc = [DateTimeOffset]::UtcNow.ToString('o'); testsRunByThisInvocation = -not [bool]$SkipTests; pendingHardwareValidation = $true } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $staging 'manifest.json') -Encoding utf8
+    # Resolve the shortcut against the final location, never the staging directory.
+    $finalApp = Join-Path $packageDirectory 'App'
+    $finalExecutable = Join-Path $finalApp "$assemblyName.exe"
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcutPath = Join-Path $staging "$name.lnk"
+    $shortcut = $shell.CreateShortcut($shortcutPath)
+    $shortcut.TargetPath = $finalExecutable
+    $shortcut.WorkingDirectory = $finalApp
+    $shortcut.IconLocation = $finalExecutable + ',0'
+    $shortcut.Description = "$name $version"
+    $shortcut.Save()
+    $check = $shell.CreateShortcut($shortcutPath)
+    if ($check.TargetPath -ne $finalExecutable -or $check.WorkingDirectory -ne $finalApp -or $check.IconLocation -ne ($finalExecutable + ',0')) { throw 'Invalid shortcut.' }
     $hashes = Get-ChildItem -LiteralPath $staging -File -Recurse | Sort-Object FullName | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.FullName.Substring($staging.Length + 1).Replace('\', '/') }
     $hashes | Set-Content -LiteralPath (Join-Path $staging 'FILES.sha256') -Encoding utf8
-    $destination = Assert-ArtifactPath (Join-Path $artifactRoot $packageName)
-    $zip = Assert-ArtifactPath (Join-Path $artifactRoot ($packageName + '.zip'))
-    Preserve-Existing $destination
-    Move-Item -LiteralPath $staging -Destination $destination
-    Preserve-Existing $zip
-    Compress-Archive -Path (Join-Path $destination '*') -DestinationPath $zip -CompressionLevel Optimal
-    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-    ($hash + '  ' + [IO.Path]::GetFileName($zip)) | Set-Content -LiteralPath ($zip + '.sha256') -Encoding ascii
-    Write-Output "Package: $zip"
-    Write-Output "Executable: $(Join-Path $destination 'Noteix.Desktop.exe')"
-    Write-Output "SHA256: $hash"
+    Move-Item -LiteralPath $staging -Destination $packageDirectory
+    if (-not (Test-Path -LiteralPath $finalExecutable) -or -not (Test-Path -LiteralPath (Join-Path $packageDirectory "$name.lnk"))) { throw 'Incomplete package.' }
+    Write-Output "Package folder: $packageDirectory"
+    Write-Output "Executable: $finalExecutable"
+    Write-Output "Shortcut: $(Join-Path $packageDirectory "$name.lnk")"
 } finally { Pop-Location }

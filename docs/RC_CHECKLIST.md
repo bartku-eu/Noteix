@@ -3,12 +3,12 @@
 ## Weryfikacja możliwa w bieżącym środowisku
 
 - [ ] Kompilacja Release i komplet testów.
-- [ ] Uruchomienie EXE z rozpakowanej paczki, bez katalogów źródłowych.
+- [ ] Uruchomienie EXE z folderu App, bez katalogów źródłowych.
 - [ ] Lista fontów: wybór, podgląd, zatwierdzenie i ponowne uruchomienie.
 - [ ] Pola i rozwijane listy w jasnej/ciemnej palecie.
 - [ ] Wyszukiwanie i zamiana z kolorami palety, lokalnym blur i bez pulpitu w tle.
 - [ ] Otwieranie/zapis Unicode, dwa panele, porównanie i zachowanie sesji.
-- [ ] ZIP, manifest, sumy kontrolne i informacje o zależnościach.
+- [ ] Folder App, skrót Noteix.lnk, manifest, sumy kontrolne i informacje o zależnościach.
 
 Bieżący wynik tych sprawdzeń opisuje raport `STAGE7.md`; niniejsza lista służy ponownemu sprawdzeniu kandydata na innym komputerze.
 
@@ -26,4 +26,5 @@ Zapisz wersję, sprzęt, DPI, kroki odtworzenia i rzeczywisty wynik. Testy logic
 
 ## Wymagane poprawki przed RTM
 
-- [ ] Ikona pliku EXE: osadzić ikonę Noteix w pliku wykonywalnym Windows i sprawdzić jej widoczność w Eksploratorze oraz skrócie, także po rozpakowaniu finalnej paczki. Zgłoszenie użytkownika 2026-11-07; poprawka odłożona do zakończenia bieżących testów.
+- [x] Osadzić ikonę Noteix w EXE i ustawić ją w skrócie — wdrożone w 0.7.0-rc.2 (2026-11-08). Zasoby ikony sprawdzone w opublikowanym EXE; skrót wskazuje ten sam EXE i indeks ikony 0.
+- [ ] Potwierdzić wygląd ikony w Eksploratorze na komputerze testowym (pamięć podręczna ikon Windows może zachowywać poprzedni wygląd).

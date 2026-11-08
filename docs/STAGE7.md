@@ -32,3 +32,7 @@ Runtimeconfig wymaga Microsoft.NETCore.App 10.x x64. Paczka nie zawiera runtime;
 [RC_CHECKLIST.md](RC_CHECKLIST.md): Surface Go 2, prawdziwe DPI 100–200%, dotyk, przenoszenie między monitorami, MX Master 4, uśpienie/wznowienie, wielogodzinna praca i konto z samym Runtime. Bieżący komputer ma SDK; uruchomienie ZIP nie udowadnia jeszcze zgodności komputera pozbawionego SDK. Wyniki etapów 2–6 pozostają wcześniejszym materiałem regresyjnym, nie nową pełną ręczną próbą wszystkich funkcji etapu 7.
 
 Przygotowanie kandydata nie oznacza publikacji finalnego wydania ani zatwierdzenia wszystkich bramek.
+
+## 0.7.0-rc.2 — 2026-11-08
+
+Poprawiono ikonę EXE (ApplicationIcon: Assets/Noteix.ico). Aktualny format zastępuje ZIP folderem Releases/Noteix-0.7.0-rc.2: App zawiera publikację Release win-x64 framework-dependent, a Noteix.lnk obok App wskazuje Noteix.Desktop.exe i jego ikonę. Nazwa i wersja odczytywane z projektu przez MSBuild. Bez zmiany logiki edytora. 209/209 testów Release ponowiono. Zasoby ikony w opublikowanym PE porównano z plikiem ICO, odczytano cel/katalog roboczy/ikonę skrótu i sprawdzono runtimeconfig Microsoft.NETCore.App 10.0.0 oraz brak coreclr.dll. Po publikacji usunięto stare artifacts i katalogi bin/obj; źródła, dokumentacja i pliki referencyjne użytkownika pozostają. Aktualna instrukcja: RC_RUN.md.

@@ -63,3 +63,7 @@ Sesje/odzyskiwanie i monitorowanie dysku wdrożono, a weryfikację logicznych ro
 ## Odbiór użytkownika i RTM — 2026-11-07
 
 Użytkownik rozpoczyna testy 0.7.0-rc.1 i przekaże wyniki w kolejnych dniach. Przed RTM wymagane jest dodanie brakującej ikony do pliku EXE. Na tym etapie zapisano zgłoszenie bez zmiany aplikacji i bez przebudowy testowanej paczki. Lista: RC_CHECKLIST.md.
+
+## Aktualizacja kandydata — 2026-11-08
+
+0.7.0-rc.2: osadzona ikona EXE, folder Releases/Noteix-0.7.0-rc.2 z podfolderem App i lokalnym skrótem Noteix.lnk. Publikacja Release Windows x64 framework-dependent, bez ZIP. Poprzednie ścieżki artifacts i instrukcje ZIP w historycznych raportach opisują rc.1. Bieżąca instrukcja: RC_RUN.md. Bramka testów sprzętowych nadal otwarta.

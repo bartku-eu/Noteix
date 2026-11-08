@@ -1,3 +1,7 @@
+# Aktualizacja 0.7.0-rc.2 — 2026-11-08
+
+209/209 testów Release (167 Core/integracja + 42 Editor), zero niepowodzeń. Naprawiona ikona EXE; paczka folderowa z App i skrótem. Weryfikacja zasobów ikony, skrótu, sum SHA-256 i runtimeconfig; wymagany .NET Runtime 10 x64. Bieżąca paczka: Releases/Noteix-0.7.0-rc.2. Wyniki poprzednich kandydatów poniżej są historyczne; stare lokalne paczki i wyniki kompilacji usunięto po publikacji rc.2. Nie deklarujemy nowej natywnej próby całego interfejsu ani testów sprzętowych.
+
 # Bieżąca weryfikacja — 0.7.0-rc.1
 
 Data: 2026-11-07. Przygotowano kandydata etapu 7. Release: 209/209 testów (167 Core/integracja + 42 Editor), bez niepowodzeń. Po ostatniej korekcie zasobów palet ponowiono 15/15 testów RC; Debug skompilowano bez ostrzeżeń i błędów. Natywnie uruchomiono EXE z rozpakowanego ZIP i potwierdzono listę fontów/podglądy, kolor rozwinięcia i panel wyszukiwania. Audyt NuGet na ten dzień nie zgłosił podatności. 300 cykli edycji/cofnięcia i 10 checkpointów sesji to krótki test regresji, nie test wielogodzinny.

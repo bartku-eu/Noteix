@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0-rc.2 — 2026-11-08
+
+Naprawiono brak ikony pliku wykonywalnego przez ApplicationIcon w projekcie Desktop. Paczka Windows x64 Release framework-dependent ma postać folderu Releases/Noteix-0.7.0-rc.2 z App/Noteix.Desktop.exe i skrótem Noteix.lnk obok App; bez archiwum ZIP. Skrypt odczytuje nazwę i wersję z projektu, sprawdza runtimeconfig i cel skrótu, zachowuje metadane zależności oraz sumy SHA-256. 209/209 testów Release. Wyniki kompilacji i poprzednie lokalne paczki zostały usunięte po przygotowaniu nowej. Weryfikacja sprzętowa i długotrwała pozostaje otwarta.
+
 ## 0.7.0-rc.1 — 2026-11-07
 
 Przygotowanie etapu 7: lista systemowych fontów z podglądem zamiast wpisywania nazwy, zaokrąglone pola i listy dopasowane do palet. Panel wyszukiwania ma tło motywu z lokalną przezroczystością i rozmyciem kodu. Naprawiono obsługę pustego elementu przy recyklingu podglądu fontów oraz odrzucanie zbyt dużej liczby dokumentów/przestrzeni przed zastąpieniem prawidłowej kopii sesji. Windows x64 framework-dependent ZIP, skrypt budowania, manifest, SHA-256 i informacje o zależnościach. 209/209 testów Release; końcowa korekta zasobów palet potwierdzona 15 testami RC i natywnie. Testy sprzętowe i wielogodzinne pozostają przed zatwierdzeniem kandydata. Szczegóły: STAGE7.md.

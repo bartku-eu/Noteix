@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.7.0-rc.1**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.7.0-rc.2**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -83,7 +83,9 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 ## Kandydat Windows — etap 7
 
-Przygotowano lokalny ZIP `artifacts/Noteix-0.7.0-rc.1-win-x64.zip` i EXE w folderze o tej samej nazwie. Rozpakuj całość; wymagany .NET Runtime 10 x64. Paczka nie zawiera instalatora ani runtime. Budowanie i sprawdzanie: `./scripts/Build-WindowsRc.ps1` (domyślnie uruchamia komplet testów Release).
+Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.2`. Uruchom `Noteix.lnk` obok folderu `App` albo bezpośrednio `App/Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP.
+
+Budowanie i sprawdzanie: `./scripts/Build-WindowsRc.ps1` (domyślnie komplet testów Release). Nazwa, wersja i nazwa EXE pochodzą z ocenionych właściwości projektu. Skrypt nie nadpisuje istniejącej paczki tej samej wersji. Po publikacji lokalnie usunięto stare wyniki kompilacji; `bin`/`obj` zostaną odtworzone przy kolejnym budowaniu.
 
 Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
 
