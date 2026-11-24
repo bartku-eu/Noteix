@@ -5,6 +5,7 @@ namespace Noteix.Desktop.Views;
 public partial class SettingsWindow : Window
 {
     public ContentControl Body => SettingsBody;
+    public ExperimentalAcrylicBorder Acrylic => WindowAcrylic;
     public SettingsWindow()
     {
         InitializeComponent(); PropertyChanged += (_, e) => { if (e.Property == OffScreenMarginProperty) SettingsLayout.Margin = OffScreenMargin; };

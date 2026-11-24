@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Noteix.Core;
 using Noteix.Desktop.ViewModels;
 namespace Noteix.Desktop.Views;
@@ -18,9 +20,11 @@ public partial class MainWindow : Window
     {
         this.settingsStore = settingsStore;
         InitializeComponent();
+        WorkspaceList.AddHandler(PointerPressedEvent, WorkspacePointerPressed, RoutingStrategies.Tunnel);
         InitializeEditorIntegration();
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
+        LayoutUpdated += (_, _) => UpdateTabFlares();
         InitializeSplitIntegration();
         SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);
         Classes.Set("compact", Width < 1120);
@@ -46,6 +50,7 @@ public partial class MainWindow : Window
         ApplyTheme();
         Status.Text = $"Noteix {Version}";
         Opened += (_, _) => FitToScreen();
+        Opened += (_, _) => ApplyTheme();
         AddHandler(KeyDownEvent, NavigateTabs, RoutingStrategies.Tunnel);
     }
     private void NavigateTabs(object? sender, KeyEventArgs e)
@@ -85,10 +90,12 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, screen.WorkingArea.Width / screen.Scaling);
         Height = Math.Min(Height, screen.WorkingArea.Height / screen.Scaling);
     }
+    private bool TranslucentWindow => ActualTransparencyLevel != WindowTransparencyLevel.None;
     private void ApplyTheme()
     {
-        ThemeCatalog.Apply(this, settings.Palette);
-        foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette);
+        ThemeCatalog.Apply(this, settings.Palette, TranslucentWindow);
+        ThemeCatalog.ApplyAcrylic(WindowAcrylic, settings.Palette, ActualThemeVariant == ThemeVariant.Dark, TranslucentWindow);
+        foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette, TranslucentWindow);
         if (Application.Current is { } app) app.RequestedThemeVariant = settings.Theme switch { AppTheme.Light => ThemeVariant.Light, AppTheme.Dark => ThemeVariant.Dark, _ => ThemeVariant.Default };
         DocumentView.ConfigurePalette(settings.Palette); RightDocumentView.ConfigurePalette(settings.Palette);
     }
@@ -105,7 +112,47 @@ public partial class MainWindow : Window
     private async void CloseTab(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (sender is Button { Tag: HomeWorkspaceViewModel workspace }) await FileAction(() => CloseWorkspaceAsync(workspace));
+        if (sender is not Button { Tag: HomeWorkspaceViewModel workspace }) return;
+        if (ViewModel.Workspaces.Count == 1)
+        {
+            if (ioBusy) Dispatcher.UIThread.Post(Close);
+            else Close();
+            return;
+        }
+        await FileAction(() => CloseWorkspaceAsync(workspace));
+    }
+    // 4 DIP concavity: the same radius as the tab's top corners, so both ends of the tab read alike.
+    private static readonly Avalonia.Media.Geometry LeftFlareGeometry = Avalonia.Media.Geometry.Parse("M4,0 A4,4 0 0 1 0,4 L4,4 L5,4 L5,0 Z");
+    private static readonly Avalonia.Media.Geometry RightFlareGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4 L1,4 L0,4 L0,0 Z");
+    private void UpdateTabFlares()
+    {
+        var item = WorkspaceList?.GetRealizedContainers()?.OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
+        if (item is null)
+        {
+            if (LeftTabFlare.IsVisible || RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = false;
+            return;
+        }
+        var topLeft = item.TranslatePoint(default, TitleBarPanel) ?? default;
+        var bottom = topLeft.Y + item.Bounds.Height;
+        var leftMargin = new Thickness(topLeft.X - 4, bottom - 4, 0, 0);
+        var rightMargin = new Thickness(topLeft.X + item.Bounds.Width - 1, bottom - 4, 0, 0);
+        if (!ReferenceEquals(LeftTabFlare.Data, LeftFlareGeometry)) LeftTabFlare.Data = LeftFlareGeometry;
+        if (!ReferenceEquals(RightTabFlare.Data, RightFlareGeometry)) RightTabFlare.Data = RightFlareGeometry;
+        if (LeftTabFlare.Margin != leftMargin) LeftTabFlare.Margin = leftMargin;
+        if (RightTabFlare.Margin != rightMargin) RightTabFlare.Margin = rightMargin;
+        if (!LeftTabFlare.IsVisible || !RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = true;
+    }
+
+    private void WorkspacePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(WorkspaceList).Properties.IsMiddleButtonPressed
+            || e.Source is not Control source) return;
+        var item = source is ListBoxItem listItem
+            ? listItem
+            : source.GetVisualAncestors().OfType<ListBoxItem>().FirstOrDefault();
+        if (item?.DataContext is not HomeWorkspaceViewModel workspace) return;
+        e.Handled = true;
+        _ = FileAction(() => CloseWorkspaceAsync(workspace));
     }
     private void TitlePressed(object? sender, PointerPressedEventArgs e)
     {
@@ -121,7 +168,7 @@ public partial class MainWindow : Window
         close.Click += (_, _) => dialog.Close();
         var repository = new Button { Content = "Repozytorium na GitHub", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
         repository.Click += async (_, _) => await dialog.Launcher.LaunchUriAsync(new Uri("https://github.com/baciany/Noteix"));
-        dialog.Content = new StackPanel
+        SetDialogBody(dialog, new StackPanel
         {
             Margin = new Thickness(24),
             Spacing = 15,
@@ -132,19 +179,24 @@ public partial class MainWindow : Window
    new TextBlock { Text = $"Wersja {Version}", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center },
    new TextBlock { Text = "Prosty, nowoczesny edytor tekstu." },
    repository, close }
-        };
+        });
         await dialog.ShowDialog(this);
     }
     private Window CreateDialog(string title, double width, double height)
     {
         var screen = Screens.ScreenFromWindow(this);
-        var dialog = title == "Ustawienia" ? (Window)new SettingsWindow() : new Window();
-        dialog.Title = title;
+        Window dialog = title == "Ustawienia" ? new SettingsWindow() : new NoteixDialog();
+        // The requested size describes the body; our own title bar is added on top of it.
+        if (dialog is NoteixDialog chrome) { chrome.SetTitle(title); height += NoteixDialog.ChromeHeight; }
+        else dialog.Title = title;
         dialog.Width = Math.Min(width, screen is null ? width : screen.WorkingArea.Width / screen.Scaling - 32);
         dialog.Height = Math.Min(height, screen is null ? height : screen.WorkingArea.Height / screen.Scaling - 32);
         dialog.CanResize = false; dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner; dialog.ShowInTaskbar = false;
         _ = new TransientScrollbars(dialog);
-        ThemeCatalog.Apply(dialog, settings.Palette);
+        var dark = ActualThemeVariant == ThemeVariant.Dark;
+        ThemeCatalog.Apply(dialog, settings.Palette, TranslucentWindow);
+        if (dialog is NoteixDialog noteixDialog) ThemeCatalog.ApplyAcrylic(noteixDialog.Acrylic, settings.Palette, dark, TranslucentWindow);
+        else if (dialog is SettingsWindow settingsWindow) ThemeCatalog.ApplyAcrylic(settingsWindow.Acrylic, settings.Palette, dark, TranslucentWindow);
         dialog.Styles.Add(new Avalonia.Styling.Style(selector => selector.OfType<Window>())
         {
             Setters = { new Avalonia.Styling.Setter(BackgroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("HomeSurface")),
@@ -153,5 +205,12 @@ public partial class MainWindow : Window
         dialog.Styles.Add(new Avalonia.Styling.Style(selector => selector.OfType<Button>())
         { Setters = { new Avalonia.Styling.Setter(Button.CornerRadiusProperty, new CornerRadius(7)), new Avalonia.Styling.Setter(Button.MinHeightProperty, 34d) } });
         return dialog;
+    }
+    /// <summary>Places the content inside the dialog body, below the custom title bar.</summary>
+    private static void SetDialogBody(Window dialog, Control content)
+    {
+        if (dialog is NoteixDialog chrome) chrome.Body.Content = content;
+        else if (dialog is SettingsWindow settings) settings.Body.Content = content;
+        else dialog.Content = content;
     }
 }

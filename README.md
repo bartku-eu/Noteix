@@ -1,6 +1,6 @@
 # Noteix
 
-Wersja **0.7.0-rc.2**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.7.0-rc.22**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -12,6 +12,28 @@ Wymaga .NET 10; należy zachować pozostałe pliki obok EXE.
 Można przekazać ścieżkę pliku jako argument, np.:
 
 `dotnet run --project src/Noteix.Desktop -- "C:/Dokumenty/Moje notatki.txt"`
+
+## Zrzuty ekranu
+
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **0.7.0-rc.22**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+
+| Strona startowa | Edytor z kartami |
+| :---: | :---: |
+| ![Strona startowa](docs/screenshots/01-home.png) | ![Edytor](docs/screenshots/02-editor.png) |
+
+| Folder projektu | Porównywanie dokumentów |
+| :---: | :---: |
+| ![Folder projektu](docs/screenshots/03-project.png) | ![Porównywanie](docs/screenshots/04-compare.png) |
+
+| Menu aplikacji | Ustawienia |
+| :---: | :---: |
+| ![Menu aplikacji](docs/screenshots/05-menu.png) | ![Ustawienia](docs/screenshots/06-settings.png) |
+
+| Ciemny edytor | Ciemne menu |
+| :---: | :---: |
+| ![Ciemny edytor](docs/screenshots/09-dark-editor.png) | ![Ciemne menu](docs/screenshots/10-dark-menu.png) |
+
+> Belka tytułowa na zrzutach jest nieprzezroczysta, bo `Avalonia.Headless` nie komponuje akrylu. Na Windowsie z włączonymi efektami przezroczystości jest akrylowa.
 
 ## Dostępne funkcje
 
@@ -26,18 +48,18 @@ Można przekazać ścieżkę pliku jako argument, np.:
 - Kolorowanie TextMate: C#/CSX, XAML/AXAML, XML i projekty .NET, Razor/Blazor, HTML, CSS/SCSS, JavaScript/TypeScript, JSX/TSX, JSON/JSONC, YAML, Markdown, INI i SQL. Palety Light+/Dark+, stan wielowierszowy i dodatkowe wyróżnianie markup extensions XAML. TXT i LOG domyślnie bez składni i numerów linii.
 - Szukanie i zamiana, wielkość liter, całe słowa i wyrażenia regularne z limitem czasu wykonania.
 - Pasek stanu: wiersz, kolumna, kodowanie, zakończenia linii, język i zoom.
-- Hamburger: bieżące działania na plikach i panelach, porównywanie, synchronizacja, lista dokumentów, przejście do wiersza i zoom. Ustawienia: trwałe preferencje wyglądu, edytora, myszy, sesji i monitorowania.
+- Menu aplikacji: bieżące działania na plikach i panelach, porównywanie, synchronizacja, lista dokumentów, przejście do wiersza i zoom. Ustawienia: trwałe preferencje wyglądu, edytora, myszy, sesji i monitorowania.
 - Automatyczny zapis motywu, czcionki, rozmiaru, zawijania i wyboru numerów linii do `%LOCALAPPDATA%/Noteix/settings.json`.
 
 Szczegóły 12 poprawek interfejsu, opcjonalnej minimapy i znaczników wyszukiwania: [docs/UI_REFINEMENTS.md](docs/UI_REFINEMENTS.md).
 
 ## Foldery i projekty — etap 3
 
-- Kafelek „Otwórz folder”, Ctrl+Shift+O, argument ścieżki albo menu hamburgera otwiera zwykły folder systemowy jako jedną przestrzeń roboczą. Nie powstają pliki projektu Noteix.
+- Kafelek „Otwórz folder”, Ctrl+Shift+O, argument ścieżki albo menu aplikacji otwiera zwykły folder systemowy jako jedną przestrzeń roboczą. Nie powstają pliki projektu Noteix.
 - Sidebar pokazuje foldery i pliki, doczytuje podfoldery po rozwinięciu i filtruje nazwy plików także wewnątrz podfolderów. Przy aktywnym filtrze widoczna jest lista dopasowań z względnymi ścieżkami.
 - Wybór pliku zastępuje zawartość jednego edytora bez tworzenia dodatkowej karty. Niezapisany tekst, Undo/Redo oraz kursor pozostają w pamięci. Kropki oznaczają zmiany w plikach i projekcie.
 - Wstecz/Dalej (Alt+← / Alt+→) obsługuje historię dokumentów, niezależnie od Undo/Redo.
-- Separator pozwala zmienić szerokość sidebara; menu hamburgera pozwala go ukryć.
+- Separator pozwala zmienić szerokość sidebara; menu aplikacji pozwala go ukryć.
 - Menu pliku: otwórz, zmień nazwę, kopiuj ścieżkę, pokaż w Eksploratorze, właściwości i usuń do Kosza. Menu wolnego miejsca/folderu: nowy plik, nowy folder, odświeżenie i ścieżka.
 - Usuwanie w Windows wymaga potwierdzenia i korzysta z Kosza. Folder można usunąć tylko wtedy, gdy jest pusty. Nie ma rekurencyjnego usuwania ani zmiany nazw całych drzew folderów.
 - Lista ostatnich plików i folderów jest automatycznie zapisywana w ustawieniach (po 10 pozycji).
@@ -47,7 +69,7 @@ Szczegóły ograniczeń i testów: [docs/STAGE3.md](docs/STAGE3.md).
 
 ## Kolorowanie i dwa panele — etap 4
 
-- Przycisk podziału po prawej stronie paska albo menu hamburgera włącza dwa edytory. Początkowo pokazują ten sam dokument; kliknięcie panelu wskazuje, gdzie trafią kolejne otwierane pliki i polecenia edycji.
+- Przycisk podziału po prawej stronie paska albo menu aplikacji włącza dwa edytory. Początkowo pokazują ten sam dokument; kliknięcie panelu wskazuje, gdzie trafią kolejne otwierane pliki i polecenia edycji.
 - W drzewie projektu wybierz prawym przyciskiem „Otwórz w drugim panelu”. Prawy klik nie zastępuje dokumentu. Separator zmienia proporcje; nie powstają zagnieżdżone karty.
 - Każdy panel ma własny kursor, zaznaczenie, historię plików i przewijanie. Ta sama ścieżka korzysta ze wspólnego tekstu i Undo/Redo. Dolny pasek i wyszukiwanie dotyczą aktywnego panelu, wskazanego niebieską linią.
 - Przycisk ze strzałkami obok podziału włącza opcjonalne przewijanie według względnej pozycji w dokumentach. Domyślnie panele przewijają się niezależnie.
@@ -58,7 +80,7 @@ Zakres testów i ograniczeń: [docs/STAGE4.md](docs/STAGE4.md).
 
 ## Porównywanie, mysz i palety — etap 5
 
-- Przycisk „Porównaj pliki” na pasku lub menu hamburgera otwiera wybór dwóch otwartych dokumentów albo plików z dysku. Uwzględniana jest aktualna treść buforów, także niezapisana.
+- Przycisk „Porównaj pliki” na pasku lub menu aplikacji otwiera wybór dwóch otwartych dokumentów albo plików z dysku. Uwzględniana jest aktualna treść buforów, także niezapisana.
 - Porównanie wyróżnia zmienione wiersze na złoto, dodane na zielono i usunięte na czerwono. W zmienionych wierszach mocniejsze tło wskazuje fragment od pierwszego do ostatniego zmienionego znaku. Znaczniki pojawiają się również przy przewijaniu/minimapie.
 - Przyciski ↑/↓ i F7/Shift+F7 przechodzą między grupami różnic, z zawijaniem na końcu. Edycja odświeża porównanie po krótkiej przerwie. Krzyżyk paska kończy porównywanie, zachowując oba dokumenty.
 - Ctrl + pionowa rolka zmienia zoom panelu pod wskaźnikiem co 10%, w zakresie 50–250%, bez przewijania treści.
@@ -75,7 +97,7 @@ Porównywanie obsługuje do 1 miliona znaków i 10000 wierszy na dokument. Zmian
 - Sesje przechowywane są w `%LOCALAPPDATA%/Noteix/sessions`: zapis atomowy, kontrola integralności i kopia `.bak`. Równocześnie otwarte okna mają osobne sesje. Archiwum wykorzystanych kopii pozostaje w podfolderze `archive`.
 - Oryginalny tekst i kodowania pozostają chronione. Przywrócenie nie nadpisuje plików na dysku; zmieniona wersja dyskowa wywołuje komunikat. Gdy ten sam plik jest już otwarty z innym tekstem, odzyskany tekst pojawia się jako osobny dokument do zapisania.
 - Monitor plików automatycznie odświeża niezmienione lokalnie dokumenty. Jeśli masz własne zmiany, zachowuje je i proponuje ponowne otwarcie albo zapis kopii. Usunięty plik pozostaje w edytorze i wymaga decyzji przy zamykaniu.
-- Ustawienia mają własną belkę i zakładki Wygląd / Edytor / Pliki i sesje. Czcionka, zawijanie, numery linii i minimapa zostały przeniesione z hamburgera do preferencji. Sesje, kopie odzyskiwania i monitor można wyłączyć niezależnie.
+- Ustawienia mają własną belkę i zakładki Wygląd / Edytor / Pliki i sesje. Czcionka, zawijanie, numery linii i minimapa zostały przeniesione z menu aplikacji do preferencji. Sesje, kopie odzyskiwania i monitor można wyłączyć niezależnie.
 - Zaokrąglone paski przewijania ujawniają się podczas przewijania i przy krawędzi pod myszą; znikają po bezczynności. Ich pokazywanie nie zmienia szerokości edytora.
 - Większe trójkątne przyciski nawigacji przechodzą między plikami (Alt+←/→), oddzielnie od Cofnij/Ponów. Górny pasek i dolny status mają skorygowane wyrównanie.
 
@@ -83,13 +105,15 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 ## Kandydat Windows — etap 7
 
-Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.2`. Uruchom `Noteix.lnk` obok folderu `App` albo bezpośrednio `App/Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP.
+Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.10`. Uruchom `Noteix.lnk` obok folderu `App` albo bezpośrednio `App/Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP.
 
 Budowanie i sprawdzanie: `./scripts/Build-WindowsRc.ps1` (domyślnie komplet testów Release). Nazwa, wersja i nazwa EXE pochodzą z ocenionych właściwości projektu. Skrypt nie nadpisuje istniejącej paczki tej samej wersji. Po publikacji lokalnie usunięto stare wyniki kompilacji; `bin`/`obj` zostaną odtworzone przy kolejnym budowaniu.
 
 Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
 
-209 testów zaliczonych. Kandydat wymaga jeszcze testów sprzętowych i dłuższej pracy; etap 7 jest przygotowany do odbioru, nie w pełni zatwierdzony. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
+236 testów w źródłach (209 bazowych plus 27 regresji interfejsu); 235 przechodzi w tym środowisku. Jedyny test ReadOnly nie przechodzi na Linuksie uruchomionym jako root. Kandydat wymaga jeszcze testów sprzętowych i dłuższej pracy; etap 7 jest przygotowany do odbioru, nie w pełni zatwierdzony. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
+
+Paczka `Releases/Noteix-0.7.0-rc.10` zawiera wszystkie dotychczasowe korekty: przycisk aplikacji z oryginalną ikoną, mniejsze narożniki bez haczyków, stonowaną ciemną paletę Ocean oraz jawne stosowanie motywu z opcjonalnym restartem okna. Starsze paczki pozostają bez zmian. Szczegóły: [docs/UI_REFINEMENTS.md](docs/UI_REFINEMENTS.md).
 
 ## Skróty
 

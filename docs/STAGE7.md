@@ -39,3 +39,83 @@ Poprawiono ikonę EXE (ApplicationIcon: Assets/Noteix.ico). Aktualny format zast
 
 
 Korekta układu rc.2 (2026-11-08): bezpośrednio w folderze wersji są wyłącznie App i Noteix.lnk. Licencje i informacje o zależnościach przeniesiono do App; dokumentację i raport techniczny poza paczkę. Skrypt publikacji zachowuje ten układ dla kolejnych wersji. Plik EXE pozostaje bez zmian.
+
+## 0.7.0-rc.3 — 2026-11-19
+
+Zaktualizowano warstwę UI po siedmiu zgłoszeniach: zmniejszono elementy belki tytułowej i narzędziowej, skompaktowano status, dodano własny chrome i układ stałego rozmiaru okna porównania, poprawiono przyciski zamykania paneli oraz motywy i ikony menu. Szczegóły: [UI_REFINEMENTS.md](UI_REFINEMENTS.md).
+
+Paczka jest katalogiem `Releases/Noteix-0.7.0-rc.3` (bez ZIP), publikacja win-x64 framework-dependent. Kod i UI zweryfikowano testami headless oraz renderem Skia na Linuksie. Testy Release: 215/216; jedyna niezgodność środowiska to test atrybutu ReadOnly uruchomiony jako root. Nie deklarujemy natywnej weryfikacji Windows; lista bramek sprzętowych pozostaje otwarta.
+
+## 0.7.0-rc.4 — 2026-11-19
+
+Paczka zbiera wszystkie korekty interfejsu po rc.2: wyrównanie ikon paska do jednej linii, optyczne wyśrodkowanie belki statusu z etykietą „Ustawienia”, scalenie aktywnej karty z paskiem narzędzi (wklęsłe narożniki), przezroczystość z rozmyciem we wszystkich oknach oraz dopasowanie kolorystyki i stylu ikon do wizualizacji użytkownika. Szczegóły: [UI_REFINEMENTS.md](UI_REFINEMENTS.md).
+
+Paczka folderowa `Releases/Noteix-0.7.0-rc.4` (bez ZIP), publikacja win-x64 framework-dependent. Testy Release: 226/227; jedyna niezgodność to test atrybutu ReadOnly uruchomiony jako root na Linuksie. Nie deklarujemy natywnej weryfikacji Windows ani bramek sprzętowych.
+
+## 0.7.0-rc.5 — 2026-11-19
+
+Kolejna korekta po ocenie rc.4: przycisk aplikacji z menu w belce (zamiast hamburgera), warstwa acrylic/glass we wszystkich oknach, optyczne wyśrodkowanie belki statusu i nowy zaokrąglony zestaw ikon. Szczegóły: [UI_REFINEMENTS.md](UI_REFINEMENTS.md).
+
+Paczka folderowa `Releases/Noteix-0.7.0-rc.5` (bez ZIP), publikacja win-x64 framework-dependent. Testy Release: 229/230; jedyna niezgodność to test atrybutu ReadOnly uruchomiony jako root na Linuksie. Nie deklarujemy natywnej weryfikacji Windows ani bramek sprzętowych.
+
+## 0.7.0-rc.6 — 2026-11-19
+
+Korekta po ocenie rc.5: przycisk aplikacji z wyraźnym hover, ponownym kliknięciem zamykającym menu i pozycjami „Ustawienia…”/„O aplikacji…” (przyciski `ⓘ`/`⚙` usunięte z belki statusu), glass wyłącznie na belce okna oraz narożniki kart zaokrąglone do wewnątrz. Szczegóły: [UI_REFINEMENTS.md](UI_REFINEMENTS.md).
+
+Paczka folderowa `Releases/Noteix-0.7.0-rc.6` (bez ZIP), publikacja win-x64 framework-dependent. Testy Release: 231/232; jedyna niezgodność to test atrybutu ReadOnly uruchomiony jako root na Linuksie. Nie deklarujemy natywnej weryfikacji Windows ani bramek sprzętowych.
+
+## 0.7.0-rc.7 — 2026-11-19
+
+Zrzut po rc.6 ujawnił zbyt wysoką belkę, odległą kartę i brak zgodności oryginalnej ikony. W rc.7 acrylic pozostaje tylko na górnej belce, belka ma 36 DIP, karty 29 DIP, promień 7 DIP, a przycisk aplikacji ma oryginalne logo i mniejszą kolumnę marki.
+
+## 0.7.0-rc.8 — 2026-11-19
+
+Usunięto haczyki z narożników kart; zmniejszono promień do 6 DIP. Przygaszono ciemną paletę Ocean i utrzymano ciemną belkę acrylic. Paczka folderowa `Releases/Noteix-0.7.0-rc.8`, win-x64 framework-dependent, bez ZIP. Testy Release: 232/233; jedyna niezgodność to test atrybutu ReadOnly uruchomiony jako root na Linuksie. Brak natywnej weryfikacji Windows i testów sprzętowych.
+
+## 0.7.0-rc.9 — 2026-11-19
+
+Przycisk aplikacji ma promień 7 DIP tylko w lewym górnym narożniku; pierwsza karta jest bliżej. Usunięto haczyki z kart, zachowując małe zaokrąglenia zewnętrznych narożników. Ciemna paleta Ocean używa teraz stonowanego motywu składni Dark+, a tło edytora jest dopasowane do powierzchni Ocean. Ustawienia motywu wymagają jawnego „Zastosuj motyw”; opcjonalny checkbox odtwarza okno po zastosowaniu, zachowując ViewModel i bufory po zapisaniu checkpointu. Testy Release: 232/233, jedyny znany wyjątek to ReadOnly pod root/Linux.
+
+## 0.7.0-rc.10 — 2026-11-19
+
+Menu aplikacji łączy się z przyciskiem (zero offsetu, wspólne tło po otwarciu, zaokrąglony hover); prawy odstęp karty zmniejszony o ok. 20%; dolne narożniki kart otrzymały subtelne zaokrąglenie. Środkowy klik zamyka wskazaną kartę, zamknięcie ostatniej kończy aplikację po standardowym promptcie niezapisanych zmian. Ustawienia dodają „Zastosuj motyw” oraz opcjonalne odtworzenie okna po zastosowaniu. Testy Release: 235/236; jedna znana porażka ReadOnly na Linux/root. Paczka `Releases/Noteix-0.7.0-rc.10`, folder bez ZIP.
+
+## 0.7.0-rc.11 — 2026-11-19
+
+Menu łączy się z przyciskiem bez separatora, pozycje hover mają zaokrąglenie, menu jest przesunięte 2 DIP w lewo. Dodano zewnętrzny promień 4 DIP na dolnych rogach kart. Środkowy klik zamyka wskazaną kartę; zamknięcie ostatniej zamyka aplikację po standardowym guardzie. Testy Release: 235/236; wyjątek ReadOnly na Linux/root.
+## 0.7.0-rc.12 — 2026-11-19
+
+Menu aplikacji przesunięto o 2 DIP w prawo w stosunku do rc.11, aby jego lewa krawędź lepiej pokrywała się z przyciskiem Noteix. Paczka folderowa `Releases/Noteix-0.7.0-rc.12`; pozostałe zachowania bez zmian.
+
+## 0.7.0-rc.13 — 2026-11-20
+
+Menu przesunięte o 1 DIP w lewo (`HorizontalOffset=-1`). Dolne zewnętrzne wybrzuszenia kart zwiększone do 8 DIP i zachodzą delikatnie na kartę; nie są to wewnętrzne wycięcia. Paczka folderowa bez ZIP. Testy Release: 235/236.
+
+## 0.7.0-rc.14 — 2026-11-20
+
+Zewnętrzne zaokrąglenia dolnych narożników kart są rysowane poza przycinającym ListBoxem (ćwierćokrąg 8 DIP, wypełnienie TabSurface). Menu aplikacji ma lewą krawędź dokładnie w linii z przyciskiem. Paczka folderowa `Releases/Noteix-0.7.0-rc.14`, bez ZIP. Testy Release: 235/236.
+
+## 0.7.0-rc.15 — 2026-11-20
+
+Zewnętrzne wybrzuszenia dolnych narożników karty powiększono o 1 DIP zakładki pod kartę, aby przy niecałkowitym skalowaniu nie powstała jasna szwa; geometria pozostaje ćwierćłukiem 8 DIP wypukłym na zewnątrz, rysowanym w `TitleBarPanel` ponad przycinającym `ListBoxem`. Menu: `HorizontalOffset=0` w obu miejscach i nowy test `OpenMenuLeftEdgeSitsOnTheApplicationButtonLeftEdge`, który porównuje `PointToScreen` krawędzi menu i przycisku. Paczka folderowa `Releases/Noteix-0.7.0-rc.15`, bez ZIP. Testy Release: 236/237.
+## 0.7.0-rc.16 — 2026-11-20
+
+Dolne narożniki karty są wklęsłe (odwrócony ćwierćłuk), zgodnie z drugim zdjęciem referencyjnym: karta przechodzi w pasek narzędzi wąską „stopką”, a tło belki tytułu ma zaokrąglony róg wewnętrzny. `Path` ma 9 × 8 DIP i nadal leży w `TitleBarPanel`, poza przycinającym `ListBoxem`. Przycisk aplikacji: `Margin=0`, wysokość 36 DIP, lewy górny róg zaokrąglony 7 DIP. Menu: `CornerRadius=0,12,12,0`, `HorizontalOffset=0`; lewa krawędź przycisku i menu to jedna linia od krawędzi okna. Paczka folderowa `Releases/Noteix-0.7.0-rc.16`, bez ZIP. Testy Release: 236/237.
+## 0.7.0-rc.17 — 2026-11-20
+
+Menu aplikacji otrzymało lewą krawędź ramki (`BorderThickness=1,0,1,1`, `Hairline`), dzięki czemu po rozwinięciu nie zasłania ramki okna, lecz ją przedłuża. Górna krawędź jest nadal bez ramki (continuum z przyciskiem), a lewy dolny róg pozostaje kwadratowy. Zrzuty: `artifacts/ui-proof/rc17`. Paczka folderowa `Releases/Noteix-0.7.0-rc.17`, bez ZIP. Testy Release: 236/237.
+## 0.7.0-rc.18 — 2026-11-20
+
+Ramka menu dostała dedykowany ton `WindowFrame` (`#B9C3D2` / `#46586F`) zamiast `Hairline`, dzięki czemu lewa krawędź jest widoczna i wygląda jak kontynuacja ramki okna. Grubość pozostaje 1 DIP (`BorderThickness=1,0,1,1`), górna krawędź bez ramki, lewy dolny róg kwadratowy. Zrzuty: `artifacts/ui-proof/rc18`. Paczka folderowa `Releases/Noteix-0.7.0-rc.18`, bez ZIP. Testy Release: 236/237.
+## 0.7.0-rc.19 — 2026-11-20
+
+Menu aplikacji jest przełącznikiem: naciśnięcie przycisku przy otwartym menu zamyka je. Light dismiss zamyka popup przy naciśnięciu, ale to samo naciśnięcie dostarcza `Click` do przycisku; nowa blokada 600 ms (`menuClosedAt`, `MenuReopenGuardMs`) ignoruje ten od razu następujący klik, więc menu nie otwiera się ponownie. Testy `ApplicationButtonClosesItsOwnMenu` i `PressAfterLightDismissDoesNotReopenTheMenu` w `CompactUiRevisionTests`. Paczka folderowa `Releases/Noteix-0.7.0-rc.19`, bez ZIP. Testy Release: 238/239.
+## 0.7.0-rc.20 — 2026-11-20
+
+Przycisk aplikacji jest przezroczysty domyślnie (logo + napis w kolorze `Ink`), wypełnia się akcentem na hover (biały tekst) i kartą `CardSurface` po otwarciu menu (ciemny tekst). Kod nie nadpisuje już `Background`/`Foreground` — stan niosą style `Button.appMenu:pointerover`, `.open` i `.pressed` oraz klasa `open`. Zrzuty: `artifacts/ui-proof/rc20`. Paczka folderowa `Releases/Noteix-0.7.0-rc.20`, bez ZIP. Testy Release: 239/240.
+## 0.7.0-rc.21 — 2026-11-23
+
+Menu aplikacji jest teraz rysowane w warstwie overlay okna (`Popup.ShouldUseOverlayLayer = true`, host `OverlayPopupHost`) zamiast w osobnym oknie Win32. Dzięki temu dzieli z oknem ten sam układ współrzędnych DIP: lewa krawędź menu pokrywa się z lewą krawędzią okna na każdym DPI i monitorze, bez zaokrągleń pozycji popupu, które wcześniej przesuwały menu o 1 px przy 125%/150%. Lewa krawędź nie ma własnej linii (`BorderThickness = 0,0,1,1`) — ramkę rysuje okno i biegnie ona przez menu bez przerwy. Ponieważ overlay jest przycinany do okna, `MaxHeight` menu jest liczone z wysokości okna i aktualizowane przy `SizeChanged`; niskie okno dostaje scroll. Zamknięcie obsługują: klik pozycji, Escape, light dismiss, deaktywacja okna. Zrzuty: `artifacts/ui-proof/rc21`. Paczka folderowa `Releases/Noteix-0.7.0-rc.21`, bez ZIP. Testy Release: 245/246.
+## 0.7.0-rc.22 — 2026-11-23
+
+Domknięcie pięciu uwag do wyglądu. Promień wklęsłych dolnych narożników kart zmniejszono z 8 do 4 DIP (o połowę), a górne narożniki kart mają teraz ten sam promień 4 DIP — oba końce karty są spójne. Geometria `LeftFlareGeometry`/`RightFlareGeometry` i marginesy w `UpdateTabFlares` skalują się z promieniem (5 × 4 DIP, przesunięcie o 4). Przyciski minimalizacji/maksymalizacji/zamknięcia mają 44 × 36 DIP, zaczynają się na y=0 i dochodzą do prawej krawędzi okna; hover jest pełnym prostokątem bez zaokrąglenia i bez wcięcia, a 10-DIP glify są wyśrodkowane w polu (22, 18). Zamknięcie karty to kwadrat 25 × 25 z równymi 4-DIP odstępami od góry, dołu i prawej krawędzi; hover nie rysuje tła, tylko skaluje krzyżyk o 12% i zmienia grubość kreski z 1,3 na 1,5. Karty nie mają już poziomego marginesu (3-DIP wcięcie przeniesiono na `ListBox.Padding`), więc sąsiadujące karty stykają się, a hover nie zostawia paska belki. Menu aplikacji ma stałą szerokość 434 DIP (naturalna szerokość 413 DIP + 5%) i stały margines pozycji, więc najechanie na najdłuższą pozycję nie zmienia rozmiaru panelu. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc22`. Galeria dla dokumentacji (Avalonia.Headless, render Skia): `docs/screenshots/` i `docs/SCREENSHOTS.md`; belka tytułowa jest tam nieprzezroczystym wariantem palety, bo headless nie komponuje akrylu. Paczka folderowa `Releases/Noteix-0.7.0-rc.22`, bez ZIP. Testy Release: 249/250.

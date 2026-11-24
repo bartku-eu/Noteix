@@ -123,8 +123,10 @@ public sealed class StageFiveTests
     }
     [AvaloniaFact] public void SettingsChangePaletteAndSpeedImmediately()
     {
-        using var f = new Fixture(); f.Window.FindControl<Button>("SettingsButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); var dialog = Assert.Single(f.Window.OwnedWindows);
-        dialog.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "PaletteChoice").SelectedIndex = (int)AppPalette.Ocean; dialog.GetVisualDescendants().OfType<NumericUpDown>().Single(c => c.Name == "HorizontalSpeed").Value = 5;
+        using var f = new Fixture(); UiMenu.Invoke(f.Window, "Ustawienia…"); var dialog = Assert.Single(f.Window.OwnedWindows);
+        dialog.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "PaletteChoice").SelectedIndex = (int)AppPalette.Ocean;
+        dialog.GetVisualDescendants().OfType<Button>().Single(c => c.Name == "ApplyThemeButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        dialog.GetVisualDescendants().OfType<NumericUpDown>().Single(c => c.Name == "HorizontalSpeed").Value = 5;
         Assert.Equal(AppPalette.Ocean, f.Left.Palette); Assert.Equal(AppPalette.Ocean, f.Right.Palette);
         Assert.Equal(f.Window.Resources.ThemeDictionaries[ThemeVariant.Light].TryGetResource("HomeSurface", ThemeVariant.Light, out var windowSurface), dialog.Resources.ThemeDictionaries[ThemeVariant.Light].TryGetResource("HomeSurface", ThemeVariant.Light, out var dialogSurface));
         Assert.Equal(((SolidColorBrush)windowSurface!).Color, ((SolidColorBrush)dialogSurface!).Color);

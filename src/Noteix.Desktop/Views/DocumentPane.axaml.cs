@@ -165,9 +165,14 @@ public partial class DocumentPane : UserControl
         TextEditor.TextArea.TextView.LineTransformers.Remove(markupColorizer);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
-        TextEditor.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.background", out var background) ? background : dark ? "#1E1E1E" : "#FFFFFF"));
+        var customOceanDark = Palette == AppPalette.Ocean && dark;
+        TextEditor.Background = new Avalonia.Media.SolidColorBrush(customOceanDark
+            ? ThemeCatalog.EditorSurface(Palette, dark)
+            : Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.background", out var background) ? background : dark ? "#1E1E1E" : "#FFFFFF"));
         PaneRoot.Background = TextEditor.Background;
-        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.foreground", out var foreground) ? foreground : dark ? "#D4D4D4" : "#202020"));
+        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(customOceanDark
+            ? ThemeCatalog.EditorText(Palette, dark)
+            : Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.foreground", out var foreground) ? foreground : dark ? "#D4D4D4" : "#202020"));
         TextEditor.TextArea.IndentationStrategy = Buffer?.Path is { } file && Path.GetExtension(file).Equals(".cs", StringComparison.OrdinalIgnoreCase)
          ? new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(TextEditor.Options)
          : new AvaloniaEdit.Indentation.DefaultIndentationStrategy();

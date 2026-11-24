@@ -11,22 +11,22 @@ public static class ThemeCatalog
     public static ThemeName Syntax(AppPalette palette, bool dark) => (palette, dark) switch
     {
         (AppPalette.Graphite, true) => ThemeName.DarkPlus,
-        (AppPalette.Ocean, true) => ThemeName.TomorrowNightBlue,
+        (AppPalette.Ocean, true) => ThemeName.DarkPlus,
         (AppPalette.Plum, true) => ThemeName.DimmedMonokai,
         (AppPalette.Sand, true) => ThemeName.SolarizedDark,
         (AppPalette.Sand, false) => ThemeName.SolarizedLight,
         (AppPalette.Plum, false) => ThemeName.QuietLight,
         _ => dark ? ThemeName.DarkPlus : ThemeName.LightPlus
     };
-    public static void Apply(Window window, AppPalette palette)
-    {
-        foreach (var dark in new[] { false, true })
-        {
-            string[] colors = (palette, dark) switch
+    private static Color Blend(Color from, Color to, double amount) => Color.FromArgb(255,
+        (byte)(from.R + (to.R - from.R) * amount),
+        (byte)(from.G + (to.G - from.G) * amount),
+        (byte)(from.B + (to.B - from.B) * amount));
+    private static string[] Colors(AppPalette palette, bool dark) => (palette, dark) switch
             {
                 (AppPalette.Graphite, true) => ["#E1E4EA", "#A1A7B3", "#ABB1BC", "#202228", "#292C33", "#30343C", "#414650", "#3B414E", "#9DBBFF", "#252830"],
                 (AppPalette.Graphite, false) => ["#292F3B", "#737C8A", "#737C8A", "#E6E8ED", "#F7F8FA", "#FFFFFF", "#D9DEE7", "#E1E6F0", "#4969A8", "#F0F2F6"],
-                (AppPalette.Ocean, true) => ["#DCEEF6", "#94B7C8", "#A1C7D7", "#082B3C", "#10394B", "#164455", "#285669", "#235369", "#5AD3D7", "#0C3041"],
+                (AppPalette.Ocean, true) => ["#C3D0D7", "#8398A2", "#91A4AC", "#0B2028", "#102730", "#152E37", "#2B424A", "#233B44", "#3F8996", "#0B2028"],
                 (AppPalette.Ocean, false) => ["#153E50", "#608392", "#638897", "#D7EEF4", "#F0FAFC", "#FFFFFF", "#CEE3EA", "#D4EDF1", "#147F95", "#F1F9FB"],
                 (AppPalette.Plum, true) => ["#F0E5F5", "#BBA6C9", "#C8B1D4", "#2D2238", "#382B46", "#44324F", "#5C456B", "#503B60", "#D6A4F2", "#30243C"],
                 (AppPalette.Plum, false) => ["#46324F", "#8D7199", "#90789B", "#EDDFEF", "#FBF5FC", "#FFFFFF", "#E6D6EA", "#EEDFF2", "#945BAE", "#F8F1FA"],
@@ -35,16 +35,74 @@ public static class ThemeCatalog
                 (_, true) => ["#E5ECFF", "#99ACCB", "#ABB2BE", "#18253B", "#202F46", "#223149", "#34465F", "#2C4160", "#74AAFF", "#1E2C42"],
                 _ => ["#101D4D", "#7386A8", "#737B87", "#E6F0FE", "#F9FBFF", "#FFFFFF", "#E0E9F6", "#D6E7FD", "#1765FF", "#F6FAFF"]
             };
+
+    public static Color EditorSurface(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[5]);
+    public static Color EditorText(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[0]);
+
+    /// <summary>Sets the acrylic material that blurs whatever is behind the window.</summary>
+    public static void ApplyAcrylic(ExperimentalAcrylicBorder border, AppPalette palette, bool dark, bool translucent)
+    {
+        var colors = Colors(palette, dark);
+        border.Material = new ExperimentalAcrylicMaterial
+        {
+            BackgroundSource = AcrylicBackgroundSource.Digger,
+            TintColor = Color.Parse(colors[3]),
+            TintOpacity = translucent ? (dark ? 0.88 : 0.52) : 1.0,
+            FallbackColor = Color.Parse(colors[5]),
+            MaterialOpacity = translucent ? (dark ? 0.90 : 0.70) : 1.0
+        };
+    }
+    public static void Apply(Window window, AppPalette palette, bool translucent = true)
+    {
+        foreach (var dark in new[] { false, true })
+        {
+            string[] colors = Colors(palette, dark);
             var variant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
             if (!window.Resources.ThemeDictionaries.TryGetValue(variant, out var existing))
                 window.Resources.ThemeDictionaries[variant] = existing = new Avalonia.Controls.ResourceDictionary();
             var resources = (Avalonia.Controls.ResourceDictionary)existing;
             var keys = new[] { "Ink", "MutedInk", "IconInk", "TitleSurface", "TabSurface", "CardSurface", "Hairline", "SoftHover", "AccentInk", "HomeSurface" };
-            for (var i = 0; i < keys.Length; i++) resources[keys[i]] = new SolidColorBrush(Color.Parse(colors[i]));
+            for (var i = 0; i < keys.Length; i++)
+            {
+                var color = Color.Parse(colors[i]);
+                // With a blurring window manager the bar and page surface stay slightly translucent;
+                // without one the opaque palette is used so nothing is composited over an unknown backdrop.
+                var alpha = !translucent ? (byte)0xFF : keys[i] == "TitleSurface" ? dark ? (byte)0xE8 : (byte)0xB0 : (byte)0xFF;
+                resources[keys[i]] = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
+            }
+            // Outline glyphs take a tone between the muted text and the palette accent, so every palette keeps blue-slate icons.
+            var card = Color.Parse(colors[5]);
+            var accent = Color.Parse(colors[8]);
+            resources["IconInk"] = new SolidColorBrush(Blend(Color.Parse(colors[1]), accent, dark ? 0.62 : 0.58));
+            resources["SelectionSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.30 : 0.14));
+            resources["AccentSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.40 : 0.20));
+            resources["AppMenuHover"] = new SolidColorBrush(Blend(accent, Color.Parse(colors[0]), 0.14));
+            resources["AppMenuPressed"] = new SolidColorBrush(Blend(accent, Color.Parse(colors[0]), 0.24));
+            resources["TreeViewItemBackgroundSelected"] = resources["SelectionSurface"];
+            resources["TreeViewItemBackgroundSelectedPointerOver"] = resources["SelectionSurface"];
+            resources["TreeViewItemBackgroundSelectedPressed"] = resources["SelectionSurface"];
+            resources["TreeViewItemBackgroundPointerOver"] = resources["SoftHover"];
+            resources["TreeViewItemBackgroundPressed"] = resources["SoftHover"];
             resources["ComboBoxDropDownBackground"] = resources["CardSurface"];
             resources["ComboBoxDropDownBorderBrush"] = resources["Hairline"];
             resources["ComboBoxDropDownGlyphForeground"] = resources["IconInk"];
             resources["TextControlPlaceholderForeground"] = resources["MutedInk"];
+            // Context menus, submenus and their hover states follow the same palette as the window.
+            resources["MenuFlyoutPresenterBackground"] = resources["CardSurface"];
+            resources["MenuFlyoutPresenterBorderBrush"] = resources["Hairline"];
+            resources["MenuFlyoutItemBackground"] = Brushes.Transparent;
+            resources["MenuFlyoutItemBackgroundPointerOver"] = resources["SoftHover"];
+            resources["MenuFlyoutItemBackgroundPressed"] = resources["SoftHover"];
+            resources["MenuFlyoutItemBackgroundDisabled"] = Brushes.Transparent;
+            resources["MenuFlyoutItemForeground"] = resources["Ink"];
+            resources["MenuFlyoutItemForegroundPointerOver"] = resources["Ink"];
+            resources["MenuFlyoutItemForegroundPressed"] = resources["Ink"];
+            resources["MenuFlyoutItemForegroundDisabled"] = resources["MutedInk"];
+            resources["MenuFlyoutItemKeyboardAcceleratorTextForeground"] = resources["MutedInk"];
+            resources["MenuFlyoutSubItemChevron"] = resources["IconInk"];
+            resources["MenuFlyoutSubItemChevronPointerOver"] = resources["IconInk"];
+            resources["MenuFlyoutSubItemChevronPressed"] = resources["IconInk"];
+            resources["MenuFlyoutSubItemChevronSubMenuOpened"] = resources["IconInk"];
             var panelColor = Color.Parse(colors[4]);
             resources["SearchSurface"] = new SolidColorBrush(Color.FromArgb(232, panelColor.R, panelColor.G, panelColor.B));
         }

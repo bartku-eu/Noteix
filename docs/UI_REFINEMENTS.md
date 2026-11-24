@@ -51,3 +51,152 @@ Pełny raport sesji i odzyskiwania: STAGE6.md.
 ## Uzupełnienie 0.7.0-rc.1
 
 Lista systemowych fontów z podglądem, wspólny zaokrąglony styl pól i rozwinięć oraz wyszukiwanie dopasowane do palety z lokalnym blur kodu. Zakres weryfikacji: [STAGE7.md](STAGE7.md).
+
+## Zwartość belek i spójność okien — 2026-11-19 (po 0.7.0-rc.2, źródła)
+
+Siedem zgłoszeń użytkownika wdrożonych bez zmiany logiki edytora, zapisu, sesji i porównywania.
+
+1. **Belka tytułowa:** logo 27 → 19 DIP, nazwa „Noteix” 15 → 11 px, margines 14 → 12 i odstęp 8 → 7. Kolumna marki 118 → 100 DIP, więc karty zaczynają się bliżej. Wysokość belki (42) i przyciski okna (40 DIP) bez zmian.
+2. **Pasek narzędzi:** wszystkie ikony ×0,7 (18 → 13, 18×16 → 13×11, 17 → 12 DIP), separator 22 → 16. Padding pionowy belki 3 → 1,5 (−50%). Przyciski ikonowe dostały klasę `bar` (28 zamiast 40 DIP), narzędzia z etykietą 36 → 28; odstęp ikona–opis 7 → 6. Wysokość belki spadła z ~46 do ~31 DIP.
+3. **Dolna belka:** wiersz 34 → 24 DIP (−30%), panel statusu 30 → 21, przyciski 28 → 18. Nowa klasa `status` ustawia jeden rozmiar czcionki (11 px) oraz wyrównanie pionowe i poziome do środka; `ⓘ` i `⚙` mają ten sam korpus co reszta statusu. Wszystkie elementy belki dzielą jedną linię środka (test ≤ 1 px).
+4. **Okno porównania:** własna belka zgodna z oknem głównym (`NoteixDialog`: `NoChrome`, `TitleSurface`, logo 16 DIP, tytuł 11 px, krzyżyk zamknięcia). Dotyczy wszystkich okien dialogowych tworzonych przez `CreateDialog`, nie tylko porównania.
+5. **Okno porównania — układ:** stałe 620 × 294 DIP, `CanResize = false`, bez `MinWidth`. Nagłówek 16 px SemiBold, etykiety 12 px `MutedInk`, wiersze w siatce z równymi odstępami. Przyciski „Porównaj”, „Anuluj” i oba „Wybierz plik…” mają ikony oraz padding 14×8; przyciski wyboru pliku mają wysokość listy (38 DIP). Treść pozostaje zwykłym napisem (`ContentTemplate` dokłada ikonę), więc istniejące testy i automatyzacja nadal rozpoznają przyciski po tekście.
+6. **Krzyżyk zamknięcia panelu:** `tabClose` miał padding 7 przy wysokości 26, więc glif „×” był przycinany od dołu. Padding 0, jawne wyśrodkowanie w obu osiach, rozmiar glifu 16 px, obszar 28 × 26 DIP. Poprawka obejmuje też strzałki ↑/↓ paska porównania i zamknięcie komunikatu o pliku.
+7. **Menu kontekstowe:** style `ContextMenu`/`MenuItem`/`Separator` przeniesiono do `FormControls.axaml` (obowiązują w każdym oknie i popupie), a `ThemeCatalog` nadpisuje zasoby `MenuFlyout*` dla obu wariantów jasności — tło `CardSurface`, obramowanie `Hairline`, hover `SoftHover`, tekst `Ink`, chevrony `IconInk`. Menu hamburgera ma ikony przy wszystkich pozycjach, także przy dokumentach w podmenu.
+
+### Weryfikacja
+
+- Build Debug i Release: 0 błędów, 0 ostrzeżeń.
+- Testy: 216 przypadków (209 poprzednich + 7 nowych w `CompactUiRevisionTests`). Nowe regresje sprawdzają rozmiary marki, ikon i belek, wspólną linię statusu, nieprzycięty i wyśrodkowany krzyżyk, chrom i stały rozmiar okna porównania, ikony oraz padding przycisków dialogu, a także ikony menu i zgodność zasobów menu z paletą.
+- Jedna istniejąca asercja zmieniona świadomie: `StageSixTests.NavigationIconsAndFooterAreCentered` oczekiwała trójkątów ≥ 18 DIP; po zmniejszeniu ikon próg wynosi ≥ 12 DIP (nowy rozmiar 13).
+- Render headless (Skia, Linux) potwierdził układ strony startowej, pojedynczego pliku, porównania, okna porównania i menu w palecie klasycznej jasnej oraz „Głębia oceanu” ciemnej. To nie jest natywna próba Windows ani test DPI/dotyku — bramki sprzętowe z [RC_CHECKLIST.md](RC_CHECKLIST.md) pozostają otwarte.
+- Znane ograniczenie środowiska: `TextFileTests.ReadOnlyFileIsNotModified` nie przechodzi na Linuksie przy uruchomieniu jako root (atrybut tylko-do-odczytu nie blokuje zapisu roota). Ta sama porażka występowała przed zmianami.
+
+## Korekta wyrównania, kart i przezroczystości — 2026-11-19 (po rc.3, źródła)
+
+Cztery uwagi do wyglądu po pierwszej korekcie interfejsu.
+
+1. **Ikony paska narzędzi w jednej linii.** Przyczyną „fali” było `Stretch` ustawiany tylko na części ikon: geometrie 22 × 22 i 16–18 DIP rysowały się w rozmiarze naturalnym i wystawały poza pole 13 × 13, więc jedne ikony siadały wyżej, a inne niżej. Teraz wszystkie 16 ikon paska ma wspólne pole **12 × 12 DIP**, `Stretch=Uniform` i wyśrodkowanie w obu osiach (wspólny styl `DockPanel#ToolBar Path`). Każda ikona ma identyczne `Bounds` i wspólny środek (test: różnica 0 px). Strzałki historii plików przestały być wyrównane do góry.
+2. **Dolna belka.** Tekst i kontrolki przesunięto optycznie o 1 px w górę przez `Padding="14,0,8,2"` belki (pole treści 18 DIP nadal wyśrodkowane w wierszu 24 DIP). Do przycisku ustawień dodano etykietę **„Ustawienia”** obok ikony `⚙`; przycisk jest nadal rozpoznawany po nazwie `SettingsButton`.
+3. **Karty jak w Edge.** Pasek narzędzi ma teraz tło `TabSurface`, czyli dokładnie ten sam kolor co aktywna karta, więc nie ma już szwu między kartą a paskiem. Karta ma promień **12,12,0,0**, brak dolnej krawędzi i dwa małe wcięcia (`Path.tabFlare`, promień 7 DIP) w dolnych narożnikach, które tworzą wklęsłe przejście w pasek. `ListBoxItem` nie klipuje już zawartości, żeby wcięcia mogły wystawać poza kartę.
+4. **Przezroczystość i rozmycie.** Okno główne, ustawienia i wszystkie dialogi `NoteixDialog` zgłaszają `TransparencyLevelHint="AcrylicBlur,Blur"`. `TitleSurface` ma krycie 90%, a `HomeSurface` 94%, więc pod belką i na stronie startowej delikatnie prześwituje rozmyte tło pulpitu. Jeśli system nie obsługuje przezroczystości (`ActualTransparencyLevel = None`), `ApplyTheme` ponownie nakłada w pełni kryjące kolory — brak ryzyka czarnego lub przygaszonego okna. Edytor, sidebar i karty pozostają kryjące dla czytelności.
+
+### Weryfikacja
+
+- Build Debug i Release: 0 błędów, 0 ostrzeżeń.
+- Testy: 220 przypadków (216 z poprzedniej korekty + 4 nowe). Nowe regresje sprawdzają wspólny środek wszystkich ikon paska, etykietę ustawień i optyczne przesunięcie belki, scalenie karty z paskiem (kolor, brak dolnej krawędzi, dwa widoczne wcięcia, brak klipowania) oraz żądanie rozmycia i powrót do kryjących powierzchni.
+- Render headless (Skia) potwierdził wygląd w palecie klasycznej jasnej i „Głębia oceanu” ciemnej: ikony w jednej linii, karta z wklęsłymi narożnikami, etykieta „Ustawienia”.
+- To nadal nie zastępuje natywnej próby Windows: rzeczywisty efekt acrylic/blur, DPI i dotyk pozostają do sprawdzenia na sprzęcie.
+
+## Dopasowanie do wizualizacji — 2026-11-19 (rc.4)
+
+Wizualizacja użytkownika pokazała bardziej „produktowy” styl: niebieskawe ikony konturowe, kolorowe ikony typów plików, pigułki zaznaczenia w drzewie, akcent na aktywnej karcie i przyciskach głównych oraz luźniejsze odstępy.
+
+- **Ton ikon z palety.** `IconInk` nie jest już sztywnym szaro-niebieskim: w każdej palecie i w obu wariantach jasności jest mieszanką `MutedInk` (45%) i `AccentInk` (55%), więc ikony pozostają spójne z motywem Klasycznym, Grafitem, Głębią oceanu, Śliwkowym zmierzchem i Piaskową.
+- **Zaznaczenie.** Nowe zasoby `SelectionSurface` i `AccentSurface` (mieszanka powierzchni karty z akcentem) zasilają zaokrągloną pigułkę zaznaczenia w drzewie projektu; tekst zaznaczonego wiersza przyjmuje kolor akcentu.
+- **Ikony plików.** Drzewo projektu zamiast znaków `▱ # {} M C#` rysuje wektorowe ikony 14 DIP z kolorem typu: folder niebieski, HTML pomarańczowy, CSS niebieski, JS/TS żółty, JSON/YAML/konfiguracja turkusowy, Markdown szary, C#/XAML fioletowy, pozostałe slate. Grubość linii 1,5 DIP, zaokrąglone końce i złączenia.
+- **Karta i przyciski.** Tytuł aktywnej karty ma kolor akcentu. Nowy styl `Button.primary` (wypełnienie akcentem, tekst w kolorze powierzchni karty) obsługuje „Porównaj” w oknie porównania oraz „Wszystko” w panelu zamiany, jak w wizualizacji.
+- **Odstępy.** Pasek narzędzi: padding 8 × 3, przyciski 30 DIP z paddingiem 6; drzewo projektu: wiersze 30 DIP z paddingiem 6 × 3, promieniem 8 i marginesem 1; karty: padding 14. Belka statusu zachowuje 24 DIP i optyczne przesunięcie 1 px.
+- **Ikonografia.** `⚙` i `ⓘ` w belce statusu zastąpiono wektorowymi ikonami (suwaki i informacja), więc nie zależą od dostępności glifów w czcionce.
+
+### Weryfikacja
+
+Build Debug i Release bez błędów i ostrzeżeń. 227 testów: 226 przechodzi; jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root. Nowe regresje sprawdzają ton ikon i zaznaczenia w pięciu paletach oraz obu wariantach jasności, wektorowe ikony typów plików, akcent aktywnej karty i przycisku głównego. Render headless potwierdził wygląd jasny i ciemny. Efekt acrylic/blur, DPI i dotyk nadal wymagają natywnej próby Windows.
+
+## Przycisk aplikacji, acrylic i nowy zestaw ikon — 2026-11-19 (rc.5)
+
+- **Przycisk aplikacji zamiast hamburgera.** Logo z nazwą w belce jest teraz przyciskiem `AppMenuButton`; kliknięcie otwiera to samo menu, które wcześniej obsługiwał hamburger, wysuwające się pod przyciskiem od lewej (`PlacementMode.BottomEdgeAlignedLeft`) — wzorem Office 2007/2013. Przeciąganie okna pozostaje na wolnym obszarze belki. Pasek narzędzi jest krótszy o jedną pozycję.
+- **Acrylic/glass.** Okno główne, ustawienia i dialogi mają warstwę `ExperimentalAcrylicBorder` (źródło `Digger`) oraz `TransparencyLevelHint="Transparent,AcrylicBlur"`. Materiał używa koloru strony palety jako tintu (42% w jasnym, 55% w ciemnym) i jest odsłaniany przez belkę (72% krycia) oraz powierzchnię strony (86%). Gdy system nie obsługuje przezroczystości, materiał przechodzi w pełne krycie (`TintOpacity=1, MaterialOpacity=1`), więc okno nie zaciemnia się nad pustym tłem. Belka statusu ma nieprzezroczyste tło `TabSurface`, żeby pozostała czytelna.
+- **Belka statusu.** Tekst i przyciski przesunięto optycznie o 2 px w górę (padding belki 14 × 0 × 8 × 4); pole treści 18 DIP nadal wyśrodkowane w wierszu 24 DIP.
+- **Ikony.** Trzynaście ikon paska narzędzi przerysowano w bardziej zaokrąglonym języku: narożniki i łączenia jako łuki (`A2,2 0 0 1 …`), zaokrąglone nakładki strzałek, delikatniejsze szpilki wyszukiwania. Ton ikon jest bliższy akcentowi (58% mieszanki w jasnym, 62% w ciemnym).
+- **Regresje.** Fallback acrylic (pełne krycie vs 0,42/0,58), obecność przycisku aplikacji i brak „Menu edytora”, nieprzezroczelna belka statusu.
+
+### Weryfikacja
+
+Build Debug i Release bez błędów i ostrzeżeń. 230 testów: 229 przechodzi; jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root. Render headless nie pokazuje prawdziwego acrylic — w środowisku bez pulpitu materiał rysuje się nad pustym tłem, dlatego ciemniejsze partie okna na zrzutach są artefaktem symulatora, nie wyglądem aplikacji. Efekt na Windows, DPI i dotyk pozostają do potwierdzenia na sprzęcie.
+
+## Przycisk aplikacji, glass na belce i narożniki kart — 2026-11-19 (rc.6)
+
+- **Przycisk aplikacji.** `AppMenuButton` ma teraz wyraźny stan hover, wciśnięcia i otwarcia (`AccentSurface` zamiast subtelnego `SoftHover`). Ponowne kliknięcie zamyka otwarte menu (pole `openMenu` + zdarzenie `Closed` usuwa klasę `open`), jak przycisk Plik w Office. Do menu doszła pozycja **„O aplikacji…”** obok **„Ustawienia…”**; przyciski `ⓘ` i `⚙` zniknęły z belki statusu, która zawiera wyłącznie tekst statusu.
+- **Glass tylko na belce okna.** Powierzchnia strony wraca do pełnego krycia (usuwa to efekt z ekranu startowego i pustych obszarów). Belka okna ma krycie 62% i mocniejszy materiał acrylic (tint 52%, warstwa materiału 70%), więc widać rozmycie pulpitu wyłącznie w górnym pasku.
+- **Narożniki kart do wewnątrz.** Zamiast wypustek na zewnątrz karty aktywne narożniki dolne są wycinane kolorem belki okna (`Path.tabNotch`, kwadrat 10 DIP z krzywą `Q`, wypełnienie `TitleSurface`), więc karta płynnie „wchodzi” w pasek narzędzi, jak w przeglądarce.
+
+### Weryfikacja
+
+Build Debug i Release bez błędów i ostrzeżeń. 232 testy: 231 przechodzi; jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root. Nowe regresje: pozycje „Ustawienia…” i „O aplikacji…” w menu i brak przycisków w belce statusu, przełączanie menu przyciskiem aplikacji, nieprzezroczelna powierzchnia strony i wycięcia kart kolorem belki. Efekt acrylic w Windows, DPI i dotyk pozostają do potwierdzenia na sprzęcie.
+
+## Belka, karty i przycisk aplikacji — korekta rc.7 (2026-11-19)
+
+Zrzut rc.6 wykazał, że acrylic wciąż prześwitywał na stronie startowej, belka i karty były zbyt wysokie, a wycięcia kart kierowały się na zewnątrz.
+
+- `ExperimentalAcrylicBorder` przeniesiono z warstwy całego `WindowLayout` do pierwszej belki okna. `HomeSurface` jest w pełni kryjące; glass/blur nie przechodzi już na stronę startową, edytor ani status.
+- Belka tytułowa: 42→36 DIP, a skrócona strefa sterowania oknem ma 30 DIP wysokości. Karta: wysokość 36→29 DIP, promień górny 12→7 DIP, mniejsze marginesy. Wycięcia w miejscu styku z paskiem mają 8 DIP i krzywą skierowaną do wewnątrz.
+- Przycisk aplikacji: stałe niebieskie tło akcentu, biała wektorowa ikona pióra i biały tekst „Noteix”; rozmiar 88×28 DIP, margines 4 DIP z każdej strony belki. Hover/wciśnięcie przyciemnia niebieski, zamiast usuwać domyślne tło.
+- Render headless potwierdził kryjącą stronę, niebieski przycisk i niższe karty. Systemowe acrylic/blur wymaga weryfikacji Windows, ponieważ środowisko headless nie zapewnia tła pulpitu.
+
+## Wykończenie przycisku, kart, Oceanu i stosowania motywu — rc.9
+
+- Przycisk aplikacji: tylko lewy górny narożnik jest zaokrąglony (7 DIP); pozostałe trzy są kwadratowe. Zmniejszono pierwszą kolumnę do 92 DIP, dzięki czemu karta leży bliżej przycisku.
+- Aktywna karta nie rysuje już żadnych ścieżek-notch; to usuwa „haczyki”. Górne zewnętrzne rogi mają promień 6 DIP.
+- Ciemna Ocean: składnia TextMate przechodzi z Tomorrow Night Blue na Dark+, tło edytora jest `CardSurface`, a tekst `Ink`.
+- Motyw/paleta w Ustawieniach są wyborem oczekującym. „Zastosuj motyw” zapisuje i aplikuje; checkbox „Uruchom ponownie okno po zastosowaniu motywu” odtwarza główne okno z tym samym ViewModelem po zapisaniu checkpointu. Otwarte dokumenty i bufory pozostają w pamięci.
+
+## Menu połączone z przyciskiem, zamykanie kart i stosowanie motywu — rc.10
+
+- App menu ma narożnik `0,12,12,12`, przylega do buttona (VerticalOffset 0), jego hover ma zaokrąglenie 7 DIP, a przy otwarciu button przyjmuje tło `CardSurface` i tekst `Ink` jak menu. Prawy padding karty zmniejszony z 10+3 do 8+2 DIP. Karty mają subtelny promień 4 DIP w dolnych narożnikach.
+- Środkowy klik na karcie zamyka wskazaną przestrzeń roboczą. Jeśli to ostatnia karta, aplikacja zamyka się przez standardowy guard, więc nadal pyta o zapis/odrzucenie zmian.
+- Motyw i paleta są wyborem oczekującym do przycisku „Zastosuj motyw”. Checkbox restartu odtwarza okno z tym samym ViewModelem i buforami.
+
+## Ciągłość menu, dolne rogi kart i zamykanie — rc.11
+
+- Menu aplikacji jest przesunięte 2 DIP w lewo, górna i lewa obwódka są wyłączone, górny lewy promień to zero; otwarty przycisk przejmuje `CardSurface` i `Ink`, dzięki czemu tworzy ciągłą powierzchnię z popupem. Hover menu trafia w `Border#PART_LayoutRoot`, ma promień 7 DIP i `SoftHover`.
+- Karty zachowują górne rogi 6 DIP, dolne mają subtelne zewnętrzne zaokrąglenie 4 DIP. Prawy padding i margines przycisku zamykania zmniejszono o ok. 20%.
+- Środkowy klik zamyka kartę pod kursorem. Jeśli to ostatnia karta, zamknięcie aplikacji przechodzi przez standardowy prompt i ochronę dokumentów, zamiast dodawać nową stronę startową.
+## Wyrównanie lewego brzegu menu — rc.12
+
+Menu aplikacji przesunięto o 2 DIP w prawo (`HorizontalOffset=0` zamiast −2); jego lewa krawędź powinna teraz pokrywać się z lewą krawędzią przycisku Noteix.
+
+## Ostatnia korekta menu i dolnych narożników kart — rc.13
+
+Menu aplikacji przesunięto jeszcze o 1 DIP w lewo (`HorizontalOffset=-1`). Dolne narożniki aktywnej karty rysują teraz zewnętrzne wybrzuszenia (8 DIP, wypełnienie `TabSurface`) zachodzące częściowo na kartę; dzięki temu promień rośnie na zewnątrz zamiast wycinać wnętrze karty.
+
+## Zewnętrzne dolne narożniki kart i wyrównanie menu — rc.14
+
+Zewnętrzne ćwierćokrągłe wybrzuszenia (8 DIP) dolnych narożników aktywnej karty są teraz `Path`-ami umieszczonymi w `TitleBarPanel`, poza przycinającym ScrollViewerem ListBoxa; pozycjonowane w kodzie (`UpdateTabFlares`) i niewidoczne, gdy karta nie jest zaznaczona. Menu aplikacji ma `HorizontalOffset=0`, więc jego lewa krawędź pokrywa się z lewą krawędzią niebieskiego przycisku.
+
+## Wypukłe dolne narożniki i linia menu — rc.15
+
+Aktywna karta ma u dołu dwa wypukłe ćwierćłuki (8 DIP) skierowane na zewnątrz: biała powierzchnia karty rozszerza się w taśmę narzędzi, a tło belki tytułu wchodzi w kąt łuku. Łuki są rysowane w `TitleBarPanel` (poza `ScrollViewer`em listy kart) i zachodzą 1 DIP na kartę, więc nie ma szwy przy 125%/150%. Menu aplikacji startuje dokładnie na lewej krawędzi przycisku; test porównuje pozycje ekranowe obu krawędzi.
+## Wklęsłe narożniki kart i menu w narożniku okna — rc.16
+
+Rogi aktywnych kart są teraz wklęsłe, jak w projekcie: ćwierćłuk 8 DIP wycina w belce tytułu mały rożek, a powierzchnia karty spływa w dół i łączy się z paskiem narzędzi; dzięki 1-DIP zakładce pod kartę nie powstaje szwa przy 125%/150%. Przycisk aplikacji jest przyklejony do lewego górnego narożnika okna (brak marginesu, pełna wysokość belki), a rozwijane menu ma kwadratowy lewy dolny róg i startuje dokładnie na krawędzi okna, tworząc z przyciskiem jedną białą powierzchnię.
+## Menu jako przedłużenie ramki okna — rc.17
+
+Okno ma delikatną ramkę; popup menu, zaczepiony w lewym górnym narożniku, zasłaniał ją na swojej wysokości. Menu ma teraz 1-DIP ramkę z lewej (oraz z prawej i od dołu), w kolorze `Hairline`, a górna krawędź pozostaje otwarta, żeby łączyło się z przyciskiem. Efekt: linia ramki okna biegnie nieprzerwanie wzdłuż menu, a menu czyta się jako jej przedłużenie, nie jako osobny prostokąt.
+## Ramka menu w tonie ramki okna — rc.18
+
+Poprzednia 1-DIP krawędź w kolorze `Hairline` była zbyt jasna, żeby cokolwiek znaczyć na białym tle menu. Menu używa teraz osobnego brusha `WindowFrame` (neutralny szaroniebieski, ciemniejszy od hairline'ów kart), więc lewa krawędź popupu jest widoczna i biegnie w tym samym miejscu co ramka okna. Ramka domyka menu z lewej, z prawej i od dołu; góra pozostaje otwarta, żeby menu i przycisk tworzyły jedną powierzchnię.
+## Przycisk aplikacji jako przełącznik menu — rc.19
+
+Kliknięcie przycisku przy otwartym menu zamyka je (jak File w Office). Problem był w kolejności zdarzeń: klik poza menu zamykał popup już w momencie naciśnięcia, a to samo naciśnięcie wywoływało następnie `Click` przycisku i menu wracało. Teraz po zamknięciu menu przez 600 ms kliknięcia przycisku są ignorowane, więc drugie naciśnięcie kończy się zamknięciem, a nie miganiem. Zamknięcie menu przez pozycję menu lub klik w treści nadal działa bez zmian.
+## Przycisk aplikacji bez stałego tła — rc.20
+
+W lewym górnym rogu jest teraz tylko logo i napis „Noteix”, na przezroczystym tle belki. Hover nad logo/napisem odsłania dotychczasowy zaokrąglony prostokąt w kolorze akcentu (z białym napisem), a kliknięcie — czyli otwarte menu — wypełnia przycisk kolorem karty, tak że łączy się z menu w jedną powierzchnię. Dzięki temu kolor nie konkuruje z akcentem palety i nie wygląda jak drugi, „zielony” przycisk obok karty.
+## Menu w warstwie overlay okna — rc.21
+
+Poprzednie wersje otwierały menu jako `ContextMenu`, czyli osobne okno Win32. Jego pozycja jest liczona w pikselach fizycznych i zaokrąglana, a przy `WindowManagerAddShadowHint` dochodzi margines cienia skalowany z DPI — dlatego przy 125%/150% i na monitorach o różnym DPI lewa krawędź menu raz wypadała piksel w lewo, raz w prawo. Żadna stała korekta offsetu nie mogła tego naprawić, bo błąd zmienia znak razem ze skalą.
+
+Menu jest teraz zwykłym `Popup` z `ShouldUseOverlayLayer = true`, więc Avalonia umieszcza je w `OverlayLayer` wewnątrz okna i pozycjonuje w DIP (bez tworzenia okna). Lewa krawędź menu to po prostu lewa krawędź okna. Menu nie musi już „udawać” ramki: lewa linia została usunięta (`BorderThickness = 0,0,1,1`), a prawdziwa ramka okna przechodzi przez menu jednym ciągiem. Zostają prawa i dolna krawędź karty oraz kwadratowy lewy dolny róg.
+
+Kompromis: overlay nie może wyjść poza okno, więc menu ma `MaxHeight = wysokość okna - 44` i wewnętrzny scroll; przy normalnej wysokości okna menu mieści się w całości. Nie ma też cienia poza oknem — po lewej stronie i tak byłby niepotrzebny, bo menu jest przy krawędzi.
+## Promień kart, przyciski okna, krzyżyk karty, sąsiedztwo kart i stała szerokość menu — rc.22
+
+**Narożniki kart.** Dolny wklęsły promień zmniejszono z 8 do 4 DIP, a górny promień karty ustawiono na 4 DIP. Wcześniej karta miała górę 6 i dół 8, więc oba końce różniły się; teraz promień jest wspólny, a geometria flare i marginesy w `UpdateTabFlares` liczą się z tej samej wartości.
+
+**Przyciski sterowania oknem.** Wcześniej były to 44 × 30 DIP z promieniem 6 i 3-DIP odstępem od góry i dołu, więc hover rysował wcięty zaokrąglony kwadrat. Teraz przycisk ma 44 × 36 DIP, `CornerRadius=0`, zaczyna się na y=0 i kończy na prawej krawędzi okna. Hover wypełnia cały segment belki; dla zamknięcia używa czerwonego `CaptionCloseHover` (#F6DCE2 jasny / #5B303A ciemny) i `CaptionClosePressed`. Glif 10 × 10 jest wyśrodkowany w polu 44 × 36 (środek 22, 18), więc przyciski są optycznie w jednej linii.
+
+**Krzyżyk karty.** Przycisk ma teraz 25 × 25 DIP i równe 4-DIP odstępy od góry, dołu i prawej krawędzi karty (wcześniej prawy odstęp wynosił 17 DIP). Tło hover jest przezroczyste; zamiast obróconego kwadratu krzyżyk skaluje się o 12% (`scale(1.12)` wokół środka), a kreska grubieje z 1,3 do 1,5. Efekt działa na każdej karcie, także nieaktywnej.
+
+**Sąsiedztwo kart.** Poziomy margines elementu listy wynosi 0; 3-DIP wcięcie od przycisku aplikacji przeniesiono na `ListBox.Padding="3,0,0,0"`. Dzięki temu druga i kolejne karty stykają się z poprzednimi, a hover nie odsłania paska belki między kartami. Wklęsłe flare aktywnej karty rysują się nad stykającą się kartą, więc połączenie pozostaje ciągłe.
+
+**Stała szerokość menu.** Naturalna szerokość menu to 413 DIP; panel ma teraz `Width=434` (5% więcej). Dodatkowo `PART_LayoutRoot` pozycji ma stały margines 2,1 także bez hover — wcześniej margines pojawiał się dopiero na hover, co zmieniało pomiar i rozszerzało menu po najechaniu na najdłuższą pozycję.

@@ -1,0 +1,685 @@
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using ShapePath = Avalonia.Controls.Shapes.Path;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.Transformation;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Noteix.Core;
+using Noteix.Desktop.ViewModels;
+using Noteix.Desktop.Views;
+using Noteix.Editor;
+using TextMateSharp.Grammars;
+namespace Noteix.Core.Tests;
+
+/// <summary>Compact bars, themed dialog chrome and palette-aware menus introduced after 0.7.0-rc.2.</summary>
+public sealed class CompactUiRevisionTests
+{
+    private sealed class Fixture : IDisposable
+    {
+        public string Root { get; } = Path.Combine(Path.GetTempPath(), "Noteix-compact-" + Guid.NewGuid());
+        public SettingsStore Store { get; }
+        public MainWindow Window { get; }
+        public MainWindowViewModel VM { get; } = new();
+        public DocumentPane Left => Window.FindControl<DocumentPane>("DocumentView")!;
+        public Fixture(AppSettings? settings = null)
+        {
+            Directory.CreateDirectory(Root); Store = new(Path.Combine(Root, "settings.json"));
+            if (settings is not null) Store.Save(settings);
+            Window = new MainWindow(Store) { DataContext = VM }; Window.Show();
+        }
+        public DocumentBuffer Buffer(string name, string text) => new(new LoadedText(Path.Combine(Root, name), new(text, TextEncoding.Utf8, false, LineEnding.Lf), "hash"));
+        public void Pump() { Window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Window.UpdateLayout(); }
+        public void Dispose()
+        {
+            foreach (var dialog in Window.OwnedWindows.ToArray()) dialog.Close();
+            foreach (var workspace in VM.Workspaces.ToArray()) VM.CloseWorkspaceCommand.Execute(workspace);
+            Window.Close(); Directory.Delete(Root, true);
+        }
+    }
+
+    [AvaloniaFact] public void TitleBarBrandIsCompact()
+    {
+        using var f = new Fixture(); f.Pump();
+        var title = Assert.IsType<Border>(f.Window.FindControl<Grid>("WindowLayout")!.Children[0]);
+        Assert.Equal(17, title.GetVisualDescendants().OfType<Image>().Single().Width);
+        Assert.Equal(11, title.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Noteix").FontSize);
+        var appMenu = f.Window.FindControl<Button>("AppMenuButton")!;
+        Assert.Equal(88, appMenu.Width);
+        Assert.Equal(36, appMenu.Bounds.Height);
+        // The button fills the corner: no gap above it and no gap on its left.
+        Assert.Equal(new Point(0, 0), appMenu.TranslatePoint(default, f.Window)!.Value);
+        Assert.Equal(new CornerRadius(7, 0, 0, 0), appMenu.CornerRadius);
+        // No permanent accent block behind the brand: the button is only logo and text.
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)appMenu.Background!).Color);
+        var ink = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]! )["Ink"]!).Color;
+        Assert.Equal(ink, ((ISolidColorBrush)appMenu.Foreground!).Color);
+    }
+
+    [AvaloniaFact] public void ApplicationButtonPaintsOnlyOnHoverAndWhenOpen()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        var presenter = button.GetVisualDescendants().OfType<ContentPresenter>().First();
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
+        // Hovering the logo or the label reveals the rounded accent fill.
+        ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", true);
+        f.Pump();
+        var hover = ((SolidColorBrush)light["AppMenuHover"]!).Color;
+        Assert.Equal(hover, ((ISolidColorBrush)presenter.Background!).Color);
+        ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false);
+        f.Pump();
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
+        // Opening the menu fills the button with the card surface, exactly as before.
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Pump();
+        var card = ((SolidColorBrush)light["CardSurface"]!).Color;
+        Assert.Equal(card, ((ISolidColorBrush)presenter.Background!).Color);
+        var ink = ((SolidColorBrush)light["Ink"]!).Color;
+        var label = button.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Noteix");
+        Assert.Equal(ink, ((ISolidColorBrush)label.Foreground!).Color);
+        OpenMenuOf(f.Window)?.Close();
+        f.Pump();
+    }
+
+    [AvaloniaFact] public void ToolBarIconsAndVerticalSpacingAreCompact()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
+        var tools = f.Window.FindControl<WrapPanel>("EditorTools")!;
+        var bar = Assert.IsType<Border>(tools.Parent!.Parent);
+        Assert.Equal(new Thickness(8, 3), bar.Padding);
+        Assert.InRange(bar.Bounds.Height, 1, 38);
+        Assert.NotEmpty(bar.GetVisualDescendants().OfType<ShapePath>());
+        foreach (var icon in bar.GetVisualDescendants().OfType<ShapePath>()) Assert.InRange(icon.Width, 1, 13);
+        foreach (var button in bar.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible)) Assert.InRange(button.Bounds.Height, 1, 32);
+    }
+
+    [AvaloniaFact] public void StatusBarIsShorterAndSharesOneBaseline()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        Assert.Equal(24, f.Window.FindControl<Grid>("WindowLayout")!.RowDefinitions[4].Height.Value);
+        Assert.Equal(21, f.Left.FindControl<Border>("StatusPanel")!.Height);
+        var parts = new Control[]
+        {
+            f.Left.FindControl<TextBlock>("CaretStatus")!, f.Left.FindControl<Button>("EncodingButton")!,
+            f.Left.FindControl<Button>("LinesButton")!, f.Left.FindControl<TextBlock>("LanguageStatus")!,
+            f.Left.FindControl<Button>("ZoomButton")!
+        };
+        var centers = parts.Select(part => part.TranslatePoint(new Point(0, part.Bounds.Height / 2), f.Window)!.Value.Y).ToArray();
+        Assert.InRange(centers.Max() - centers.Min(), 0, 1);
+        Assert.All(parts.OfType<Button>(), button => Assert.Equal(18, button.Bounds.Height));
+    }
+
+    [AvaloniaFact] public void PanelCloseGlyphIsNotClippedAndStaysCentered()
+    {
+        using var f = new Fixture();
+        f.Window.CompareDocuments(f.Buffer("a.txt", "one"), f.Buffer("b.txt", "two")); f.Pump();
+        foreach (var header in new[] { "LeftHeader", "RightHeader" })
+        {
+            var close = f.Window.FindControl<Border>(header)!.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "×");
+            Assert.Equal(new Thickness(0), close.Padding);
+            var glyph = close.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.True(glyph.Bounds.Height <= close.Bounds.Height + 0.5);
+            var center = glyph.TranslatePoint(new Point(0, glyph.Bounds.Height / 2), close)!.Value.Y;
+            Assert.InRange(Math.Abs(center - close.Bounds.Height / 2), 0, 1.5);
+        }
+    }
+
+    [AvaloniaFact] public async Task ComparisonDialogKeepsAppChromeAndAFixedSize()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.txt", "left")); f.Pump();
+        f.Window.FindControl<Button>("CompareFilesButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var dialog = Assert.IsType<NoteixDialog>(Assert.Single(f.Window.OwnedWindows));
+        Assert.Equal(Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome, dialog.ExtendClientAreaChromeHints);
+        Assert.False(dialog.CanResize);
+        Assert.Equal(SizeToContent.Manual, dialog.SizeToContent);
+        Assert.Equal("Porównaj dokumenty", dialog.Title);
+        Assert.Equal("Porównaj dokumenty", dialog.FindControl<TextBlock>("DialogTitleText")!.Text);
+        Assert.NotNull(dialog.FindControl<Button>("DialogCloseButton"));
+        // The body lives below the title bar instead of replacing the whole window content.
+        Assert.IsType<Panel>(dialog.Content);
+        Assert.IsType<Grid>(dialog.Body.Content);
+        dialog.FindControl<Button>("DialogCloseButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(20);
+        Assert.Empty(f.Window.OwnedWindows);
+        Assert.False(f.VM.SelectedWorkspace!.ComparisonEnabled);
+    }
+
+    [AvaloniaFact] public void ComparisonDialogButtonsCarryIconsAndEvenTextPadding()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.txt", "left")); f.Pump();
+        f.Window.FindControl<Button>("CompareFilesButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var dialog = Assert.IsType<NoteixDialog>(Assert.Single(f.Window.OwnedWindows));
+        dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs(); dialog.UpdateLayout();
+        var actions = dialog.GetVisualDescendants().OfType<Button>().Where(b => b.Content is string).ToArray();
+        Assert.Equal(4, actions.Length);
+        Assert.Contains(actions, b => b.Content as string == "Porównaj");
+        Assert.Contains(actions, b => b.Content as string == "Anuluj");
+        Assert.Equal(2, actions.Count(b => b.Content as string == "Wybierz plik…"));
+        foreach (var button in actions)
+        {
+            Assert.True(button.Padding.Left >= 12 && button.Padding.Right >= 12);
+            Assert.True(button.Padding.Top >= 6 && button.Padding.Bottom >= 6);
+            Assert.NotNull(button.ContentTemplate);
+            var icon = Assert.Single(button.GetVisualDescendants().OfType<ShapePath>());
+            Assert.Contains("noteixIcon", icon.Classes);
+            Assert.Equal(button.Content as string, Assert.Single(button.GetVisualDescendants().OfType<TextBlock>()).Text);
+        }
+        dialog.Close();
+    }
+
+    [AvaloniaFact] public void EditorMenuItemsHaveIconsAndFollowThePalette()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var menu = f.Window.BuildEditorMenu();
+        var items = menu.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal(11, items.Length);
+        Assert.All(items, item => Assert.IsType<ShapePath>(item.Icon));
+        var documents = items.Single(item => item.Header as string == "Dokumenty w tej karcie");
+        Assert.All(documents.Items.OfType<MenuItem>(), item => Assert.IsType<ShapePath>(item.Icon));
+        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+        {
+            var resources = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[variant]!;
+            Assert.True(resources.TryGetResource("MenuFlyoutPresenterBackground", variant, out var background));
+            Assert.True(resources.TryGetResource("CardSurface", variant, out var surface));
+            Assert.Equal(((SolidColorBrush)surface!).Color, ((SolidColorBrush)background!).Color);
+            Assert.True(resources.TryGetResource("MenuFlyoutItemBackgroundPointerOver", variant, out var hover));
+            Assert.True(resources.TryGetResource("SoftHover", variant, out var soft));
+            Assert.Equal(((SolidColorBrush)soft!).Color, ((SolidColorBrush)hover!).Color);
+        }
+    }
+
+    [AvaloniaFact] public void ToolBarIconsShareOneCentreLine()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
+        var tools = f.Window.FindControl<WrapPanel>("EditorTools")!;
+        var bar = Assert.IsType<Border>(tools.Parent!.Parent);
+        var icons = bar.GetVisualDescendants().OfType<ShapePath>().Where(p => p.IsEffectivelyVisible && p.Bounds.Height > 0).ToArray();
+        Assert.True(icons.Length >= 14);
+        Assert.All(icons, icon => Assert.Equal(12, icon.Bounds.Height));
+        var centres = icons.Select(icon => icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), f.Window)!.Value.Y).ToArray();
+        Assert.All(centres, y => Assert.InRange(Math.Abs(y - centres[0]), 0, 0.01));
+    }
+
+    [AvaloniaFact] public void ApplicationMenuCarriesSettingsAndAbout()
+    {
+        using var f = new Fixture(); f.Pump();
+        var headers = f.Window.BuildEditorMenu().Items.OfType<MenuItem>().Select(i => i.Header as string).ToArray();
+        Assert.Contains("Ustawienia…", headers);
+        Assert.Contains("O aplikacji…", headers);
+        var menu = f.Window.BuildEditorMenu();
+        Assert.Equal(new CornerRadius(0, 12, 12, 0), menu.CornerRadius);
+        // No rounding on the lower-left corner keeps the menu edge a straight line under the app button.
+        Assert.Equal(0, menu.CornerRadius.BottomLeft);
+        // The menu is drawn inside the window now, so its left edge is the native window frame itself.
+        // Only the right and bottom edges carry our own line; a left one would double the frame.
+        Assert.Equal(new Thickness(0, 0, 1, 1), menu.BorderThickness);
+        // The inner line uses the window-frame tone, not the very light card hairline.
+        var frame = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["WindowFrame"]!).Color;
+        Assert.Equal(frame, ((SolidColorBrush)menu.BorderBrush!).Color);
+        // The status bar keeps only the status text; preferences and about live in the application menu.
+        Assert.DoesNotContain(f.Window.GetVisualDescendants(), control => control is Button button
+            && Avalonia.Automation.AutomationProperties.GetName(button) is "Ustawienia" or "O aplikacji");
+        // The status row is nudged up two pixels so the text sits optically, not mathematically, in the middle.
+        Assert.Equal(new Thickness(14, 0, 8, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
+    }
+
+    [AvaloniaFact] public void OpenMenuLeftEdgeSitsOnTheApplicationButtonLeftEdge()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        var menu = OpenMenuPanelOf(f.Window);
+        Assert.NotNull(popup);
+        Assert.NotNull(menu);
+        Assert.Equal(0, popup!.HorizontalOffset);
+        // Both edges come from the same coordinate space, so the card starts on the button's left edge.
+        Assert.Equal(button.PointToScreen(default).X, menu!.PointToScreen(default).X);
+        popup.Close();
+        f.Pump();
+    }
+
+    private static Popup? OpenMenuOf(MainWindow window) => (Popup?)typeof(MainWindow)
+        .GetField("appMenuPopup", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+        ?.GetValue(window);
+
+    private static ContextMenu? OpenMenuPanelOf(MainWindow window) => (ContextMenu?)typeof(MainWindow)
+        .GetField("appMenu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+        ?.GetValue(window);
+
+    [AvaloniaFact] public void ApplicationButtonClosesItsOwnMenu()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        Assert.NotNull(popup);
+        Assert.True(popup!.IsOpen);
+        // Second press on the same button closes the menu without touching anything outside it.
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Pump();
+        Assert.False(popup.IsOpen);
+        Assert.Null(OpenMenuOf(f.Window));
+    }
+
+    [AvaloniaFact] public void PressAfterLightDismissDoesNotReopenTheMenu()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        Assert.NotNull(popup);
+        // A press outside the popup dismisses it first; the button's Click arrives right afterwards.
+        popup!.Close();
+        f.Pump();
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Pump();
+        Assert.Null(OpenMenuOf(f.Window));
+        Assert.False(popup.IsOpen);
+    }
+
+    [AvaloniaFact] public void ThemeSettingsOfferExplicitApplyAndOptionalRestart()
+    {
+        using var f = new Fixture();
+        UiMenu.Invoke(f.Window, "Ustawienia…");
+        var dialog = Assert.Single(f.Window.OwnedWindows);
+        var apply = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ApplyThemeButton");
+        var restart = dialog.GetVisualDescendants().OfType<CheckBox>().Single(b => b.Name == "RestartThemeChoice");
+        Assert.Equal("Zastosuj motyw", apply.Content as string);
+        Assert.False(restart.IsChecked);
+        Assert.Contains("ponownie", Avalonia.Automation.AutomationProperties.GetName(restart)!, StringComparison.OrdinalIgnoreCase);
+        dialog.Close();
+    }
+
+    [AvaloniaFact] public void SelectedTabMergesWithTheToolBarAndKeepsRoundedJoin()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var item = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
+        Assert.True(item.ClipToBounds == false);
+        Assert.Equal(new CornerRadius(4, 4, 0, 0), item.CornerRadius);
+        // No right margin: neighbouring tabs are literally adjacent, with no title-bar gap between them.
+        Assert.Equal(0, item.Margin.Right);
+        var presenter = item.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
+        Assert.Equal(new Thickness(0), presenter.BorderThickness);
+        var flares = new[] { f.Window.FindControl<ShapePath>("LeftTabFlare")!, f.Window.FindControl<ShapePath>("RightTabFlare")! };
+        Assert.All(flares, flare => Assert.True(flare.IsVisible));
+        Assert.All(flares, flare => Assert.Equal(5, flare.Width));
+        Assert.All(flares, flare => Assert.Equal(4, flare.Height));
+        var tabSurface = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color;
+        Assert.All(flares, flare => Assert.Equal(tabSurface, ((SolidColorBrush)flare.Fill!).Color));
+        var bar = Assert.IsType<Border>(f.Window.FindControl<WrapPanel>("EditorTools")!.Parent!.Parent);
+        Assert.Equal(((SolidColorBrush)presenter.Background!).Color, ((SolidColorBrush)bar.Background!).Color);
+    }
+
+    [AvaloniaFact] public void TabsSitNextToEachOtherWithoutAGap()
+    {
+        using var f = new Fixture();
+        f.VM.OpenDocument(f.Buffer("one.txt", "one"));
+        f.VM.OpenDocument(f.Buffer("two.txt", "two"));
+        f.Pump();
+        var items = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>()
+            .OrderBy(item => item.TranslatePoint(default, f.Window)!.Value.X).ToArray();
+        Assert.Equal(2, items.Length);
+        var firstRight = items[0].TranslatePoint(new Point(items[0].Bounds.Width, 0), f.Window)!.Value.X;
+        var secondLeft = items[1].TranslatePoint(default, f.Window)!.Value.X;
+        // Tabs have no horizontal margin; the 3 DIP inset lives on the list itself, so every tab after
+        // the first touches its neighbour and a hovered fill leaves no title-bar strip.
+        Assert.Equal(0, secondLeft - firstRight, 1);
+    }
+
+    [AvaloniaFact] public void TabCloseGlyphHasEqualInsetsAndGrowsInsteadOfShowingABox()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var item = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
+        var close = item.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("tabX"));
+        var glyph = close.GetVisualDescendants().OfType<ShapePath>().Single();
+        Assert.Equal(25, close.Bounds.Width);
+        Assert.Equal(25, close.Bounds.Height);
+        var topLeft = close.TranslatePoint(default, item)!.Value;
+        // Equal 4 DIP gaps from the top, bottom and right edges of the tab surface.
+        Assert.Equal(4, topLeft.Y, 1);
+        Assert.Equal(4, item.Bounds.Height - topLeft.Y - close.Bounds.Height, 1);
+        Assert.Equal(4, item.Bounds.Width - topLeft.X - close.Bounds.Width, 1);
+        Assert.Equal(1.3, glyph.StrokeThickness);
+        var presenter = close.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
+        ((Avalonia.Controls.IPseudoClasses)close.Classes).Set(":pointerover", true); f.Pump();
+        // The hover is the glyph: 12% larger, a heavier stroke, and no background box at all.
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
+        Assert.Equal(1.5, glyph.StrokeThickness);
+        var scale = Assert.IsType<TransformOperations>(glyph.RenderTransform);
+        Assert.Equal(1.12, scale.Value.M11, 2);
+        Assert.Equal(1.12, scale.Value.M22, 2);
+        ((Avalonia.Controls.IPseudoClasses)close.Classes).Set(":pointerover", false); f.Pump();
+    }
+
+    [AvaloniaFact] public void WindowControlsFillTheTitleBarAndCentreTheirGlyphs()
+    {
+        using var f = new Fixture(); f.Pump();
+        var captions = f.Window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("caption")).ToArray();
+        Assert.Equal(3, captions.Length);
+        foreach (var caption in captions)
+        {
+            Assert.Equal(36, caption.Bounds.Height);
+            Assert.Equal(0, caption.TranslatePoint(default, f.Window)!.Value.Y);
+            Assert.Equal(new CornerRadius(0), caption.CornerRadius);
+            var glyph = caption.GetVisualDescendants().OfType<ShapePath>().Single();
+            var centre = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), caption)!.Value;
+            Assert.Equal(22, centre.X, 1);
+            Assert.Equal(18, centre.Y, 1);
+        }
+        var close = captions.Single(button => button.Classes.Contains("close"));
+        // The close button ends exactly on the window's right edge, so its hover fill reaches it.
+        var right = close.TranslatePoint(new Point(close.Bounds.Width, 0), f.Window)!.Value.X;
+        Assert.Equal(f.Window.Bounds.Width, right, 1);
+        var presenter = close.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
+        var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        ((Avalonia.Controls.IPseudoClasses)close.Classes).Set(":pointerover", true); f.Pump();
+        Assert.Equal(((SolidColorBrush)light["CaptionCloseHover"]!).Color, ((ISolidColorBrush)presenter.Background!).Color);
+        Assert.Equal(new CornerRadius(0), presenter.CornerRadius);
+        ((Avalonia.Controls.IPseudoClasses)close.Classes).Set(":pointerover", false); f.Pump();
+    }
+
+    [AvaloniaFact] public void ApplicationMenuKeepsItsWidthWhenTheLongestItemIsHovered()
+    {
+        using var f = new Fixture(); f.Pump();
+        f.Window.FindControl<Button>("AppMenuButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var menu = OpenMenuPanelOf(f.Window);
+        Assert.NotNull(menu);
+        var width = menu!.Bounds.Width;
+        // 434 DIP is 5% above the 413 DIP natural width measured in the render harness.
+        Assert.Equal(434, width);
+        var widest = menu.Items.OfType<MenuItem>().OrderByDescending(item => (item.Header as string)?.Length ?? 0).First();
+        Assert.Contains("Synchronizacja", widest.Header as string);
+        Assert.True(widest.Bounds.Width <= width - 8);
+        ((Avalonia.Controls.IPseudoClasses)widest.Classes).Set(":pointerover", true); f.Pump();
+        // Hovering that item must not resize or shift the open panel.
+        Assert.Equal(width, menu.Bounds.Width);
+        Assert.Equal(width, menu.Width);
+        ((Avalonia.Controls.IPseudoClasses)widest.Classes).Set(":pointerover", false); f.Pump();
+        OpenMenuOf(f.Window)!.Close(); f.Pump();
+    }
+
+    [AvaloniaFact] public void WindowsAskForBlurAndFallBackToOpaqueSurfaces()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.txt", "left")); f.Pump();
+        Assert.Contains(WindowTransparencyLevel.AcrylicBlur, f.Window.TransparencyLevelHint);
+        var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        ThemeCatalog.Apply(f.Window, AppPalette.Default, translucent: true);
+        Assert.True(((SolidColorBrush)light["TitleSurface"]!).Color.A < 255);
+        Assert.Equal(255, ((SolidColorBrush)light["HomeSurface"]!).Color.A);
+        ThemeCatalog.Apply(f.Window, AppPalette.Default, translucent: false);
+        Assert.Equal(255, ((SolidColorBrush)light["TitleSurface"]!).Color.A);
+        Assert.Equal(255, ((SolidColorBrush)light["HomeSurface"]!).Color.A);
+        f.Window.FindControl<Button>("CompareFilesButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var dialog = Assert.IsType<NoteixDialog>(Assert.Single(f.Window.OwnedWindows));
+        Assert.Contains(WindowTransparencyLevel.AcrylicBlur, dialog.TransparencyLevelHint);
+        dialog.Close();
+    }
+
+    [AvaloniaFact] public void AcrylicIsOnlyMountedInsideTheTitleBar()
+    {
+        using var f = new Fixture(); f.Pump();
+        var acrylic = f.Window.FindControl<ExperimentalAcrylicBorder>("WindowAcrylic")!;
+        var layout = f.Window.FindControl<Grid>("WindowLayout")!;
+        Assert.Contains(acrylic.GetVisualAncestors(), ancestor => ReferenceEquals(ancestor, layout.Children[0]));
+        Assert.Equal(36, f.Window.FindControl<Grid>("WindowLayout")!.RowDefinitions[0].Height.Value);
+        Assert.Equal(255, ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["HomeSurface"]!).Color.A);
+    }
+
+    [AvaloniaFact] public void DarkOceanPaletteIsMutedAndKeepsTheTitleBarDark()
+    {
+        using var f = new Fixture(new() { Theme = AppTheme.Dark, Palette = AppPalette.Ocean });
+        f.VM.OpenDocument(f.Buffer("ocean.cs", "class Ocean {}")); f.Pump();
+        var resources = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Dark]!;
+        var accent = ((SolidColorBrush)resources["AccentInk"]!).Color;
+        var ink = ((SolidColorBrush)resources["Ink"]!).Color;
+        var title = ((SolidColorBrush)resources["TitleSurface"]!).Color;
+        var home = ((SolidColorBrush)resources["HomeSurface"]!).Color;
+        Assert.True(accent.R < 100 && accent.G < 160 && accent.B < 170);
+        Assert.True(ink.R < 210 && ink.G < 220 && ink.B < 225);
+        Assert.True(title.R < 20 && title.G < 45 && title.B < 55);
+        Assert.Equal(255, home.A);
+        Assert.Equal(232, title.A);
+        Assert.Equal(ThemeName.DarkPlus, ThemeCatalog.Syntax(AppPalette.Ocean, dark: true));
+        Assert.Equal(((SolidColorBrush)resources["CardSurface"]!).Color,
+            ((SolidColorBrush)f.Left.Editor.Background!).Color);
+        Assert.Equal(((SolidColorBrush)resources["Ink"]!).Color,
+            ((SolidColorBrush)f.Left.Editor.Foreground!).Color);
+    }
+
+    [AvaloniaTheory][InlineData(AppPalette.Default)][InlineData(AppPalette.Graphite)][InlineData(AppPalette.Ocean)][InlineData(AppPalette.Plum)][InlineData(AppPalette.Sand)]
+    public void IconsAndSelectionTakeTheirToneFromThePalette(AppPalette palette)
+    {
+        using var f = new Fixture(); f.Pump();
+        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+        {
+            ThemeCatalog.Apply(f.Window, palette, translucent: true);
+            var resources = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[variant]!;
+            var icon = ((SolidColorBrush)resources["IconInk"]!).Color;
+            var muted = ((SolidColorBrush)resources["MutedInk"]!).Color;
+            var accent = ((SolidColorBrush)resources["AccentInk"]!).Color;
+            var selection = ((SolidColorBrush)resources["SelectionSurface"]!).Color;
+            var card = ((SolidColorBrush)resources["CardSurface"]!).Color;
+            Assert.NotEqual(muted, icon);
+            Assert.NotEqual(accent, icon);
+            Assert.NotEqual(card, selection);
+            Assert.Equal(255, selection.A);
+        }
+    }
+
+    [AvaloniaFact] public void FolderTreeUsesVectorFileTypeIcons()
+    {
+        var registry = new DocumentRegistry();
+        FolderNode Node(string name) => new("/tmp", new FolderEntry("/tmp/" + name, name, false), registry);
+        var html = Node("index.html"); var css = Node("style.css"); var code = Node("Program.cs"); var folder = new FolderNode("/tmp", new FolderEntry("/tmp/assets", "assets", true), registry);
+        Assert.NotNull(html.IconGeometry); Assert.NotNull(code.IconGeometry);
+        Assert.Equal(3, new[] { html.IconBrush, css.IconBrush, code.IconBrush }.Distinct().Count());
+        Assert.NotEqual(html.IconBrush, folder.IconBrush);
+        Assert.All(new[] { html, css, code, folder }, node => Assert.NotNull(node.IconBrush));
+    }
+
+    [AvaloniaFact] public void PrimaryAndActiveTabStatesUseTheAccent()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var accent = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["AccentInk"]!).Color;
+        var title = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single()
+            .GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("tabTitle"));
+        Assert.Equal(accent, ((SolidColorBrush)title.Foreground!).Color);
+        f.Window.FindControl<Button>("CompareFilesButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var dialog = Assert.Single(f.Window.OwnedWindows);
+        var compare = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("primary"));
+        Assert.Equal("Porównaj", compare.Content as string);
+        Assert.Equal(accent, ((SolidColorBrush)compare.Background!).Color);
+        dialog.Close();
+    }
+
+    [AvaloniaFact] public void AcrylicFallsBackToAnOpaqueSurfaceWhenUnsupported()
+    {
+        using var f = new Fixture(); f.Pump();
+        var border = new ExperimentalAcrylicBorder();
+        ThemeCatalog.ApplyAcrylic(border, AppPalette.Default, dark: false, translucent: false);
+        Assert.Equal(1.0, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).TintOpacity);
+        Assert.Equal(1.0, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).MaterialOpacity);
+        ThemeCatalog.ApplyAcrylic(border, AppPalette.Default, dark: false, translucent: true);
+        Assert.Equal(0.52, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).TintOpacity);
+        Assert.Equal(0.70, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).MaterialOpacity);
+        Assert.Equal(AcrylicBackgroundSource.Digger, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).BackgroundSource);
+    }
+
+    [AvaloniaFact] public void ApplicationButtonReplacesTheHamburgerAndOpensTheMenu()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
+        var app = f.Window.FindControl<Button>("AppMenuButton")!;
+        Assert.Equal("Noteix", app.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+        Assert.DoesNotContain(f.Window.GetVisualDescendants().OfType<Button>(), b => Avalonia.Automation.AutomationProperties.GetName(b) == "Menu edytora");
+        app.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        Assert.NotNull(popup);
+        Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, popup!.Placement);
+        popup.Close(); f.Pump();
+    }
+
+    [AvaloniaFact] public void ApplicationMenuIsRenderedInsideTheWindowInsteadOfASeparateWindow()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        var menu = OpenMenuPanelOf(f.Window);
+        Assert.NotNull(popup);
+        Assert.NotNull(menu);
+        // This is the guarantee against DPI drift: no separate Win32 popup window is created at all,
+        // so the menu is laid out in the window's own DIP coordinate space.
+        Assert.True(popup!.ShouldUseOverlayLayer);
+        Assert.True(popup.IsUsingOverlayLayer);
+        Assert.IsType<OverlayPopupHost>(popup.Host);
+        Assert.Same(f.Window, TopLevel.GetTopLevel(menu));
+        Assert.Equal(new Point(0, 36), menu!.TranslatePoint(default, f.Window));
+        // Keyboard navigation lives on the panel, so it has to own the focus while the menu is open.
+        Assert.True(menu.IsFocused);
+        popup.Close(); f.Pump();
+    }
+
+    [AvaloniaFact] public void ApplicationMenuClosesAfterChoosingAnItem()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        var menu = OpenMenuPanelOf(f.Window);
+        Assert.NotNull(popup);
+        var about = menu!.Items.OfType<MenuItem>().Single(i => i.Header as string == "O aplikacji…");
+        about.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        f.Pump();
+        Assert.False(popup!.IsOpen);
+        Assert.Null(OpenMenuOf(f.Window));
+        foreach (var dialog in f.Window.OwnedWindows.ToArray()) dialog.Close();
+    }
+
+    [AvaloniaFact] public void EscapeClosesTheApplicationMenu()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        var menu = OpenMenuPanelOf(f.Window);
+        Assert.NotNull(popup);
+        menu!.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
+        f.Pump();
+        Assert.False(popup!.IsOpen);
+        Assert.Null(OpenMenuOf(f.Window));
+    }
+
+    [AvaloniaFact] public void ApplicationMenuHeightIsCappedToTheWindow()
+    {
+        using var f = new Fixture(); f.Window.Height = 360; f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        Assert.NotNull(popup);
+        // The overlay menu cannot spill outside the window, so a short window gets a scrolling menu.
+        Assert.Equal(Math.Max(120, f.Window.Bounds.Height - 44), popup!.MaxHeight);
+        // The cap follows the window while the menu stays open.
+        f.Window.Height = 500; f.Pump();
+        Assert.Equal(456, popup.MaxHeight);
+        popup.Close(); f.Pump();
+    }
+
+    [AvaloniaFact] public void PressingOutsideTheOverlayMenuDismissesIt()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var popup = OpenMenuOf(f.Window);
+        Assert.NotNull(popup);
+        // The window's light-dismiss layer sits above the content but below the overlay popup.
+        f.Window.MouseDown(new Point(600, 500), MouseButton.Left);
+        f.Window.MouseUp(new Point(600, 500), MouseButton.Left);
+        f.Pump();
+        Assert.False(popup!.IsOpen);
+        Assert.Null(OpenMenuOf(f.Window));
+    }
+
+    [AvaloniaFact] public void ArrowKeysMoveThroughTheOverlayMenu()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var menu = OpenMenuPanelOf(f.Window);
+        Assert.NotNull(menu);
+        menu!.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
+        f.Pump();
+        Assert.Equal(0, menu.SelectedIndex);
+        menu.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
+        f.Pump();
+        Assert.Equal(1, menu.SelectedIndex);
+        OpenMenuOf(f.Window)!.Close(); f.Pump();
+    }
+
+    [AvaloniaFact] public void ApplicationButtonTogglesItsMenu()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var app = f.Window.FindControl<Button>("AppMenuButton")!;
+        var presenter = app.GetVisualDescendants().OfType<ContentPresenter>().First();
+        app.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.Contains("open", app.Classes);
+        var card = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["CardSurface"]!).Color;
+        // While open the fill lives on the templated presenter; the button itself stays transparent.
+        Assert.Equal(card, ((ISolidColorBrush)presenter.Background!).Color);
+        var ink = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["Ink"]!).Color;
+        Assert.Equal(ink, ((SolidColorBrush)app.Foreground!).Color);
+        Assert.Equal(card, ((SolidColorBrush)f.Window.BuildEditorMenu().Background!).Color);
+        app.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.DoesNotContain("open", app.Classes);
+    }
+
+    [AvaloniaFact] public void MiddleClickClosesTheClickedWorkspace()
+    {
+        using var f = new Fixture();
+        f.VM.OpenDocument(f.Buffer("one.txt", "one"));
+        f.VM.OpenDocument(f.Buffer("two.txt", "two"));
+        f.Pump();
+        var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
+        var second = list.GetRealizedContainers().OfType<ListBoxItem>()
+            .Single(item => ((HomeWorkspaceViewModel)item.DataContext!).Buffer?.Title == "two.txt");
+        var point = second.TranslatePoint(new Point(second.Bounds.Width / 2, second.Bounds.Height / 2), f.Window)!.Value;
+        f.Window.MouseDown(point, MouseButton.Middle);
+        f.Window.MouseUp(point, MouseButton.Middle);
+        f.Pump();
+        Assert.Single(f.VM.Workspaces);
+        Assert.Equal("one.txt", f.VM.SelectedWorkspace!.Buffer!.Title);
+    }
+
+    [AvaloniaFact] public async Task ClosingTheLastTabClosesTheApplication()
+    {
+        using var f = new Fixture();
+        await f.Window.StartupWork;
+        f.Pump();
+        var close = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single()
+            .GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("tabClose"));
+        close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(30);
+        f.Pump();
+        Assert.False(f.Window.IsVisible);
+    }
+
+    [AvaloniaFact] public void StatusBarRowStaysOpaque()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var row = f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last();
+        var expected = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color;
+        Assert.Equal(expected, ((SolidColorBrush)row.Background!).Color);
+    }
+}

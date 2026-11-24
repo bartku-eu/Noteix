@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -8,12 +9,37 @@ namespace Noteix.Desktop.Views;
 
 public partial class MainWindow
 {
+    private async Task RestartWindowForThemeAsync()
+    {
+        if (DataContext is not Noteix.Desktop.ViewModels.MainWindowViewModel viewModel
+            || Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+            return;
+
+        await CheckpointAsync();
+        var replacement = new MainWindow(settingsStore)
+        {
+            DataContext = viewModel,
+            StartupPaths = [],
+            SkipSessionRestoreOnStartup = true,
+            Width = Width,
+            Height = Height,
+            WindowState = WindowState
+        };
+
+        // Set the replacement first so the desktop lifetime doesn't shut down between windows.
+        desktop.MainWindow = replacement;
+        replacement.Show();
+        FinalizeSessionClose();
+        allowClose = true;
+        Close();
+    }
+
     private async void ShowSettings(object? sender, RoutedEventArgs e)
     {
         var dialog = (SettingsWindow)CreateDialog("Ustawienia", 540, 580);
         dialog.CanResize = true; dialog.MinWidth = 340; dialog.MinHeight = 280;
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed };
-        void Save()
+        bool Save()
         {
             ApplyTheme();
             foreach (var pane in new[] { DocumentView, RightDocumentView })
@@ -21,8 +47,8 @@ public partial class MainWindow
                 pane.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
                 pane.SetMinimap(settings.Minimap); pane.HorizontalScrollSpeed = settings.HorizontalScrollSpeed;
             }
-            try { settingsStore.Save(settings); error.Text = ""; RefreshServices(); MarkSessionDirty(); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { error.Text = "Nie udało się zapisać ustawień. " + ex.Message; }
+            try { settingsStore.Save(settings); error.Text = ""; RefreshServices(); MarkSessionDirty(); return true; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { error.Text = "Nie udało się zapisać ustawień. " + ex.Message; return false; }
         }
         StackPanel Page(params Control[] controls) { var panel = new StackPanel { Margin = new Thickness(20), Spacing = 13 }; foreach (var control in controls) panel.Children.Add(control); return panel; }
         TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
@@ -34,8 +60,29 @@ public partial class MainWindow
         }
         var theme = new ComboBox { Name = "ThemeChoice", ItemsSource = new[] { "Systemowy", "Jasny", "Ciemny" }, SelectedIndex = (int)settings.Theme, HorizontalAlignment = HorizontalAlignment.Stretch };
         var palette = new ComboBox { Name = "PaletteChoice", ItemsSource = ThemeCatalog.Names, SelectedIndex = (int)settings.Palette, HorizontalAlignment = HorizontalAlignment.Stretch };
-        theme.SelectionChanged += (_, _) => { if (theme.SelectedIndex >= 0) { settings = settings with { Theme = (AppTheme)theme.SelectedIndex }; Save(); } };
-        palette.SelectionChanged += (_, _) => { if (palette.SelectedIndex >= 0) { settings = settings with { Palette = (AppPalette)palette.SelectedIndex }; Save(); } };
+        var selectedTheme = settings.Theme;
+        var selectedPalette = settings.Palette;
+        theme.SelectionChanged += (_, _) => { if (theme.SelectedIndex >= 0) selectedTheme = (AppTheme)theme.SelectedIndex; };
+        palette.SelectionChanged += (_, _) => { if (palette.SelectedIndex >= 0) selectedPalette = (AppPalette)palette.SelectedIndex; };
+        var restartAfterTheme = new CheckBox
+        {
+            Name = "RestartThemeChoice",
+            Content = new TextBlock { Text = "Uruchom ponownie okno po zastosowaniu motywu", TextWrapping = TextWrapping.Wrap },
+            IsChecked = false,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch
+        };
+        Avalonia.Automation.AutomationProperties.SetName(restartAfterTheme, "Uruchom ponownie okno po zastosowaniu motywu");
+        var applyTheme = new Button { Name = "ApplyThemeButton", Content = "Zastosuj motyw", Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Left };
+        applyTheme.Click += async (_, _) =>
+        {
+            settings = settings with { Theme = selectedTheme, Palette = selectedPalette };
+            if (!Save()) return;
+            if (restartAfterTheme.IsChecked == true)
+            {
+                dialog.Close();
+                await RestartWindowForThemeAsync();
+            }
+        };
         var speed = new NumericUpDown { Name = "HorizontalSpeed", Minimum = 1, Maximum = 8, Increment = 0.5m, Value = (decimal)settings.HorizontalScrollSpeed, FormatString = "0.0×" };
         speed.ValueChanged += (_, _) => { settings = settings with { HorizontalScrollSpeed = (double)(speed.Value ?? 3) }; Save(); };
         var fonts = FontCatalog.Families(settings.FontFamily);
@@ -57,7 +104,7 @@ public partial class MainWindow
         // Keep the mouse control on the first page for quick access, and preferences together by purpose.
         var tabs = new TabControl { Name = "SettingsSections", ItemsSource = new[]
         {
-            new TabItem { Header = "Wygląd", Content = new ScrollViewer { Content = Page(Label("Motyw aplikacji"), theme, Label("Paleta kolorystyczna"), palette, Label("Szybkość bocznej rolki (poziomo)"), speed) } },
+            new TabItem { Header = "Wygląd", Content = new ScrollViewer { Content = Page(Label("Motyw aplikacji"), theme, Label("Paleta kolorystyczna"), palette, applyTheme, restartAfterTheme, Label("Szybkość bocznej rolki (poziomo)"), speed) } },
             new TabItem { Header = "Edytor", Content = new ScrollViewer { Content = Page(Label("Czcionka"), family, Label("Rozmiar bazowy"), size, applyFont,
                 Check("WrapChoice", "Zawijaj długie wiersze", settings.WordWrap, value => settings = settings with { WordWrap = value }),
                 Label("Numery linii"), lines, Check("MinimapChoice", "Pokazuj minimapę dokumentu", settings.Minimap, value => settings = settings with { Minimap = value })) } },

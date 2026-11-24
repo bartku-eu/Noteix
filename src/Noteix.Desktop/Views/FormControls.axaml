@@ -12,4 +12,15 @@
  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/><Setter Property="CornerRadius" Value="7"/></Style>
  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/><Setter Property="CornerRadius" Value="7"/></Style>
  <Style Selector="NumericUpDown"><Setter Property="CornerRadius" Value="10"/><Setter Property="MinHeight" Value="38"/><Setter Property="Background" Value="{DynamicResource CardSurface}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Hairline}"/></Style>
+ <!-- Shared glyphs and captions: icons and labels of menus and dialog buttons follow the active palette. -->
+ <Style Selector="Path.noteixIcon"><Setter Property="Stroke" Value="{DynamicResource IconInk}"/><Setter Property="StrokeThickness" Value="1.4"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/></Style>
+ <Style Selector="TextBlock.dialogLabel"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource MutedInk}"/></Style>
+ <Style Selector="Button.primary"><Setter Property="Background" Value="{DynamicResource AccentInk}"/><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/><Setter Property="BorderThickness" Value="0"/></Style>
+ <Style Selector="Button.primary Path.noteixIcon"><Setter Property="Stroke" Value="{DynamicResource CardSurface}"/></Style>
+ <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentInk}"/><Setter Property="Opacity" Value="0.88"/></Style>
+ <Style Selector="Button.primary:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentInk}"/><Setter Property="Opacity" Value="0.78"/></Style>
+ <!-- Context menus use the application palette in every window, including popups and submenus. -->
+ <Style Selector="ContextMenu"><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="6"/><Setter Property="Background" Value="{DynamicResource CardSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource Hairline}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+ <Style Selector="MenuItem"><Setter Property="MinHeight" Value="34"/><Setter Property="Padding" Value="10,6"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+ <Style Selector="ContextMenu Separator"><Setter Property="Background" Value="{DynamicResource Hairline}"/><Setter Property="Height" Value="1"/><Setter Property="Margin" Value="8,4"/></Style>
 </Styles>

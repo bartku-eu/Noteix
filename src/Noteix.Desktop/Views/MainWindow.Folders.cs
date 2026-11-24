@@ -107,7 +107,7 @@ public partial class MainWindow
         var cancel = new Button { Content = "Anuluj", Margin = new Thickness(8, 0, 0, 0) };
         create.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(name.Text)) dialog.Close(name.Text); };
         cancel.Click += (_, _) => dialog.Close();
-        dialog.Content = new StackPanel { Margin = new Thickness(20), Children = { name, new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { create, cancel } } } };
+        SetDialogBody(dialog, new StackPanel { Margin = new Thickness(20), Children = { name, new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { create, cancel } } } });
         dialog.Opened += (_, _) => { name.Focus(); name.SelectAll(); };
         dialog.KeyDown += (_, key) => { if (key.Key == Key.Escape) dialog.Close(); };
         return await dialog.ShowDialog<string?>(this);

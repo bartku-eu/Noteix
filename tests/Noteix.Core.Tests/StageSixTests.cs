@@ -149,15 +149,15 @@ public sealed class StageSixTests
     }
     [AvaloniaFact] public void SettingsHaveCustomChromeAndPreferencesAreOutOfHamburger()
     {
-        using var f = new Fixture(); f.Window.FindControl<Button>("SettingsButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); var dialog = Assert.IsType<SettingsWindow>(Assert.Single(f.Window.OwnedWindows)); Assert.Equal(Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome, dialog.ExtendClientAreaChromeHints);
+        using var f = new Fixture(); UiMenu.Invoke(f.Window, "Ustawienia…"); var dialog = Assert.IsType<SettingsWindow>(Assert.Single(f.Window.OwnedWindows)); Assert.Equal(Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome, dialog.ExtendClientAreaChromeHints);
         var sections = dialog.GetVisualDescendants().OfType<TabControl>().Single(); sections.SelectedIndex = 1; f.Pump();
         var wrap = dialog.GetVisualDescendants().OfType<CheckBox>().Single(b => b.Name == "WrapChoice"); wrap.IsChecked = true; Assert.True(f.Left.Editor.WordWrap); Assert.True(f.Store.Load().WordWrap); dialog.Close();
-        f.VM.OpenDocument(new DocumentBuffer()); f.Window.FindControl<Button>("EditorMenuButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.VM.OpenDocument(new DocumentBuffer()); f.Window.FindControl<Button>("AppMenuButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
     [AvaloniaTheory][InlineData(340, 280)][InlineData(480, 360)][InlineData(640, 400)][InlineData(900, 700)]
     public void SettingsChromeStaysInsideSmallLogicalViewports(int width, int height)
     {
-        using var f = new Fixture(); f.Window.FindControl<Button>("SettingsButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        using var f = new Fixture(); UiMenu.Invoke(f.Window, "Ustawienia…");
         var dialog = Assert.IsType<SettingsWindow>(Assert.Single(f.Window.OwnedWindows)); dialog.Width = width; dialog.Height = height; dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs(); dialog.UpdateLayout();
         var close = dialog.FindControl<Button>("SettingsCloseButton")!; var point = close.TranslatePoint(default, dialog)!.Value;
         Assert.True(point.X >= 0 && point.X + close.Bounds.Width <= dialog.ClientSize.Width + 1); Assert.True(point.Y >= 0 && point.Y + close.Bounds.Height <= dialog.ClientSize.Height + 1);
@@ -167,7 +167,7 @@ public sealed class StageSixTests
     [AvaloniaFact] public async Task NavigationIconsAndFooterAreCentered()
     {
         using var f = new Fixture(); await f.Window.OpenPathAsync(f.File("file.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var back = f.Window.FindControl<Button>("PreviousFileButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(back.Content); Assert.True(path.Width >= 18); Assert.NotNull(path.Fill);
+        var back = f.Window.FindControl<Button>("PreviousFileButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(back.Content); Assert.True(path.Width >= 12); Assert.NotNull(path.Fill);
         var language = f.Left.FindControl<TextBlock>("LanguageStatus")!; var encoding = f.Left.FindControl<Button>("EncodingButton")!;
         var a = language.TranslatePoint(new Point(0, language.Bounds.Height / 2), f.Window)!.Value.Y; var b = encoding.TranslatePoint(new Point(0, encoding.Bounds.Height / 2), f.Window)!.Value.Y;
         Assert.InRange(Math.Abs(a - b), 0, 1);

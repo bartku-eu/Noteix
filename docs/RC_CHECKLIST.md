@@ -9,12 +9,16 @@
 - [ ] Wyszukiwanie i zamiana z kolorami palety, lokalnym blur i bez pulpitu w tle.
 - [ ] Otwieranie/zapis Unicode, dwa panele, porównanie i zachowanie sesji.
 - [ ] Folder App, skrót Noteix.lnk, manifest, sumy kontrolne i informacje o zależnościach.
+- [ ] Przyciski okna: hover od góry do dołu belki i do prawej krawędzi, glify wyśrodkowane.
+- [ ] Karta: promień góra/dół 4 DIP, krzyżyk z równymi odstępami, hover bez tła, karty stykają się.
+- [ ] Menu aplikacji: stała szerokość 434 DIP, brak rozszerzania na najdłuższej pozycji.
 
 Bieżący wynik tych sprawdzeń opisuje raport `STAGE7.md`; niniejsza lista służy ponownemu sprawdzeniu kandydata na innym komputerze.
 
 ## Sprzętowe bramki przed zatwierdzeniem RC
 
 - [ ] Surface Go 2: 100%, 125%, 150%, 200%, orientacja pozioma/pionowa, maksymalizacja/przywracanie.
+- [ ] Menu aplikacji: lewa krawędź dokładnie w linii lewej ramki okna (100/125/150/200%, maksymalizacja, drugi monitor); ramka okna biegnie przez menu jednym ciągiem, bez podwójnej linii.
 - [ ] Dotyk: przewijanie, chwyt uchwytów, wybór tekstu, przyciski i klawiatura ekranowa.
 - [ ] Przenoszenie między monitorami o różnym DPI, ponowne podłączenie monitora.
 - [ ] MX Master 4: boczna rolka, czułość 1–8, kierunek i Ctrl + rolka w obu panelach.

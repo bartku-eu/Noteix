@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -101,6 +104,13 @@ public partial class MainWindow
     }
     private async Task CloseWorkspaceAsync(HomeWorkspaceViewModel workspace)
     {
+        // Closing the final tab closes the application; OnClosing owns the one discard/save prompt.
+        if (ViewModel.Workspaces.Count == 1 && ViewModel.Workspaces.Contains(workspace))
+        {
+            if (ioBusy) Dispatcher.UIThread.Post(Close);
+            else Close();
+            return;
+        }
         foreach (var buffer in workspace.AllBuffers.ToArray())
             if (!ViewModel.IsShared(buffer, workspace) && !await ProtectAsync(buffer)) return;
         ViewModel.CloseWorkspaceCommand.Execute(workspace);
@@ -152,7 +162,7 @@ public partial class MainWindow
         }
         var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Margin = new Avalonia.Thickness(20) };
         layout.Children.Add(new ScrollViewer { Content = new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap } });
-        Grid.SetRow(buttons, 1); layout.Children.Add(buttons); dialog.Content = layout;
+        Grid.SetRow(buttons, 1); layout.Children.Add(buttons); SetDialogBody(dialog, layout);
         // Native close button and Escape both cancel, never imply consent to discard.
         dialog.KeyDown += (_, key) => { if (key.Key == Key.Escape) dialog.Close(-1); };
         var resultTask = dialog.ShowDialog<int?>(this);
@@ -176,35 +186,136 @@ public partial class MainWindow
             case "Zamień": ActiveView.OpenSearch(true); break;
         }
     }
-    private void ShowEditorMenu(object? sender, RoutedEventArgs e)
+    private static Avalonia.Controls.Shapes.Path MenuIcon(string glyph) => new()
     {
-        var menu = new ContextMenu();
-        void Add(string label, Action action) { var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); }
-        Add("Otwórz folder…", () => OpenFolder(this, new RoutedEventArgs()));
-        Add("Pokaż/ukryj pliki projektu", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
-        Add("Porównaj dwa dokumenty…", () => ChooseComparison(this, new RoutedEventArgs()));
-        Add("Podziel edytor / jeden panel", () => ToggleSplit(this, new RoutedEventArgs()));
-        Add("Synchronizacja przewijania — włącz/wyłącz", () => ToggleScrollSync(this, new RoutedEventArgs()));
-        var documents = new MenuItem { Header = "Dokumenty w tej karcie" };
+        Classes = { "noteixIcon" },
+        Data = Avalonia.Media.Geometry.Parse(glyph),
+        Width = 15,
+        Height = 15,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+    };
+    /// <summary>Builds the tool bar menu; kept separate from opening it so the icons and labels stay testable.</summary>
+    public ContextMenu BuildEditorMenu()
+    {
+        var resources = (ResourceDictionary)Resources.ThemeDictionaries[ActualThemeVariant]!;
+        var menu = new ContextMenu
+        {
+            Classes = { "appMenuFlyout" },
+            // 5% wider than the 413 DIP natural width. A fixed card width keeps the menu from growing
+            // when the pointer enters the widest item, which used to shift the whole panel sideways.
+            Width = 434,
+            CornerRadius = new CornerRadius(0, 12, 12, 0),
+            // The menu is drawn inside the window, so the native window frame already provides its left
+            // edge. Only the right and bottom edges need a line; a left one would double the frame.
+            BorderThickness = new Thickness(0, 0, 1, 1),
+            Background = (Avalonia.Media.IBrush)resources["CardSurface"]!,
+            BorderBrush = (Avalonia.Media.IBrush)resources["WindowFrame"]!,
+            Foreground = (Avalonia.Media.IBrush)resources["Ink"]!
+        };
+        void Add(string label, string glyph, Action action)
+        {
+            var item = new MenuItem { Header = label, Icon = MenuIcon(glyph) };
+            // The panel is hosted in our own popup instead of ContextMenu.Open, so the menu cannot
+            // close itself on click; close the host first, like a native menu does.
+            item.Click += (_, _) => { CloseAppMenu(); action(); };
+            menu.Items.Add(item);
+        }
+        Add("Otwórz folder…", "M 2,9 L 2,5 Q 2,3 4,3 L 12,3 16,7 28,7 Q 30,7 30,9 L 30,26 Q 30,28 28,28 L 4,28 Q 2,28 2,26 Z M 2,11 L 30,11", () => OpenFolder(this, new RoutedEventArgs()));
+        Add("Pokaż/ukryj pliki projektu", "M1,2 L19,2 19,18 1,18 Z M7,2 L7,18", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
+        Add("Porównaj dwa dokumenty…", CompareGlyph, () => ChooseComparison(this, new RoutedEventArgs()));
+        Add("Podziel edytor / jeden panel", "M1,1 L19,1 19,17 1,17 Z M10,1 L10,17", () => ToggleSplit(this, new RoutedEventArgs()));
+        Add("Synchronizacja przewijania — włącz/wyłącz", "M7,2 L7,20 M3,6 L7,2 11,6 M17,22 L17,4 M13,18 L17,22 21,18", () => ToggleScrollSync(this, new RoutedEventArgs()));
+        var documents = new MenuItem { Header = "Dokumenty w tej karcie", Icon = MenuIcon("M6,1 L16,1 20,5 20,17 6,17 Z M16,1 L16,5 20,5 M2,5 L2,21 14,21") };
         foreach (var buffer in ViewModel.SelectedWorkspace?.AllBuffers ?? [])
         {
-            var item = new MenuItem { Header = buffer.Title };
-            item.Click += (_, _) => { if (!ioBusy) ViewModel.SelectedWorkspace?.Navigate(buffer); }; documents.Items.Add(item);
+            var item = new MenuItem { Header = buffer.Title, Icon = MenuIcon("M3,1 L10,1 15,6 15,20 3,20 Z M10,1 L10,6 15,6") };
+            item.Click += (_, _) => { CloseAppMenu(); if (!ioBusy) ViewModel.SelectedWorkspace?.Navigate(buffer); };
+            documents.Items.Add(item);
         }
         menu.Items.Add(documents);
-        Add("Przejdź do wiersza… (Ctrl+G)", () => _ = GoToLineAsync());
-        Add("Powiększ (Ctrl++)", () => ActiveView.ChangeZoom(10)); Add("Pomniejsz (Ctrl+-)", () => ActiveView.ChangeZoom(-10));
+        Add("Przejdź do wiersza… (Ctrl+G)", "M2,2 L2,18 M6,10 L18,10 M14,6 L18,10 14,14", () => _ = GoToLineAsync());
+        Add("Powiększ (Ctrl++)", "M15,8 A6,6 0 1 1 3,8 A6,6 0 1 1 15,8 M13,13 L20,20 M6,8 L12,8 M9,5 L9,11", () => ActiveView.ChangeZoom(10));
+        Add("Pomniejsz (Ctrl+-)", "M15,8 A6,6 0 1 1 3,8 A6,6 0 1 1 15,8 M13,13 L20,20 M6,8 L12,8", () => ActiveView.ChangeZoom(-10));
         menu.Items.Add(new Separator());
-        Add("Ustawienia…", () => ShowSettings(this, new RoutedEventArgs()));
-        menu.Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedRight;
-        menu.Open((Button)sender!);
+        Add("Ustawienia…", "M2,5 L18,5 M2,13 L18,13 M7,2 L7,8 M13,10 L13,16", () => ShowSettings(this, new RoutedEventArgs()));
+        Add("O aplikacji…", "M10,2 A8,8 0 1 0 10,18 A8,8 0 1 0 10,2 M10,8.6 L10,14.2 M10,5.4 L10,6", () => ShowAbout(this, new RoutedEventArgs()));
+        return menu;
+    }
+
+    private Popup? appMenuPopup;
+    private ContextMenu? appMenu;
+    // Light dismiss closes the popup on the press, but the same press still raises Click on the button.
+    // Without this guard the menu would close and immediately reopen, so the button never felt like a toggle.
+    private long menuClosedAt;
+    private const int MenuReopenGuardMs = 600;
+
+    private void CloseAppMenu() => appMenuPopup?.Close();
+
+    // Clicking the application button again closes the menu, like the File button in Office.
+    private void ShowEditorMenu(object? sender, RoutedEventArgs e)
+    {
+        if (appMenuPopup is { IsOpen: true }) { CloseAppMenu(); return; }
+        if (Environment.TickCount64 - menuClosedAt < MenuReopenGuardMs) return;
+        if (sender is not Button owner) return;
+
+        var menu = BuildEditorMenu();
+        var popup = new Popup
+        {
+            // Hosting the menu in the window's overlay layer keeps it in the window's coordinate space.
+            // A separate popup window would be positioned in physical pixels and rounded, so at 125%,
+            // 150% or on a monitor with another DPI its edge drifted left or right of the window frame.
+            ShouldUseOverlayLayer = true,
+            IsLightDismissEnabled = true,
+            OverlayDismissEventPassThrough = true,
+            PlacementTarget = owner,
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            // Nothing may slide the menu away from the corner; its height is capped instead.
+            PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.None,
+            HorizontalOffset = 0,
+            VerticalOffset = 0,
+            Child = menu
+        };
+
+        void Fit() => popup.MaxHeight = Math.Max(120, Bounds.Height - 44);
+        void OnWindowSizeChanged(object? _, SizeChangedEventArgs args) { if (popup.IsOpen) Fit(); }
+
+        Fit();
+        popup.Opened += (_, _) => { Fit(); menu.Focus(); };
+        popup.Closed += (_, _) =>
+        {
+            menuClosedAt = Environment.TickCount64;
+            owner.Classes.Remove("open");
+            SizeChanged -= OnWindowSizeChanged;
+            ((ISetLogicalParent)popup).SetParent(null);
+            if (ReferenceEquals(appMenuPopup, popup)) { appMenuPopup = null; appMenu = null; }
+        };
+        SizeChanged += OnWindowSizeChanged;
+        // The panel is a ContextMenu that was never opened as a popup, so its own Escape handling has
+        // nothing to close; close the hosting popup before the menu's key handler runs.
+        menu.AddHandler(InputElement.KeyDownEvent, OnAppMenuKeyDown, RoutingStrategies.Tunnel);
+        // The same logical parent ContextMenu.Open uses, so the window's styles and palette reach the
+        // items even though they live in the overlay layer.
+        ((ISetLogicalParent)popup).SetParent(owner);
+        owner.Classes.Add("open");
+        appMenuPopup = popup;
+        appMenu = menu;
+        popup.Open();
+    }
+
+    private void OnAppMenuKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        // Let the menu close an open submenu first; the next Escape closes the whole menu.
+        if (appMenu?.Items.OfType<MenuItem>().Any(item => item.IsSubMenuOpen) == true) return;
+        CloseAppMenu();
+        e.Handled = true;
     }
     private async Task GoToLineAsync()
     {
         var dialog = CreateDialog("Przejdź do wiersza", 340, 180);
         var line = new NumericUpDown { Minimum = 1, Maximum = ActiveView.Editor.Document.LineCount, Value = ActiveView.Editor.TextArea.Caret.Line };
         var go = new Button { Content = "Przejdź" }; go.Click += (_, _) => { ActiveView.Editor.ScrollToLine((int)(line.Value ?? 1)); ActiveView.Editor.TextArea.Caret.Line = (int)(line.Value ?? 1); dialog.Close(); ActiveView.Editor.Focus(); };
-        dialog.Content = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { line, go } }; await dialog.ShowDialog(this);
+        SetDialogBody(dialog, new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { line, go } }); await dialog.ShowDialog(this);
     }
     private async Task ChooseFontAsync()
     {
@@ -212,6 +323,6 @@ public partial class MainWindow
         var family = new TextBox { Text = ActiveView.Editor.FontFamily.Name, Watermark = "Nazwa czcionki" };
         var size = new NumericUpDown { Minimum = 8, Maximum = 40, Value = (decimal)ActiveView.Editor.FontSize };
         var apply = new Button { Content = "Zastosuj" }; apply.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(family.Text)) ActiveView.SetFont(family.Text, (double)(size.Value ?? 14)); dialog.Close(); };
-        dialog.Content = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { family, size, apply } }; await dialog.ShowDialog(this);
+        SetDialogBody(dialog, new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12, Children = { family, size, apply } }); await dialog.ShowDialog(this);
     }
 }

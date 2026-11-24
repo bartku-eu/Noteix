@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0-rc.4 — 2026-11-19
+
+Druga korekta wyglądu po uwagach użytkownika; bez zmian logiki. Wszystkie ikony paska narzędzi mają wspólne pole 12 × 12 DIP, `Stretch=Uniform` i wspólny środek — usunięto „falę” powodowaną rysowaniem części geometrii w rozmiarze naturalnym. Dolna belka jest optycznie wyśrodkowana (1 px w górę), a przycisk ustawień ma etykietę „Ustawienia”. Aktywna karta ma kolor paska narzędzi (`TabSurface`), brak dolnej krawędzi i wklęsłe narożniki (promień 7 DIP) scalające ją z paskiem jak w Edge. Okno główne, ustawienia i dialogi proszą o `AcrylicBlur/Blur`, a belka (90%) i powierzchnia strony (94%) są lekko przezroczyste; przy braku wsparcia systemowego wracają kolory w pełni kryjące. Ikony i wybrane stany korzystają z tonu wyliczanego z akcentu palety (`IconInk`, `SelectionSurface`), a drzewo projektu ma wektorowe, kolorowane ikony typów plików zamiast znaków tekstowych; aktywne karty i przyciski główne używają akcentu, a wiersze drzewa mają zaokrągloną pigułkę zaznaczenia. Pasek narzędzi jest minimalnie luźniejszy (30 DIP, padding 8,3). 227 testów (220 + 7 nowych regresji); w tym środowisku 226 przechodzi, a jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root.
+
+## 0.7.0-rc.3 — 2026-11-19
+
+Zwartość i spójność interfejsu według siedmiu zgłoszeń użytkownika; bez zmiany logiki edytora, zapisu, sesji i porównywania. Logo i nazwa na belce tytułowej mniejsze o około 30% (19 DIP / 11 px). Ikony paska narzędzi ×0,7, padding pionowy belki −50%, przyciski 28 zamiast 40/36 DIP. Dolna belka 34 → 24 DIP, jeden korpus 11 px i wspólna linia środka wszystkich elementów. Wszystkie okna dialogowe mają własną belkę zgodną z oknem głównym (`NoteixDialog`); okno porównania ma stały rozmiar 620 × 294 DIP bez możliwości zmiany, ikony przycisków i równy padding tekstu. Krzyżyk zamknięcia panelu nie jest przycinany i jest wyśrodkowany w pionie. Menu kontekstowe korzystają z palety aplikacji w obu wariantach jasności i mają ikony przy pozycjach hamburgera. 216 testów (209 poprzednich + 7 nowych regresji); jedna asercja rozmiaru trójkątów nawigacji zaktualizowana do nowego rozmiaru 13 DIP. Szczegóły i zakres weryfikacji: [UI_REFINEMENTS.md](UI_REFINEMENTS.md). Paczka folderowa win-x64 framework-dependent: `Releases/Noteix-0.7.0-rc.3` (App + Noteix.lnk, bez ZIP). Pełne testy: 215/216 w tym środowisku Linux/root; jedyny wyłączony test dotyczy atrybutu ReadOnly, którego root nie respektuje. Weryfikacja Windows i sprzętowa pozostaje otwarta.
+
 ## 0.7.0-rc.2 — 2026-11-08
 
 Naprawiono brak ikony pliku wykonywalnego przez ApplicationIcon w projekcie Desktop. Paczka Windows x64 Release framework-dependent ma postać folderu Releases/Noteix-0.7.0-rc.2 z App/Noteix.Desktop.exe i skrótem Noteix.lnk obok App; bez archiwum ZIP. Skrypt odczytuje nazwę i wersję z projektu, sprawdza runtimeconfig i cel skrótu, zachowuje metadane zależności oraz sumy SHA-256. 209/209 testów Release. Wyniki kompilacji i poprzednie lokalne paczki zostały usunięte po przygotowaniu nowej. Weryfikacja sprzętowa i długotrwała pozostaje otwarta.
@@ -72,3 +80,68 @@ Zakończenie etapu 1 — Fundament.
 ## 0.1.0-dev.1
 
 Początkowy szkielet rozwiązania, ekran startowy, logo, dodawanie kart, zmiana motywu oraz testy ścieżek. Etap 1 nieukończony.
+## 0.7.0-rc.5 — 2026-11-19
+
+Cztery uwagi do rc.4. Przycisk aplikacji: logo i nazwa w belce są teraz przyciskiem otwierającym menu (jak Office 2007/2013), menu wysuwa się pod nim od lewej; hamburger z paska narzędzi usunięto. Przezroczystość: we wszystkich oknach jest warstwa acrylic (`ExperimentalAcrylicBorder`, źródło Digger) plus żądanie `Transparent,AcrylicBlur`, belka i powierzchnia strony są mocniej przezroczyste (72% i 86%), przy braku wsparcia systemowego materiał przechodzi w pełne krycie. Belka statusu ma nieprzezroczyste tło `TabSurface` i tekst przesunięty optycznie o 2 px. Ikony paska narzędzi przerysowano: więcej łuków i zaokrągleń, tone barwie akcentu (58% w jasnym, 62% w ciemnym). 230 testów (227 + 3 nowe); 229 przechodzi, jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root.
+## 0.7.0-rc.6 — 2026-11-19
+
+Trzy uwagi do rc.5. Przycisk aplikacji ma teraz wyraźny stan hover i wciśnięty (kolor `AccentSurface`), ponowne kliknięcie zamyka otwarte menu, a do menu doszła pozycja „O aplikacji…” obok „Ustawienia…”; przyciski `ⓘ` i `⚙` usunięto z belki statusu, która zawiera już tylko tekst statusu. Przezroczystość dotyczy wyłącznie belki okna: powierzchnia strony wraca do pełnego krycia, a belka ma mocniejszy materiał acrylic (tint 52%, warstwa materiału 70%) i krycie 62%. Narożniki aktywnej karty są teraz zaokrąglone do wewnątrz — wycięte kolorem belki okna (promień 10 DIP), zamiast wypukłych wypustek na zewnątrz. 231 testów (230 + 1 nowy); 230 przechodzi, jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root.
+## 0.7.0-rc.7 — 2026-11-19
+
+Korekta po weryfikacji zrzutu rc.6. Warstwa `ExperimentalAcrylicBorder` została przeniesiona z powierzchni całego okna do wnętrza wyłącznie belki tytułowej; `HomeSurface` pozostaje całkowicie kryjące. Belka i karty skrócone: wysokość paska tytułu 42→36 DIP, karta 36→29 DIP, promień 12→7; pasek jest niższy, a przycisk sterowania oknem ma wysokość 30 DIP. Przycisk Noteix ma stały niebieski kolor akcentu, białą ikonę pióra i napis, rozmiar 88×28 oraz równe marginesy (4 DIP z każdej strony). Wycięcia przy aktywnej karcie są zmniejszone do 8 DIP i mają krzywą odwróconą, wklęsłą — zaokrąglenie jest skierowane do wewnątrz karty. 232 testy (209 bazowych plus 23 regresje interfejsu); 231 przechodzi, jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root.
+## 0.7.0-rc.8 — 2026-11-19
+
+Korekta do rc.7: przycisk aplikacji używa teraz oryginalnego zasobu `Assets/Noteix.png`; pierwsza karta jest przesunięta bliżej przycisku (kolumna marki 100→92 DIP). Usunięto wycięcia `tabNotch`, które tworzyły „haczyki”; karty mają teraz zwykłe, mniejsze zaokrąglenie górnych narożników (6 DIP). Ciemna paleta „Głębia oceanu” została przygaszona: ciemniejsza belka i powierzchnie, mniej jaskrawy akcent/tekst, spokojniejsze ikony. Materiał acrylic ciemnego motywu ma mocniejszy, ciemny tint. Jasny motyw i pozostałe palety zachowują dotychczasowe wartości. 233 testy rc.8 (232 przechodzi); jedyna porażka to test atrybutu ReadOnly na Linuksie jako root.
+## 0.7.0-rc.9 — 2026-11-19
+
+Kolejne dopracowanie: przycisk Noteix ma zaokrąglony wyłącznie lewy górny narożnik (7 DIP); lewy dolny i oba prawe są kanciaste. Zmniejszono odstęp do pierwszej karty. Karty nie mają już „haczyków”; promień górnych narożników to 6 DIP. W ciemnej palecie Ocean przygaszono także kolory składni i tło edytora dopasowano do `CardSurface`/`Ink`. Ustawienia → Wygląd dodaje „Zastosuj motyw” i checkbox restartu okna po zastosowaniu; wybór motywu/palety pozostaje oczekujący do kliknięcia przycisku. Restart odtwarza okno z tym samym ViewModelem i buforami.
+
+## 0.7.0-rc.9 — 2026-11-19
+
+Przycisk Noteix ma promień 7 DIP tylko w lewym górnym narożniku; pozostałe trzy są kanciaste. Pierwsza karta jest bliżej przycisku. Usunięto haczyki kart i zostawiono proste zaokrąglenie górnych narożników 6 DIP. Ciemny Ocean używa stonowanego schematu Dark+ oraz tła edytora dopasowanego do palety. W ustawieniach wyglądu wybór motywu/palety stosuje się przyciskiem „Zastosuj motyw”; checkbox „Uruchom ponownie okno po zastosowaniu motywu” odtwarza okno z zachowaniem ViewModelu i otwartych buforów. Release: 232/233 testy, jedna znana porażka ReadOnly na Linux/root.
+
+## 0.7.0-rc.10 — 2026-11-19
+
+Menu aplikacji: rounded hover dla pozycji, górny lewy narożnik menu prosty i menu przylega do dolnej krawędzi niebieskiego przycisku; podczas otwarcia przycisk przechodzi na ten sam kolor co menu. Zmniejszono prawy padding karty (13→10 DIP łącznie). Dolne narożniki kart mają subtelny zewnętrzny promień 4 DIP. Dodano zamykanie karty środkowym przyciskiem myszy; zamknięcie ostatniej karty zamyka aplikację, a standardowy prompt chroni niezapisane zmiany. W ustawieniach motywu jest jawny „Zastosuj motyw” i opcjonalny restart okna z zachowaniem otwartych buforów.
+
+Testy rc.10: 236 przypadków, 235 przechodzi. Jedyny znany wyjątek to Windows ReadOnly test na Linuksie jako root. Paczka folderowa rc.10; natywne Windows/blur i testy sprzętowe pozostają otwarte.
+
+## 0.7.0-rc.11 — 2026-11-19
+
+Dopasowanie menu: otwiera się 2 DIP w lewo, ma zerową górną/lewą krawędź i łączy się z przyciskiem bez separatora; pozycje hover są zaokrąglone, przy otwartym menu przycisk i popup używają tego samego tła. Karty otrzymały zewnętrzne dolne zaokrąglenie 4 DIP. Środkowy klik zamyka kartę, ostatnia karta zamyka aplikację po standardowej ochronie niezapisanych zmian. Testy Release: 235/236; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.12 — 2026-11-19
+
+Menu aplikacji przesunięto o 2 DIP w prawo względem rc.11, aby wyrównać jego lewą krawędź z przyciskiem.
+
+## 0.7.0-rc.13 — 2026-11-20
+
+Menu aplikacji przesunięto o 1 DIP w lewo względem rc.12. Dolne zewnętrzne zaokrąglenia kart zwiększono do 8 DIP i wyraźniej wystają poza krawędź karty, aby nie wyglądały jak wycięcia do środka. Testy Release: 235/236; jedyny znany wyjątek to ReadOnly na Linux/root.
+
+## 0.7.0-rc.14 — 2026-11-20
+
+Dolne narożniki kart rysują teraz zewnętrzne wybrzuszenia (ćwierćokrąg, 8 DIP) jako elementy poza ListBoxem, więc nie są przycinane. Menu aplikacji wyrównano dokładnie do lewej krawędzi przycisku (`HorizontalOffset=0`). Testy Release: 235/236; jedyny znany wyjątek to ReadOnly na Linux/root.
+
+## 0.7.0-rc.15 — 2026-11-20
+
+Dolne narożniki aktywnej karty są wypukłe i skierowane na zewnątrz: dwa ćwierćłuki 8 DIP w `TitleBarPanel`, poza obszarem przycinania listy kart, z 1-DIP zakładką pod kartę (brak szwy przy skalowaniu 125%/150%). Menu aplikacji ma lewą krawędź w tej samej linii co niebieski przycisk (`HorizontalOffset=0`); nowy test porównuje rzeczywiste pozycje ekranowe obu krawędzi. Testy Release: 236/237; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.16 — 2026-11-20
+
+Dolne narożniki aktywnej karty odwrócono: łuk jest teraz wklęsły, jak w projekcie referencyjnym — powierzchnia karty spływa „stopką” w pasek narzędzi, a belka tytułu zachowuje zaokrąglony wewnętrzny róg. Geometria `Path` ma 9 × 8 DIP (promień 8 DIP + 1 DIP zakładki pod kartę), nadal poza przycinającym `ListBoxem`. Przycisk aplikacji jest przyklejony do narożnika okna (`Margin=0`, pełna wysokość belki 36 DIP), a menu ma `CornerRadius=0,12,12,0` i `HorizontalOffset=0`, więc lewa krawędź przycisku i menu tworzy jedną prostą linię bez zaokrąglenia w lewym dolnym rogu. Hover nieaktywnej karty znów zaokrągla tylko górne rogi. Nowe testy: `OpenMenuLeftEdgeSitsOnTheApplicationButtonLeftEdge`, kwadratowy lewy dolny róg menu i pozycja przycisku w (0,0). Testy Release: 236/237; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.17 — 2026-11-20
+
+Menu aplikacji ma teraz ramkę także z lewej strony (`BorderThickness=1,0,1,1`, kolor `Hairline`). Popup zasłaniał delikatną ramkę okna na wysokości swojego rozwinięcia; 1-DIP krawędź w tym samym miejscu sprawia, że menu wygląda jak przedłużenie ramki okna, a nie jak prostokąt „wycinający” jej fragment. Górna krawędź pozostaje bez ramki, żeby menu łączyło się z przyciskiem w jedną powierzchnię, a lewy dolny róg pozostaje kwadratowy. Test regresji sprawdza nową grubość ramki. Testy Release: 236/237; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.18 — 2026-11-20
+
+Lewa krawędź menu ma teraz własny, wyraźniejszy ton ramki (`WindowFrame`: `#B9C3D2` w jasnym, `#46586F` w ciemnym motywie) zamiast bardzo jasnego `Hairline`, więc linia jest realnie widoczna i czyta się jak przedłużenie ramki okna, a nie jak jej brak. Ramka obejmuje lewą, prawą i dolną krawędź menu (górna pozostaje otwarta, żeby menu łączyło się z przyciskiem), a lewy dolny róg pozostaje kwadratowy. Test regresji sprawdza teraz nie tylko grubość, ale i kolor ramki. Testy Release: 236/237; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.19 — 2026-11-20
+
+Przycisk aplikacji działa jak przełącznik: drugie naciśnięcie zamyka otwarte menu. Wcześniej „klik poza menu” zamykał popup już przy naciśnięciu, ale to samo naciśnięcie wywoływało potem `Click` przycisku i menu otwierało się ponownie — z punktu widzenia użytkownika przycisk nigdy nie zamykał. Dodano 600-millisekundową blokadę ponownego otwarcia tuż po zamknięciu (`menuClosedAt`), a jawne zamknięcie przez przycisk nadal działa natychmiast. Dwa nowe testy: `ApplicationButtonClosesItsOwnMenu` oraz `PressAfterLightDismissDoesNotReopenTheMenu`. Testy Release: 238/239; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.20 — 2026-11-20
+
+Przycisk aplikacji nie ma już stałego kolorowego tła — domyślnie to tylko logo i napis „Noteix” w kolorze tekstu belki. Tło pojawia się na hover (dotychczasowy akcentowy prostokąt z zaokrąglonym lewym górnym rogiem, tekst zmienia się na biały) i po kliknięciu (karta `CardSurface` z ciemnym tekstem, zlana z menu). Kod nie ustawia już `Background`/`Foreground` przycisku ręcznie — cały stan obsługują style i klasa `open`. Zaktualizowano testy `TitleBarBrandIsCompact` i `ApplicationButtonTogglesItsMenu` oraz dodano `ApplicationButtonPaintsOnlyOnHoverAndWhenOpen`. Testy Release: 239/240; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.21 — 2026-11-23
+
+Menu aplikacji nie jest już osobnym oknem popupu: jest rysowane w warstwie overlay okna (`Popup.ShouldUseOverlayLayer = true`), więc dzieli z oknem układ współrzędnych DIP. Lewa krawędź menu to teraz fizyczna lewa krawędź okna na każdym DPI i na każdym monitorze — bez zaokrągleń pozycji okna popupu, które przy 125%/150% przesuwały menu o piksel w lewo lub w prawo. Menu nie ma własnej lewej linii (`BorderThickness = 0,0,1,1`); ramkę rysuje okno, więc biegnie ona przez menu jednym ciągiem, bez podwójnej kreski. Wysokość menu jest ograniczona do wysokości okna (przy niskim oknie pojawia się wewnętrzny scroll), bo overlay nie może wyjść poza okno. Zamykanie: wybór pozycji, Escape, klik poza menu, deaktywacja okna; przycisk aplikacji nadal działa jako przełącznik. Nowe testy: hosting w overlay, pozycja `(0, 36)`, brak lewej linii, Escape, klik poza, nawigacja strzałkami, limit wysokości i zamknięcie po wybraniu pozycji. Testy Release: 245/246; jedyny znany wyjątek to ReadOnly na Linux/root.
+## 0.7.0-rc.22 — 2026-11-23
+
+Pięć poprawek wyglądu z uwag użytkownika. Dolne wklęsłe narożniki kart zmniejszono o połowę (8 → 4 DIP), a górne zaokrąglenie karty ustawiono na ten sam promień 4 DIP, więc oba końce karty wyglądają identycznie. Przyciski sterowania oknem wypełniają teraz całą wysokość belki (36 DIP) i dochodzą do prawej krawędzi okna; hover jest pełnym prostokątem od góry do dołu belki, bez wciętego kwadratu, a glify są dokładnie wyśrodkowane (44 × 36, środek 22 × 18). Zamknięcie karty przesunięto w prawo: kwadrat 25 × 25 ma równe 4-DIP odstępy od góry, dołu i prawej krawędzi karty; zamiast tła hover powiększa krzyżyk o 12% i pogrubia kreskę (1,3 → 1,5). Karty są teraz dosłownie obok siebie — poziomy margines elementu wynosi 0, a 3-DIP wcięcie przeniesiono na listę, więc hover nie zostawia paska belki między kartami. Menu aplikacji ma stałą szerokość 434 DIP (5% więcej niż naturalne 413 DIP), a margines pozycji menu jest stały, więc najechanie na najdłuższą pozycję nie rozszerza już panelu. Doszły testy: sąsiedztwo kart bez szczeliny, równe wcięcie i hover krzyżyka, pełna wysokość i wyśrodkowanie przycisków okna oraz stała szerokość menu. Testy Release: 249/250; jedyny znany wyjątek to ReadOnly na Linux/root.

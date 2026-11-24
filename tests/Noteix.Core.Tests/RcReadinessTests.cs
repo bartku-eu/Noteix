@@ -31,7 +31,7 @@ public sealed class RcReadinessTests
     }
     [AvaloniaFact] public void FontPickerUsesNamedFamiliesAndAppliesSelectionToBothViews()
     {
-        using var f = new Fixture(); f.Window.FindControl<Button>("SettingsButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); var dialog = Assert.Single(f.Window.OwnedWindows);
+        using var f = new Fixture(); UiMenu.Invoke(f.Window, "Ustawienia…"); var dialog = Assert.Single(f.Window.OwnedWindows);
         dialog.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 1; f.Pump();
         var picker = dialog.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "FontChoice");
         var clearedPreview = Assert.IsType<TextBlock>(picker.ItemTemplate!.Build(null)); Assert.Equal("", clearedPreview.Text);

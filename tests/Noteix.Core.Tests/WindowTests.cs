@@ -68,7 +68,7 @@ public sealed class WindowTests
             var point = maximize.TranslatePoint(default, window)!.Value;
             Assert.True(point.X >= 0);
             Assert.True(point.X + maximize.Bounds.Width <= window.ClientSize.Width + 1);
-            Assert.True(maximize.Bounds.Height >= 40);
+            Assert.True(maximize.Bounds.Height >= 30);
             Assert.True(window.FindControl<ListBox>("WorkspaceList")!.Bounds.Width < window.ClientSize.Width);
         }
         finally { window.Close(); }
@@ -83,11 +83,13 @@ public sealed class WindowTests
         window.Show();
         try
         {
-            var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "⚙");
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            UiMenu.Invoke(window, "Ustawienia…");
             var dialog = Assert.Single(window.OwnedWindows);
             var combo = dialog.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "ThemeChoice");
             combo.SelectedIndex = 2;
+            Assert.Equal(AppTheme.System, store.Load().Theme);
+            dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ApplyThemeButton")
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Application.Current!.RequestedThemeVariant);
             Assert.Equal(AppTheme.Dark, store.Load().Theme);
             dialog.Close();
@@ -158,7 +160,7 @@ public sealed class WindowTests
             dialog = Assert.Single(window.OwnedWindows);
             dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Nie zapisuj").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await Task.Delay(20);
-            Assert.Single(vm.Workspaces); Assert.True(vm.SelectedWorkspace!.IsHome);
+            Assert.False(window.IsVisible);
         }
         finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); }
     }
@@ -191,8 +193,8 @@ public sealed class WindowTests
             await window.OpenPathAsync(path); vm.SelectedWorkspace!.Buffer!.Document.Text = "saved on close";
             window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control); window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
             Assert.Single(window.OwnedWindows).GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Zapisz").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            for (var i = 0; i < 100 && vm.SelectedWorkspace?.IsHome != true; i++) await Task.Delay(10);
-            Assert.True(vm.SelectedWorkspace!.IsHome); Assert.Equal("saved on close", await File.ReadAllTextAsync(path));
+            for (var i = 0; i < 100 && window.IsVisible; i++) await Task.Delay(10);
+            Assert.False(window.IsVisible); Assert.Equal("saved on close", await File.ReadAllTextAsync(path));
         }
         finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); Directory.Delete(directory, true); }
     }
@@ -246,8 +248,7 @@ public sealed class WindowTests
         window.Show();
         try
         {
-            var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "ⓘ");
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            UiMenu.Invoke(window, "O aplikacji…");
             var dialog = Assert.Single(window.OwnedWindows);
             var version = typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false).Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion.Split('+')[0];
             Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == $"Wersja {version}");
@@ -256,4 +257,3 @@ public sealed class WindowTests
         finally { window.Close(); }
     }
 }
-

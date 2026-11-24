@@ -2,6 +2,7 @@
  <UserControl.Styles>
   <Style Selector="Button"><Setter Property="CornerRadius" Value="7"/><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="10,5"/><Setter Property="Background" Value="{DynamicResource SoftHover}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/></Style>
   <Style Selector="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+  <Style Selector="Button.primary"><Setter Property="Background" Value="{DynamicResource AccentInk}"/><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/><Setter Property="BorderThickness" Value="0"/></Style>
  </UserControl.Styles>
  <Grid Name="PaneRoot" RowDefinitions="*" Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
   <Border Grid.Row="0" ZIndex="10" VerticalAlignment="Top" HorizontalAlignment="Right" MaxWidth="620" Margin="16,12,28,0" Name="SearchBar" IsVisible="False" CornerRadius="14" ClipToBounds="True" Background="Transparent" BoxShadow="0 8 26 0 #38000000" BorderThickness="1" BorderBrush="{DynamicResource Hairline}" TextElement.Foreground="{DynamicResource Ink}">
@@ -10,7 +11,7 @@
     <Border Name="SearchGlass" Background="{DynamicResource SearchSurface}" CornerRadius="14" IsHitTestVisible="False"/>
    <StackPanel Spacing="8" Margin="12">
     <Grid ColumnDefinitions="*,Auto,Auto"><TextBox Name="Query" Watermark="Znajdź (Enter: następny)" KeyDown="SearchKey"/><Button Grid.Column="1" Content="Następny" Click="FindNext" Margin="6,0"/><Button Grid.Column="2" Content="×" Click="HideSearch" ToolTip.Tip="Zamknij wyszukiwanie"/></Grid>
-    <Grid Name="ReplaceRow" ColumnDefinitions="*,Auto,Auto"><TextBox Name="Replacement" Watermark="Zamień na"/><Button Grid.Column="1" Content="Zamień" Click="ReplaceOne" Margin="6,0"/><Button Grid.Column="2" Content="Wszystko" Click="ReplaceAll"/></Grid>
+    <Grid Name="ReplaceRow" ColumnDefinitions="*,Auto,Auto"><TextBox Name="Replacement" Watermark="Zamień na"/><Button Grid.Column="1" Content="Zamień" Click="ReplaceOne" Margin="6,0"/><Button Grid.Column="2" Classes="primary" Content="Wszystko" Click="ReplaceAll"/></Grid>
     <WrapPanel><CheckBox Name="CaseSensitive" Content="Wielkość liter" Margin="0,0,14,0"/><CheckBox Name="WholeWord" Content="Całe słowa" Margin="0,0,14,0"/><CheckBox Name="UseRegex" Content="Regex"/><TextBlock Name="SearchStatus" VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap"/></WrapPanel>
    </StackPanel>
    </Grid>
@@ -24,13 +25,13 @@
    </Grid>
   </Border>
   <views:DocumentOverview Name="SearchOverview" ZIndex="4" HorizontalAlignment="Right" Margin="0,0,19,0"/>
-  <Border Name="StatusPanel" Grid.Row="0" Height="30" VerticalAlignment="Center" IsVisible="False" BorderThickness="0,1,0,0" BorderBrush="#208098BB" Padding="10,0">
-   <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+  <Border Name="StatusPanel" Grid.Row="0" Height="21" VerticalAlignment="Center" IsVisible="False" BorderThickness="0,1,0,0" BorderBrush="#208098BB" Padding="10,0">
+   <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Height="18" VerticalAlignment="Center">
     <TextBlock FontFamily="Segoe UI" Name="CaretStatus" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-    <Button Grid.Column="1" Classes="chrome footer" Name="EncodingButton" Click="ChooseEncoding" FontSize="11" Height="28" MinHeight="28" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Kodowanie zapisu / otwórz ponownie"/>
-    <Button Grid.Column="2" Classes="chrome footer" Name="LinesButton" Click="ChooseLines" FontSize="11" Height="28" MinHeight="28" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Zakończenia linii"/>
+    <Button Grid.Column="1" Classes="chrome status" Name="EncodingButton" Click="ChooseEncoding" FontSize="11" Height="18" MinHeight="18" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Kodowanie zapisu / otwórz ponownie"/>
+    <Button Grid.Column="2" Classes="chrome status" Name="LinesButton" Click="ChooseLines" FontSize="11" Height="18" MinHeight="18" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Zakończenia linii"/>
     <TextBlock FontFamily="Segoe UI" Grid.Column="3" Name="LanguageStatus" FontSize="11" Margin="8,0" VerticalAlignment="Center"/>
-    <Button Grid.Column="4" Classes="chrome footer" Name="ZoomButton" Content="100%" Click="ResetZoom" FontSize="11" Height="28" MinHeight="28" VerticalAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Przywróć powiększenie 100%"/>
+    <Button Grid.Column="4" Classes="chrome status" Name="ZoomButton" Content="100%" Click="ResetZoom" FontSize="11" Height="18" MinHeight="18" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="6,0" ToolTip.Tip="Przywróć powiększenie 100%"/>
    </Grid>
   </Border>
  </Grid>

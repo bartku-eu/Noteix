@@ -23,6 +23,7 @@ public partial class MainWindow
     private string recoveryNotice = "";
     private readonly HashSet<DocumentBuffer> discardedAtExit = [];
     public IReadOnlyList<string> StartupPaths { get; set; } = [];
+    public bool SkipSessionRestoreOnStartup { get; set; }
     public string? CurrentSessionPath => sessions?.CurrentPath;
     public Task StartupWork { get; private set; } = Task.CompletedTask;
     public Task SessionSaveWork { get; private set; } = Task.CompletedTask;
@@ -46,7 +47,11 @@ public partial class MainWindow
     {
         if (stopped || lifetimeReady) return;
         lifetimeReady = true;
-        try { sessions = new SessionStore(Path.Combine(settingsStore.DirectoryPath, "sessions")); await RestorePreviousSessionAsync(false); }
+        try
+        {
+            sessions = new SessionStore(Path.Combine(settingsStore.DirectoryPath, "sessions"));
+            if (!SkipSessionRestoreOnStartup) await RestorePreviousSessionAsync(false);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { recoveryNotice = "Nie działa zapis sesji: " + ex.Message; }
         if (stopped) return;
         RefreshServices(); checkpointTimer.Start(); monitorTimer.Start(); UpdateFileNotice();

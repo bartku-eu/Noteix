@@ -1,0 +1,55 @@
+# Zrzuty ekranu
+
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **0.7.0-rc.22**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+
+Headless nie komponuje akrylu, więc belka tytułowa jest tu nieprzezroczystym wariantem palety (`TitleSurface`). Na Windowsie z włączonymi efektami przezroczystości ta sama belka jest akrylowa. Reszta układu, palety, ikon i typografii jest renderowana przez aplikację bez zmian.
+
+## Strona startowa
+
+![Strona startowa Noteix](screenshots/01-home.png)
+
+## Edytor i karty
+
+![Edytor z kartami](screenshots/02-editor.png)
+
+## Folder projektu
+
+![Folder projektu i drzewo plików](screenshots/03-project.png)
+
+## Porównywanie dokumentów
+
+![Porównywanie dwóch dokumentów](screenshots/04-compare.png)
+
+## Menu aplikacji
+
+![Menu aplikacji](screenshots/05-menu.png)
+
+## Ustawienia
+
+![Ustawienia — motyw i paleta](screenshots/06-settings.png)
+
+## Dialogi
+
+![Dialog O aplikacji](screenshots/07-about.png)
+
+![Wybór dokumentów do porównania](screenshots/08-compare-dialog.png)
+
+## Ciemny motyw
+
+![Ciemny edytor](screenshots/09-dark-editor.png)
+
+![Ciemne menu aplikacji z podświetloną najdłuższą pozycją](screenshots/10-dark-menu.png)
+
+## Detale interfejsu
+
+Przyciski sterowania oknem: hover zamknięcia od góry do dołu belki i do prawej krawędzi.
+
+![Przycisk zamknięcia z hoverem](screenshots/11-window-controls-close-hover.png)
+
+Krzyżyk karty: hover powiększa glif i pogrubia kreskę, bez tła.
+
+![Krzyżyk karty w stanie hover](screenshots/12-tab-close-hover.png)
+
+Karty stykają się bez szczeliny; hover nie odsłania paska belki.
+
+![Sąsiednie karty bez szczeliny](screenshots/13-adjacent-tabs.png)

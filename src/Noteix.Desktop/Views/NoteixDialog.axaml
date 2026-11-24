@@ -1,0 +1,30 @@
+﻿<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ x:Class="Noteix.Desktop.Views.NoteixDialog" Title="Noteix"
+ ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="34" TransparencyLevelHint="AcrylicBlur,Blur,Transparent"
+ FontFamily="Segoe UI, Inter, sans-serif" Background="{DynamicResource HomeSurface}" Foreground="{DynamicResource Ink}"
+ CanResize="False" ShowInTaskbar="False">
+ <Window.Styles>
+  <Style Selector="Path"><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/></Style>
+  <Style Selector="Button#DialogCloseButton:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
+  <Style Selector="Button#DialogCloseButton:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
+ </Window.Styles>
+ <Panel>
+  <ExperimentalAcrylicBorder Name="WindowAcrylic" IsHitTestVisible="False"/>
+ <Grid Name="DialogLayout" RowDefinitions="34,*">
+  <Border Background="{DynamicResource TitleSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+   <Grid ColumnDefinitions="*,Auto">
+    <Border PointerPressed="DragTitle" Background="Transparent">
+     <StackPanel Orientation="Horizontal" Spacing="7" Margin="12,0" VerticalAlignment="Center">
+      <Image Source="/Assets/Noteix.png" Width="16" Height="16"/>
+      <TextBlock Name="DialogTitleText" Text="Noteix" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     </StackPanel>
+    </Border>
+    <Button Grid.Column="1" Name="DialogCloseButton" Click="CloseDialog" Margin="0,0,6,0" Width="30" MinWidth="30" Height="24" MinHeight="24" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="7" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Zamknij" AutomationProperties.Name="Zamknij okno">
+     <Path Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource MutedInk}" StrokeThickness="1.4" Data="M1,1 L9,9 M9,1 L1,9"/>
+    </Button>
+   </Grid>
+  </Border>
+  <ContentControl Grid.Row="1" Name="DialogBody" VerticalContentAlignment="Stretch"/>
+ </Grid>
+ </Panel>
+</Window>

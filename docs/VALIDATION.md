@@ -1,3 +1,51 @@
+# Aktualizacja 0.7.0-rc.22 — 2026-11-23
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.22` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Zmiany wyglądu: promień dolnych narożników kart 4 DIP (o połowę mniej) równy górnemu; przyciski okna 44 × 36 DIP od krawędzi do krawędzi belki z wyśrodkowanymi glifami; krzyżyk karty 25 × 25 z równymi odstępami 4 DIP i hoverem skalującym glif o 12%; karty bez szczeliny między sobą; menu aplikacji o stałej szerokości 434 DIP. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc22`.
+
+Testy Release: 249 z 250 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows ani testów DPI/touch; w szczególności zaokrąglenie prawego górnego narożnika okna nad czerwonym hoverem zamknięcia, wygląd pełnowysokich przycisków przy maksymalizacji oraz ciągłość ramki DWM nad menu wymagają potwierdzenia na Windowsie. Galeria zrzutów z `Avalonia.Headless` (render Skia) znajduje się w `docs/screenshots/` i `docs/SCREENSHOTS.md`; headless nie komponuje akrylu, więc belka tytułowa jest na nich nieprzezroczystym wariantem palety, a nie akrylem.
+
+# Aktualizacja 0.7.0-rc.21 — 2026-11-23
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.21` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Menu aplikacji jest rysowane w warstwie overlay okna (`Popup.ShouldUseOverlayLayer = true`), a nie w osobnym oknie popupu, więc jego lewa krawędź jest lewą krawędzią okna niezależnie od DPI i monitora. Menu nie ma własnej lewej linii — ramkę rysuje okno, więc linia biegnie przez menu bez przerwy. Wysokość menu jest ograniczona do wysokości okna (scroll przy niskim oknie). Zrzuty weryfikacyjne: `artifacts/ui-proof/rc21`.
+
+Testy Release: 245 z 246 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru; w szczególności wygląd natywnej ramki DWM nad treścią overlay wymaga potwierdzenia na Windowsie.
+
+# Aktualizacja 0.7.0-rc.20 — 2026-11-20
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.20` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Przycisk aplikacji nie ma już stałego kolorowego tła: domyślnie to logo i napis, hover odsłania akcentowy prostokąt, a otwarte menu wypełnia przycisk kolorem karty. Bez zmian: przełącznikowe zamykanie menu, lewa krawędź menu w tonie ramki okna, wklęsłe narożniki kart.
+
+Testy Release: 239 z 240 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru.
+
+# Aktualizacja 0.7.0-rc.19 — 2026-11-20
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.19` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Przycisk aplikacji działa teraz jako przełącznik: drugie naciśnięcie zamyka menu (blokada 600 ms po zamknięciu ignoruje klik dostarczony przez ten sam gest, który wywołał light dismiss). Menu zachowuje lewą krawędź w tonie ramki okna, wklęsłe dolne narożniki kart i przyklejenie do narożnika okna.
+
+Testy Release: 238 z 239 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru.
+
+# Aktualizacja 0.7.0-rc.18 — 2026-11-20
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.18` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Menu aplikacji ma lewą krawędź w tonie ramki okna (nowy brush `WindowFrame`, 1 DIP, `BorderThickness=1,0,1,1`), więc nie „wycina” już ramki okna, lecz ją przedłuża; górna krawędź pozostaje otwarta, a lewy dolny róg jest kwadratowy. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc18`.
+
+Testy Release: 236 z 237 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru.
+
+# Aktualizacja 0.7.0-rc.17 — 2026-11-20
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.17` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Zawiera menu aplikacji z lewą krawędzią ramki (`BorderThickness=1,0,1,1`), która przedłuża delikatną ramkę okna zamiast ją zasłaniać, a także wklęsłe dolne narożniki aktywnej karty i przycisk aplikacji przyklejony do narożnika okna. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc17`.
+
+Testy Release: 236 z 237 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru.
+
+# Aktualizacja 0.7.0-rc.16 — 2026-11-20
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.16` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Zawiera wklęsłe dolne narożniki aktywnej karty (odwrócony ćwierćłuk 8 DIP, rysowany poza przycinającym ListBoxem, z 1-DIP zakładką pod kartę), przycisk aplikacji przyklejony do narożnika okna (bez marginesu, pełna wysokość belki) oraz menu o kwadratowym lewym dolnym rogu i lewej krawędzi w linii z przyciskiem. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc16`.
+
+Testy Release: 236 z 237 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru.
+
+# Aktualizacja 0.7.0-rc.15 — 2026-11-20
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.15` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Zawiera zewnętrzne, wypukłe wybrzuszenia dolnych narożników aktywnej karty (rysowane poza przycinającym ListBoxem), menu o lewej krawędzi dokładnie w linii z przyciskiem, styl menu połączony z przyciskiem, zaokrąglony hover, środkowy klik zamykający kartę, zamknięcie aplikacji po ostatniej karcie oraz jawne stosowanie motywu z opcjonalnym restartem okna. Runtimeconfig wymaga `Microsoft.NETCore.App` 10.0.0 x64; runtime nie jest dołączony. Manifest i sumy plików: `artifacts/release-reports/Noteix-0.7.0-rc.15`.
+
+Testy Release: 236 z 237 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root, który ignoruje ten atrybut. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE, zawartości i sum SHA-256. Skrót używa ścieżek względnych `App\Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows, testów DPI/touch ani sprzętowych bramek odbioru.
+
 # Aktualizacja 0.7.0-rc.2 — 2026-11-08
 
 209/209 testów Release (167 Core/integracja + 42 Editor), zero niepowodzeń. Naprawiona ikona EXE; paczka folderowa z App i skrótem. Weryfikacja zasobów ikony, skrótu, sum SHA-256 i runtimeconfig; wymagany .NET Runtime 10 x64. Bieżąca paczka: Releases/Noteix-0.7.0-rc.2. Wyniki poprzednich kandydatów poniżej są historyczne; stare lokalne paczki i wyniki kompilacji usunięto po publikacji rc.2. Nie deklarujemy nowej natywnej próby całego interfejsu ani testów sprzętowych.

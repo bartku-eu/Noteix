@@ -11,6 +11,9 @@ namespace Noteix.Desktop.Views;
 
 public partial class MainWindow
 {
+    private const string CompareGlyph = "M2,2 L8,2 8,20 2,20 Z M16,2 L22,2 22,20 16,20 Z M9,8 L15,8 M9,14 L15,14";
+    private const string OpenGlyph = "M2,7 L8,7 10,10 22,10 20,21 2,21 Z M2,7 L2,4 9,4 12,7 21,7 21,10";
+    private const string CancelGlyph = "M3,3 L17,17 M17,3 L3,17";
     private static readonly SemaphoreSlim ComparisonGate = new(1);
     private HomeWorkspaceViewModel? comparisonWorkspace;
     private readonly HashSet<DocumentBuffer> comparisonBuffers = [];
@@ -106,20 +109,46 @@ public partial class MainWindow
         if (ViewModel.Documents.Find(path) is { } existing) return existing;
         ViewModel.Documents.RegisterSave(buffer, path); return buffer;
     }
+    /// <summary>Dialog button with an icon and even text padding. Content stays the plain label, so callers can still match it by text.</summary>
+    private static Button DialogAction(string label, string glyph, bool primary = false)
+    {
+        var button = new Button
+        {
+            Content = label,
+            Padding = new Thickness(14, 8),
+            MinWidth = 104,
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            ContentTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((text, _) => new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                Children =
+                {
+                    new Avalonia.Controls.Shapes.Path { Classes = { "noteixIcon" }, Data = Avalonia.Media.Geometry.Parse(glyph), Width = 14, Height = 14, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center },
+                    new TextBlock { Text = text, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }
+                }
+            })
+        };
+        if (primary) button.Classes.Add("primary");
+        return button;
+    }
     private async void ChooseComparison(object? sender, RoutedEventArgs e)
     {
         if (ioBusy) return;
         var choices = new ObservableCollection<CompareChoice>(ViewModel.AllBuffers.Select(buffer => new CompareChoice(buffer, buffer.Path)));
-        var dialog = CreateDialog("Porównaj dokumenty", 620, 350); dialog.MinWidth = 390; dialog.CanResize = true;
+        var dialog = CreateDialog("Porównaj dokumenty", 620, 260);
         var left = new ComboBox { ItemsSource = choices, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, SelectedItem = choices.FirstOrDefault(c => c.Buffer == splitWorkspace?.LeftPanel.Buffer) };
         var right = new ComboBox { ItemsSource = choices, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, SelectedItem = choices.FirstOrDefault(c => c.Buffer == splitWorkspace?.RightPanel.Buffer) };
         if (right.SelectedItem is null) right.SelectedItem = choices.FirstOrDefault(c => !Equals(c, left.SelectedItem));
-        var compare = new Button { Content = "Porównaj", IsEnabled = left.SelectedItem is not null && right.SelectedItem is not null };
+        var compare = DialogAction("Porównaj", CompareGlyph, primary: true); compare.IsEnabled = left.SelectedItem is not null && right.SelectedItem is not null;
         void SelectionChanged(object? _, SelectionChangedEventArgs __) => compare.IsEnabled = left.SelectedItem is not null && right.SelectedItem is not null;
         left.SelectionChanged += SelectionChanged; right.SelectionChanged += SelectionChanged;
         Button Pick(ComboBox target)
         {
-            var button = new Button { Content = "Wybierz plik…", Margin = new Thickness(8, 0, 0, 0) };
+            var button = DialogAction("Wybierz plik…", OpenGlyph);
+            button.Margin = new Thickness(8, 0, 0, 0); button.MinHeight = 38; button.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
             button.Click += async (_, _) =>
             {
                 var picked = await dialog.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Plik do porównania", AllowMultiple = false, FileTypeFilter = [FilePickerFileTypes.All] });
@@ -135,8 +164,16 @@ public partial class MainWindow
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }; var pick = Pick(combo); Grid.SetColumn(pick, 1); row.Children.Add(combo); row.Children.Add(pick); return row;
         }
         compare.Click += (_, _) => { if (left.SelectedItem is CompareChoice a && right.SelectedItem is CompareChoice b) dialog.Close((a, b)); };
-        var cancel = new Button { Content = "Anuluj", Margin = new Thickness(8, 0, 0, 0) }; cancel.Click += (_, _) => dialog.Close();
-        dialog.Content = new StackPanel { Margin = new Thickness(24), Spacing = 12, Children = { new TextBlock { Text = "Wybierz dwa dokumenty", FontSize = 21 }, new TextBlock { Text = "Lewy dokument" }, Row(left), new TextBlock { Text = "Prawy dokument" }, Row(right), new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Children = { compare, cancel } } } };
+        var cancel = DialogAction("Anuluj", CancelGlyph); cancel.Click += (_, _) => dialog.Close();
+        var layout = new Grid { Margin = new Thickness(20), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto") };
+        void Place(int row, Control control) { Grid.SetRow(control, row); layout.Children.Add(control); }
+        TextBlock Caption(string text) => new() { Text = text, Classes = { "dialogLabel" }, Margin = new Thickness(0, 0, 0, 5) };
+        var leftRow = Row(left); leftRow.Margin = new Thickness(0, 0, 0, 12);
+        Place(0, new TextBlock { Text = "Wybierz dwa dokumenty", FontSize = 16, FontWeight = Avalonia.Media.FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 14) });
+        Place(1, Caption("Lewy dokument")); Place(2, leftRow);
+        Place(3, Caption("Prawy dokument")); Place(4, Row(right));
+        Place(6, new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(0, 16, 0, 0), Children = { compare, cancel } });
+        SetDialogBody(dialog, layout);
         dialog.KeyDown += (_, key) => { if (key.Key == Avalonia.Input.Key.Escape) dialog.Close(); };
         var selection = await dialog.ShowDialog<(CompareChoice, CompareChoice)?>(this);
         if (selection is not { } selected) return;
