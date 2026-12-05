@@ -4,7 +4,7 @@
 
 **Noteix** — prosty, nowoczesny edytor tekstu dla Windows i Linux.
 
-Wersja **0.7.0-rc.22**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.7.0-rc.23**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 

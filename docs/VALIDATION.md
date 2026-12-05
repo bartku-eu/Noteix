@@ -1,3 +1,9 @@
+# Aktualizacja 0.7.0-rc.23 — 2026-12-05
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.23` (bez ZIP), z EXE i plikami runtime w root, zgodnie ze standardowym układem Structure.md (bez wrapper `App/`). Zmiany: migracja do uniwersalnego standardu projektowego (sześć dokumentów + start prompt), `Project.md` wypełniony, `scripts/` -> `tools/`, odświeżone ikony aplikacji i ikona projektu OpenCode, odświeżone zrzuty w `docs/screenshots`. Skrót `.lnk` zachowany jako konwencja projektowa. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc22` (UI bez zmian), galeria: `docs/screenshots`.
+
+Testy Release: 249 z 250 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root. Publikację sprawdzono pod kątem RID win-x64, runtimeconfig, braku `coreclr.dll`, ikon RT_ICON/RT_GROUP_ICON w EXE (7 rozmiarów 16–256), zawartości i sum SHA-256. Skrót używa ścieżek względnych `Noteix.Desktop.exe`. Nie wykonano natywnego uruchomienia Windows ani testów DPI/touch; w szczególności zaokrąglenie prawego górnego narożnika okna nad czerwonym hoverem zamknięcia, wygląd pełnowysokich przycisków przy maksymalizacji oraz ciągłość ramki DWM nad menu wymagają potwierdzenia na Windowsie.
+
 # Aktualizacja 0.7.0-rc.22 — 2026-11-23
 
 Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.22` (bez ZIP), z `App` i relokowalnym `Noteix.lnk`. Zmiany wyglądu: promień dolnych narożników kart 4 DIP (o połowę mniej) równy górnemu; przyciski okna 44 × 36 DIP od krawędzi do krawędzi belki z wyśrodkowanymi glifami; krzyżyk karty 25 × 25 z równymi odstępami 4 DIP i hoverem skalującym glif o 12%; karty bez szczeliny między sobą; menu aplikacji o stałej szerokości 434 DIP. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc22`.
