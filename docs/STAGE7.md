@@ -12,7 +12,7 @@ Data: 2026-11-07. Wersja: **0.7.0-rc.1**. Stan: kandydat przygotowany do odbioru
 
 ## Paczka
 
-`./scripts/Build-WindowsRc.ps1` uruchamia testy Release i publikuje Windows x64 framework-dependent bez trimowania. `-SkipTests` służy ponownemu pakowaniu już zweryfikowanych źródeł; manifest jawnie odnotowuje pominięcie testów w tej konkretnej operacji. Poprzednie paczki pozostają w `artifacts/previous-builds`.
+`./tools/Build-WindowsRc.ps1` uruchamia testy Release i publikuje Windows x64 framework-dependent bez trimowania. `-SkipTests` służy ponownemu pakowaniu już zweryfikowanych źródeł; manifest jawnie odnotowuje pominięcie testów w tej konkretnej operacji. Poprzednie paczki pozostają w `artifacts/previous-builds`.
 
 Wynik: `artifacts/Noteix-0.7.0-rc.1-win-x64.zip`. Rozpakowana paczka zawiera EXE, wymagane biblioteki, instrukcję, checklistę, changelog, manifest źródeł, sumy plików SHA-256 oraz metadane NuGet i dostępne pliki licencji zależności. Suma ZIP jest obok archiwum. To nie jest pełny audyt prawny licencji.
 

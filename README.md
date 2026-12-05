@@ -1,5 +1,9 @@
 # Noteix
 
+<p align="center"><img src="src/Noteix.Desktop/Assets/Noteix.png" width="96" alt="Noteix" /></p>
+
+**Noteix** — prosty, nowoczesny edytor tekstu dla Windows i Linux.
+
 Wersja **0.7.0-rc.22**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
@@ -107,7 +111,7 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.10`. Uruchom `Noteix.lnk` obok folderu `App` albo bezpośrednio `App/Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP.
 
-Budowanie i sprawdzanie: `./scripts/Build-WindowsRc.ps1` (domyślnie komplet testów Release). Nazwa, wersja i nazwa EXE pochodzą z ocenionych właściwości projektu. Skrypt nie nadpisuje istniejącej paczki tej samej wersji. Po publikacji lokalnie usunięto stare wyniki kompilacji; `bin`/`obj` zostaną odtworzone przy kolejnym budowaniu.
+Budowanie i sprawdzanie: `./tools/Build-WindowsRc.ps1` (domyślnie komplet testów Release). Nazwa, wersja i nazwa EXE pochodzą z ocenionych właściwości projektu. Skrypt nie nadpisuje istniejącej paczki tej samej wersji. Po publikacji lokalnie usunięto stare wyniki kompilacji; `bin`/`obj` zostaną odtworzone przy kolejnym budowaniu.
 
 Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
 
