@@ -250,8 +250,7 @@ public sealed class WindowTests
         {
             UiMenu.Invoke(window, "O aplikacji…");
             var dialog = Assert.Single(window.OwnedWindows);
-            var version = typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false).Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion.Split('+')[0];
-            Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == $"Wersja {version}");
+            Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == $"Wersja {Noteix.Desktop.BuildInfo.Display}");
             dialog.Close();
         }
         finally { window.Close(); }

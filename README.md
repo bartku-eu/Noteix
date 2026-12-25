@@ -4,7 +4,7 @@
 
 **Noteix** — prosty, nowoczesny edytor tekstu dla Windows (Linux planowany w przyszłości).
 
-Wersja **0.7.0-rc.24**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **RC · Build 261225002** (numeracja Build ID `YYMMDDNNN`; szczegóły: [Release.md](Release.md)). C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -19,7 +19,7 @@ Można przekazać ścieżkę pliku jako argument, np.:
 
 ## Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` na wersji **0.7.0-rc.24**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261225002**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Strona startowa | Edytor z kartami |
 | :---: | :---: |
@@ -109,15 +109,15 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 ## Kandydat Windows — etap 7
 
-Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.24`. EXE i pliki runtime znajdują się w katalogu głównym paczki (bez wrappera `App/`), razem ze skrótem `Noteix.lnk`. Uruchom skrót albo `Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP. Linux, jego pakiety i testy są planowane na przyszłość — 1.0 jest wydaniem Windows-only.
+Aktualny standardowy build testowy to folder `artifacts/build-261225002/` (ignorowany w Git). Uruchom `Noteix.Desktop.exe`; EXE i pliki runtime leżą w katalogu głównym (bez wrappera `App/` i bez ZIP). Wymagany .NET Runtime 10 x64; build nie zawiera runtime ani instalatora. `Releases/` nie jest już używany do zwykłych buildów — służy wyłącznie ewentualnym zatwierdzonym milestone’om. Główny cel: Windows 11 desktop oraz tablet Surface Go 2 przy skalowaniu 150%. Linux i jego buildy są planowane po RTM.
 
-Budowanie i sprawdzanie: `./tools/Build-WindowsRc.ps1` (domyślnie komplet testów Release). Nazwa, wersja i nazwa EXE pochodzą z ocenionych właściwości projektu. Skrypt nie nadpisuje istniejącej paczki tej samej wersji. Po publikacji lokalnie usunięto stare wyniki kompilacji; `bin`/`obj` zostaną odtworzone przy kolejnym budowaniu.
+Budowanie: `./tools/build.sh` — przydziela nowy Build ID (`tools/allocate_build_id.py`, stan w `build-state.json`), buduje Release, publikuje win-x64 framework-dependent do `artifacts/build-<BuildID>/` i zachowuje 3 najnowsze buildy. Testy: `dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC`.
 
 Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
 
-258 z 259 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Kandydat wymaga jeszcze testów sprzętowych i dłuższej pracy. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
+258 z 259 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Wymagana jeszcze weryfikacja Windows 11 i Surface Go 2 przy 150% oraz dłuższa praca. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
 
-## Nowości 0.7.0-rc.24
+## Nowości (Build 261225002 / poprzednie RC.24)
 
 - **Wyszukiwanie w plikach projektu (`Ctrl+Shift+F`)** — panel w sidebarze, wyniki grupowane po plikach, wielkość liter, całe słowa, regex, maski include/exclude, anulowanie; uwzględnia niezapisane bufory.
 - **Produktywność edytora** — komentarze (`Ctrl+/`), duplikowanie wiersza (`Ctrl+Shift+D`), przesuwanie wierszy (`Alt+↑/↓`), auto-wcięcie po Enter, podświetlanie nawiasów.
@@ -144,7 +144,7 @@ Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem p
 | Następna / poprzednia różnica | F7 / Shift+F7 |
 | Powiększ / pomniejsz | Ctrl++ / Ctrl+- lub Ctrl + rolka |
 
-Sesje, odzyskiwanie i monitorowanie plików są dostępne. 1.0 jest wydaniem Windows-only; Linux zostanie zaplanowany w przyszłości. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
+Sesje, odzyskiwanie i monitorowanie plików są dostępne. 1.0 jest wydaniem Windows-only (Windows 11 desktop + Surface Go 2 150%); Linux zostanie zaplanowany po RTM. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 

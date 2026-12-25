@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 261225002 (RC) — 2026-12-25
+
+Wdrożenie nowego standardu Release.md: numeracja buildów oparta na dacie i liczniku (`YYMMDDNNN`), stan w `build-state.json`, `tools/allocate_build_id.py`, `tools/rotate_artifacts.py` i `tools/build.sh`. Zwykłe buildy trafiają do `artifacts/build-<BuildID>/` (framework-dependent, Windows x64), logi do `/tmp/opencode/noteix-build-logs/`; `Releases/` nie jest używany automatycznie. Wersja w UI/About to `RC · Build 261225002`; `AssemblyVersion`/`FileVersion` pozostają techniczne `1.0.0.0`, a Build ID jest w `InformationalVersion` i metadanych. Główny cel: Windows 11 desktop i Surface Go 2 przy 150%. Linux i jego buildy odłożone po RTM. Testy Release: 258/259 (wyjątek ReadOnly na Linux/root).
+
+# Changelog
+
 ## 0.7.0-rc.4 — 2026-11-19
 
 Druga korekta wyglądu po uwagach użytkownika; bez zmian logiki. Wszystkie ikony paska narzędzi mają wspólne pole 12 × 12 DIP, `Stretch=Uniform` i wspólny środek — usunięto „falę” powodowaną rysowaniem części geometrii w rozmiarze naturalnym. Dolna belka jest optycznie wyśrodkowana (1 px w górę), a przycisk ustawień ma etykietę „Ustawienia”. Aktywna karta ma kolor paska narzędzi (`TabSurface`), brak dolnej krawędzi i wklęsłe narożniki (promień 7 DIP) scalające ją z paskiem jak w Edge. Okno główne, ustawienia i dialogi proszą o `AcrylicBlur/Blur`, a belka (90%) i powierzchnia strony (94%) są lekko przezroczyste; przy braku wsparcia systemowego wracają kolory w pełni kryjące. Ikony i wybrane stany korzystają z tonu wyliczanego z akcentu palety (`IconInk`, `SelectionSurface`), a drzewo projektu ma wektorowe, kolorowane ikony typów plików zamiast znaków tekstowych; aktywne karty i przyciski główne używają akcentu, a wiersze drzewa mają zaokrągloną pigułkę zaznaczenia. Pasek narzędzi jest minimalnie luźniejszy (30 DIP, padding 8,3). 227 testów (220 + 7 nowych regresji); w tym środowisku 226 przechodzi, a jedyna porażka to znany test atrybutu ReadOnly na Linuksie jako root.

@@ -9,9 +9,9 @@
 - **Short description:** Prosty, nowoczesny edytor tekstu dla Windows (Linux planowany w przyszłości).
 - **One-sentence purpose:** Szybki edytor tekstu z kartami, dwoma panelami, porównywaniem i obsługą folderów projektów.
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
-- **Target users:** Użytkownicy Windows potrzebujący szybkiego edytora tekstu.
+- **Target users:** Użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%) potrzebujący szybkiego edytora tekstu.
 - **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (baciany).
-- **Starting version:** 0.7.0-rc.24 (RC)
+- **Starting phase / Build ID:** RC / Build `261225002` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
 - **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (odświeżone 2026-12-04).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.
 
@@ -127,7 +127,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 
 - Development: Windows 11, Windows x64, Release, framework-dependent.
 - RC: Windows x64 only (zatwierdzone przez właściciela).
-- **RTM 1.0: wyłącznie Windows x64** (decyzja właściciela 2026-12-24). Linux, jego buildy, pakiety, instalatory i testy są planowane w przyszłości.
+- **RTM 1.0: wyłącznie Windows x64** (decyzja właściciela, aktualizacja 2026-12-25). Główny cel: Windows 11 desktop i Surface Go 2 przy 150%. Linux, jego buildy, pakiety, instalatory i testy są planowane po RTM (możliwy update).
 - Instalatory RTM: wybór `.exe`/`.msi` + portable self-contained ZIP dla Windows; brak paczek Linux.
 - Instalatory Windows: do decyzji właściciela (.exe/.msi, portable ZIP).
 - Auto-update: brak.
@@ -140,14 +140,15 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | `icon.png`, `favicon.ico` (root) | OpenCode, GitHub |
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
-| `Releases/Noteix-0.7.0-rc.24/` | paczka RC |
+| `artifacts/build-261225002/` | standardowy build RC (ignorowany w Git) |
+| `build-state.json` | stan licznika Build ID (trackowany w Git) |
 
 ## 12. Development stages
 
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | rc.2–rc.24, dokumentacja, zrzuty | 258/259 testów, walidacja natywna |
+| 7 | RC | Kandydat produkcyjny | RC Build 261225002, dokumentacja, zrzuty | 258/259 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria
@@ -198,3 +199,4 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 - **Owner-approved technical choices:** Avalonia 11.3.22, .NET 10, framework-dependent, Windows x64, skrót `.lnk`; 1.0 Windows-only, Linux później.
 - **Approval required before:** RTM, wybór licencji, publikacja GitHub Release, zmiana widoczności repozytorium, migracja struktury katalogów.
 - **Other project-specific instructions:** komunikacja po polsku; raportować co niezweryfikowane natywnie.
+- **Build identity (Release.md):** standardowe buildy w `artifacts/build-<BuildID>/`, logi w `/tmp/opencode/noteix-build-logs/`; `Releases/` zarezerwowane dla zatwierdzonych milestone’ów i nie jest tworzone automatycznie.

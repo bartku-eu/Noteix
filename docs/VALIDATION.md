@@ -1,3 +1,7 @@
+# Aktualizacja Build 261225002 (RC) — 2026-12-25
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261225002/` (framework-dependent, bez ZIP). Build ID przydzielony przez `tools/allocate_build_id.py` i zapisany w `build-state.json`; wersja w UI `RC · Build 261225002`. Testy Release: 258 z 259 zaliczonych; wyjątek `ReadOnlyFileIsNotModified` na Linux/root. Dokumentacja standardu zaktualizowana do nowego Release.md; główny cel Windows 11 desktop + Surface Go 2 przy 150%, Linux po RTM. Nie wykonano natywnego uruchomienia Windows/Surface Go 2.
+
 # Aktualizacja 0.7.0-rc.24 — 2026-12-25
 
 Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.24` (bez ZIP), z EXE i plikami runtime w root. Zmiany: wyszukiwanie w plikach projektu, produktywność edytora, Drag & Drop + Save All, prowadnice wcięć / białe znaki / trim przy zapisie, poziomy podział paneli. Zaktualizowano dokumentację pod 1.0 Windows-only (Linux w przyszłości). Testy Release: 258 z 259 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root. Nie wykonano natywnego uruchomienia Windows ani testów DPI/touch.

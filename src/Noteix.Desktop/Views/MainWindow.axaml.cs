@@ -14,7 +14,7 @@ public partial class MainWindow : Window
 {
     private readonly SettingsStore settingsStore;
     private AppSettings settings;
-    private static string Version => typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+    private static string Version => Noteix.Desktop.BuildInfo.Display;
     public MainWindow() : this(new SettingsStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Noteix", "settings.json"))) { }
     public MainWindow(SettingsStore settingsStore)
     {

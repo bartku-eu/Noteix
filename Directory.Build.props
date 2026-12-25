@@ -1,1 +1,11 @@
-<Project><PropertyGroup><Version>0.7.0-rc.24</Version><ImplicitUsings>enable</ImplicitUsings></PropertyGroup></Project>
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Phase Condition="'$(Phase)' == ''">RC</Phase>
+    <BuildId Condition="'$(BuildId)' == ''">unallocated</BuildId>
+    <InformationalVersion>$(Phase) Build $(BuildId)</InformationalVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

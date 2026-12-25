@@ -6,3 +6,8 @@ desktop.ini
 Prompt.txt
 artifacts/
 Releases/
+/build-state.lock
+**/__pycache__/
+*.pyc
+core.*
+*.dmp
