@@ -45,7 +45,7 @@ public partial class MainWindow
             foreach (var pane in new[] { DocumentView, RightDocumentView })
             {
                 pane.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
-                pane.SetMinimap(settings.Minimap); pane.HorizontalScrollSpeed = settings.HorizontalScrollSpeed;
+                pane.SetMinimap(settings.Minimap); pane.SetIndentGuides(settings.ShowIndentGuides); pane.SetWhitespace(settings.ShowWhitespace); pane.HorizontalScrollSpeed = settings.HorizontalScrollSpeed;
             }
             try { settingsStore.Save(settings); error.Text = ""; RefreshServices(); MarkSessionDirty(); return true; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { error.Text = "Nie udało się zapisać ustawień. " + ex.Message; return false; }
@@ -107,7 +107,10 @@ public partial class MainWindow
             new TabItem { Header = "Wygląd", Content = new ScrollViewer { Content = Page(Label("Motyw aplikacji"), theme, Label("Paleta kolorystyczna"), palette, applyTheme, restartAfterTheme, Label("Szybkość bocznej rolki (poziomo)"), speed) } },
             new TabItem { Header = "Edytor", Content = new ScrollViewer { Content = Page(Label("Czcionka"), family, Label("Rozmiar bazowy"), size, applyFont,
                 Check("WrapChoice", "Zawijaj długie wiersze", settings.WordWrap, value => settings = settings with { WordWrap = value }),
-                Label("Numery linii"), lines, Check("MinimapChoice", "Pokazuj minimapę dokumentu", settings.Minimap, value => settings = settings with { Minimap = value })) } },
+                Label("Numery linii"), lines, Check("MinimapChoice", "Pokazuj minimapę dokumentu", settings.Minimap, value => settings = settings with { Minimap = value }),
+                Check("IndentGuidesChoice", "Pokazuj prowadnice wcięć", settings.ShowIndentGuides, value => settings = settings with { ShowIndentGuides = value }),
+                Check("WhitespaceChoice", "Pokazuj białe znaki (spacje i taby)", settings.ShowWhitespace, value => settings = settings with { ShowWhitespace = value }),
+                Check("TrimOnSaveChoice", "Usuwaj końcowe spacje przy zapisie", settings.TrimTrailingWhitespaceOnSave, value => settings = settings with { TrimTrailingWhitespaceOnSave = value })) } },
             new TabItem { Header = "Pliki i sesje", Content = new ScrollViewer { Content = Page(
                 Check("RestoreSessionChoice", "Przywracaj poprzednią sesję", settings.RestoreSession, value => settings = settings with { RestoreSession = value }),
                 Check("RecoveryChoice", "Zapisuj kopie odzyskiwania", settings.RecoveryEnabled, value => settings = settings with { RecoveryEnabled = value }),

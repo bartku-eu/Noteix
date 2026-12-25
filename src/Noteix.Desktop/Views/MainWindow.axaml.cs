@@ -22,6 +22,12 @@ public partial class MainWindow : Window
         InitializeComponent();
         WorkspaceList.AddHandler(PointerPressedEvent, WorkspacePointerPressed, RoutingStrategies.Tunnel);
         InitializeEditorIntegration();
+        InitializeProjectSearch();
+        DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        AddHandler(DragDrop.DropEvent, OnDrop);
+        WorkspaceList.AddHandler(PointerMovedEvent, WorkspacePointerMoved, RoutingStrategies.Tunnel);
+        WorkspaceList.AddHandler(PointerReleasedEvent, WorkspacePointerReleased, RoutingStrategies.Tunnel);
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
         LayoutUpdated += (_, _) => UpdateTabFlares();
@@ -37,6 +43,8 @@ public partial class MainWindow : Window
         {
             pane.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
             pane.SetMinimap(settings.Minimap);
+            pane.SetIndentGuides(settings.ShowIndentGuides);
+            pane.SetWhitespace(settings.ShowWhitespace);
             pane.HorizontalScrollSpeed = settings.HorizontalScrollSpeed;
             pane.PreferencesChanged += () =>
             {
@@ -59,6 +67,8 @@ public partial class MainWindow : Window
         if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            if (e.Key == Key.S && e.KeyModifiers.HasFlag(KeyModifiers.Alt)) { SaveAllDocuments(sender, e); e.Handled = true; return; }
+            if (e.Key == Key.F && shift) { OpenProjectSearch(sender, e); e.Handled = true; return; }
             switch (e.Key)
             {
                 case Key.N: NewDocument(sender, e); e.Handled = true; return;
@@ -143,17 +153,41 @@ public partial class MainWindow : Window
         if (!LeftTabFlare.IsVisible || !RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = true;
     }
 
+    private HomeWorkspaceViewModel? tabDragWorkspace;
+    private Point tabDragStart;
+    private bool tabDragging;
     private void WorkspacePointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(WorkspaceList).Properties.IsMiddleButtonPressed
-            || e.Source is not Control source) return;
-        var item = source is ListBoxItem listItem
-            ? listItem
-            : source.GetVisualAncestors().OfType<ListBoxItem>().FirstOrDefault();
+        if (e.Source is not Control source) return;
+        var item = source is ListBoxItem listItem ? listItem : source.GetVisualAncestors().OfType<ListBoxItem>().FirstOrDefault();
         if (item?.DataContext is not HomeWorkspaceViewModel workspace) return;
-        e.Handled = true;
-        _ = FileAction(() => CloseWorkspaceAsync(workspace));
+        var point = e.GetCurrentPoint(WorkspaceList);
+        if (point.Properties.IsMiddleButtonPressed) { e.Handled = true; _ = FileAction(() => CloseWorkspaceAsync(workspace)); }
+        else if (point.Properties.IsLeftButtonPressed) { tabDragWorkspace = workspace; tabDragStart = e.GetPosition(WorkspaceList); tabDragging = false; }
     }
+    private void WorkspacePointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (tabDragWorkspace is null || !e.GetCurrentPoint(WorkspaceList).Properties.IsLeftButtonPressed) { tabDragWorkspace = null; return; }
+        var point = e.GetPosition(WorkspaceList);
+        if (!tabDragging && Math.Abs(point.X - tabDragStart.X) + Math.Abs(point.Y - tabDragStart.Y) < 8) return;
+        tabDragging = true;
+        var target = WorkspaceAt(point);
+        if (target is null || ReferenceEquals(target, tabDragWorkspace)) return;
+        var from = ViewModel.Workspaces.IndexOf(tabDragWorkspace); var to = ViewModel.Workspaces.IndexOf(target);
+        if (from < 0 || to < 0 || from == to) return;
+        ViewModel.Workspaces.Move(from, to);
+        e.Handled = true;
+    }
+    private HomeWorkspaceViewModel? WorkspaceAt(Point point)
+    {
+        foreach (var item in WorkspaceList.GetRealizedContainers().OfType<ListBoxItem>())
+        {
+            var origin = item.TranslatePoint(default, WorkspaceList);
+            if (origin is { } offset && new Rect(offset, item.Bounds.Size).Contains(point) && item.DataContext is HomeWorkspaceViewModel workspace) return workspace;
+        }
+        return null;
+    }
+    private void WorkspacePointerReleased(object? sender, PointerReleasedEventArgs e) { tabDragWorkspace = null; tabDragging = false; }
     private void TitlePressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;

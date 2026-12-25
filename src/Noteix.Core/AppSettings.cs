@@ -21,6 +21,9 @@ public sealed record AppSettings
     public bool Minimap { get; init; }
     public bool WordWrap { get; init; }
     public bool? LineNumbers { get; init; }
+    public bool ShowIndentGuides { get; init; } = true;
+    public bool ShowWhitespace { get; init; }
+    public bool TrimTrailingWhitespaceOnSave { get; init; }
 }
 
 public sealed class SettingsStore(string path)

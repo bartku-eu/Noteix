@@ -2,9 +2,9 @@
 
 <p align="center"><img src="src/Noteix.Desktop/Assets/Noteix.png" width="96" alt="Noteix" /></p>
 
-**Noteix** — prosty, nowoczesny edytor tekstu dla Windows i Linux.
+**Noteix** — prosty, nowoczesny edytor tekstu dla Windows (Linux planowany w przyszłości).
 
-Wersja **0.7.0-rc.23**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **0.7.0-rc.24**. C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -19,7 +19,7 @@ Można przekazać ścieżkę pliku jako argument, np.:
 
 ## Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` na wersji **0.7.0-rc.22**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **0.7.0-rc.24**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Strona startowa | Edytor z kartami |
 | :---: | :---: |
@@ -109,15 +109,22 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 ## Kandydat Windows — etap 7
 
-Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.10`. Uruchom `Noteix.lnk` obok folderu `App` albo bezpośrednio `App/Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP.
+Aktualna paczka testowa to zwykły folder `Releases/Noteix-0.7.0-rc.24`. EXE i pliki runtime znajdują się w katalogu głównym paczki (bez wrappera `App/`), razem ze skrótem `Noteix.lnk`. Uruchom skrót albo `Noteix.Desktop.exe`. Ikona Noteix jest osadzona w EXE i używana przez skrót. Wymagany .NET Runtime 10 x64; paczka nie zawiera runtime ani instalatora. Nie tworzymy ZIP. Linux, jego pakiety i testy są planowane na przyszłość — 1.0 jest wydaniem Windows-only.
 
 Budowanie i sprawdzanie: `./tools/Build-WindowsRc.ps1` (domyślnie komplet testów Release). Nazwa, wersja i nazwa EXE pochodzą z ocenionych właściwości projektu. Skrypt nie nadpisuje istniejącej paczki tej samej wersji. Po publikacji lokalnie usunięto stare wyniki kompilacji; `bin`/`obj` zostaną odtworzone przy kolejnym budowaniu.
 
 Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
 
-236 testów w źródłach (209 bazowych plus 27 regresji interfejsu); 235 przechodzi w tym środowisku. Jedyny test ReadOnly nie przechodzi na Linuksie uruchomionym jako root. Kandydat wymaga jeszcze testów sprzętowych i dłuższej pracy; etap 7 jest przygotowany do odbioru, nie w pełni zatwierdzony. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
+258 z 259 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Kandydat wymaga jeszcze testów sprzętowych i dłuższej pracy. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
 
-Paczka `Releases/Noteix-0.7.0-rc.10` zawiera wszystkie dotychczasowe korekty: przycisk aplikacji z oryginalną ikoną, mniejsze narożniki bez haczyków, stonowaną ciemną paletę Ocean oraz jawne stosowanie motywu z opcjonalnym restartem okna. Starsze paczki pozostają bez zmian. Szczegóły: [docs/UI_REFINEMENTS.md](docs/UI_REFINEMENTS.md).
+## Nowości 0.7.0-rc.24
+
+- **Wyszukiwanie w plikach projektu (`Ctrl+Shift+F`)** — panel w sidebarze, wyniki grupowane po plikach, wielkość liter, całe słowa, regex, maski include/exclude, anulowanie; uwzględnia niezapisane bufory.
+- **Produktywność edytora** — komentarze (`Ctrl+/`), duplikowanie wiersza (`Ctrl+Shift+D`), przesuwanie wierszy (`Alt+↑/↓`), auto-wcięcie po Enter, podświetlanie nawiasów.
+- **Drag & Drop + Save All** — upuszczanie plików/folderów na okno, zmiana kolejności kart przeciąganiem, zapis wszystkich dokumentów (`Ctrl+Alt+S`).
+- **Ustawienia edytora** — prowadnice wcięć, białe znaki oraz trim końcowych spacji przy zapisie (domyślnie wyłączony).
+- **Poziomy podział paneli** — menu aplikacji: „Podziel edytor poziomo” / „Podziel edytor pionowo”; orientacja zapisywana w sesji.
+- Ustawienia i sesje zachowują nowe opcje; pełny opis w [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Skróty
 
@@ -127,14 +134,17 @@ Paczka `Releases/Noteix-0.7.0-rc.10` zawiera wszystkie dotychczasowe korekty: pr
 | Otwórz folder | Ctrl+Shift+O |
 | Historia plików | Alt+← / Alt+→ |
 | Otwórz / zapisz / zapisz jako | Ctrl+O / Ctrl+S / Ctrl+Shift+S |
+| Szukaj w plikach projektu | Ctrl+Shift+F |
+| Zapisz wszystkie | Ctrl+Alt+S |
 | Zamknij kartę | Ctrl+W |
 | Następna / poprzednia karta | Ctrl+Tab / Ctrl+Shift+Tab |
 | Znajdź / zamień / przejdź do wiersza | Ctrl+F / Ctrl+H / Ctrl+G |
+| Komentarz / duplikuj wiersz / przesuń wiersz | Ctrl+/ / Ctrl+Shift+D / Alt+↑, Alt+↓ |
 | Cofnij / ponów | Ctrl+Z / Ctrl+Y |
 | Następna / poprzednia różnica | F7 / Shift+F7 |
 | Powiększ / pomniejsz | Ctrl++ / Ctrl+- lub Ctrl + rolka |
 
-Sesje, odzyskiwanie i monitorowanie plików są dostępne. Następny etap 7 to przygotowanie Windows framework-dependent RC po zamknięciu sprzętowej weryfikacji DPI/dotyku. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
+Sesje, odzyskiwanie i monitorowanie plików są dostępne. 1.0 jest wydaniem Windows-only; Linux zostanie zaplanowany w przyszłości. Pliki UTF-32 nie są obsługiwane. Przy otwieraniu pliku ponad 20 MB pojawia się potwierdzenie.
 
 ## Weryfikacja
 

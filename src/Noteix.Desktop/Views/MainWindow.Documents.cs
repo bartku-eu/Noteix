@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using System.Text;
 using Noteix.Core;
 using Noteix.Editor;
 using Noteix.Desktop.ViewModels;
@@ -85,6 +86,7 @@ public partial class MainWindow
             if (await ChooseAsync("Zastąpić plik?", $"Plik „{Path.GetFileName(path)}” już istnieje. Zastąpić jego zawartość?", "Zastąp", "Anuluj") != 0) return false;
             expected = TextFileStore.Fingerprint(await File.ReadAllBytesAsync(path));
         }
+        if (settings.TrimTrailingWhitespaceOnSave) TrimTrailingWhitespace(buffer);
         var snapshot = buffer.Document.Text;
         var encoding = buffer.Encoding;
         var fingerprint = await files.SaveAsync(path, snapshot, encoding, expected);
@@ -95,6 +97,67 @@ public partial class MainWindow
         Status.Text = "Zapisano: " + Path.GetFileName(path);
         return !buffer.IsModified;
     }
+    private static string TrimEnds(string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        var i = 0;
+        while (i < text.Length)
+        {
+            var end = i;
+            while (end < text.Length && text[end] != '\r' && text[end] != '\n') end++;
+            var contentEnd = end;
+            while (contentEnd > i && (text[contentEnd - 1] == ' ' || text[contentEnd - 1] == '\t')) contentEnd--;
+            builder.Append(text, i, contentEnd - i);
+            if (end < text.Length)
+            {
+                if (text[end] == '\r' && end + 1 < text.Length && text[end + 1] == '\n') { builder.Append("\r\n"); i = end + 2; }
+                else { builder.Append(text[end]); i = end + 1; }
+            }
+            else i = end;
+        }
+        return builder.ToString();
+    }
+    private static void TrimTrailingWhitespace(DocumentBuffer buffer)
+    {
+        var text = buffer.Document.Text;
+        var trimmed = TrimEnds(text);
+        if (trimmed != text) buffer.Document.Replace(0, text.Length, trimmed);
+    }
+    private static string[] DroppedPaths(DragEventArgs e)
+    {
+        var paths = new List<string>();
+        if (e.DataTransfer is { } transfer)
+            foreach (var item in transfer.Items)
+                if (item.TryGetRaw(DataFormat.File) is IStorageItem storage && storage.TryGetLocalPath() is { } path) paths.Add(path);
+        return [.. paths];
+    }
+    private void OnDragOver(object? sender, DragEventArgs e) { e.DragEffects = DroppedPaths(e).Length > 0 ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        var dropped = DroppedPaths(e);
+        if (dropped.Length == 0) return;
+        e.Handled = true;
+        await FileAction(async () =>
+        {
+            foreach (var path in dropped)
+            {
+                if (Directory.Exists(path)) await OpenFolderPathAsync(path);
+                else if (File.Exists(path)) await OpenPathAsync(path);
+            }
+        });
+    }
+    private async void SaveAllDocuments(object? sender, RoutedEventArgs e) => await FileAction(async () =>
+    {
+        var pending = ViewModel.AllBuffers.Where(b => b.IsModified).ToArray();
+        if (pending.Length == 0) { Status.Text = "Brak niezapisanych zmian."; return; }
+        var saved = 0; var failed = 0;
+        foreach (var buffer in pending)
+        {
+            try { if (await SaveAsync(buffer)) saved++; else failed++; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException or System.Text.DecoderFallbackException or System.Text.EncoderFallbackException) { failed++; }
+        }
+        Status.Text = failed == 0 ? $"Zapisano wszystkie dokumenty: {saved}" : $"Zapisano: {saved}, nie zapisano: {failed}";
+    });
     private async Task<bool> ProtectAsync(DocumentBuffer buffer, bool recordDiscard = false)
     {
         if (!buffer.IsModified && buffer.ExternalMessage is null) return true;
@@ -224,6 +287,10 @@ public partial class MainWindow
         Add("Pokaż/ukryj pliki projektu", "M1,2 L19,2 19,18 1,18 Z M7,2 L7,18", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
         Add("Porównaj dwa dokumenty…", CompareGlyph, () => ChooseComparison(this, new RoutedEventArgs()));
         Add("Podziel edytor / jeden panel", "M1,1 L19,1 19,17 1,17 Z M10,1 L10,17", () => ToggleSplit(this, new RoutedEventArgs()));
+        Add("Podziel edytor poziomo", "M1,1 L19,1 19,9 1,9 Z M1,11 L19,11 19,19 1,19 Z", () => SetSplitOrientation(SplitOrientation.Horizontal));
+        Add("Podziel edytor pionowo", "M1,1 L9,1 9,19 1,19 Z M11,1 L19,1 19,19 11,19 Z", () => SetSplitOrientation(SplitOrientation.Vertical));
+        Add("Zapisz wszystkie (Ctrl+Alt+S)", "M2,2 L18,2 18,18 2,18 Z M5,2 L5,8 14,8 14,2 M5,18 L5,12 15,12 15,18", () => SaveAllDocuments(this, new RoutedEventArgs()));
+        Add("Szukaj w plikach… (Ctrl+Shift+F)", "M15,9 A6,6 0 1 1 3,9 A6,6 0 1 1 15,9 M13.5,13.5 L21,21", () => OpenProjectSearch());
         Add("Synchronizacja przewijania — włącz/wyłącz", "M7,2 L7,20 M3,6 L7,2 11,6 M17,22 L17,4 M13,18 L17,22 21,18", () => ToggleScrollSync(this, new RoutedEventArgs()));
         var documents = new MenuItem { Header = "Dokumenty w tej karcie", Icon = MenuIcon("M6,1 L16,1 20,5 20,17 6,17 Z M16,1 L16,5 20,5 M2,5 L2,21 14,21") };
         foreach (var buffer in ViewModel.SelectedWorkspace?.AllBuffers ?? [])

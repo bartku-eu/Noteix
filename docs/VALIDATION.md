@@ -1,3 +1,7 @@
+# Aktualizacja 0.7.0-rc.24 — 2026-12-25
+
+Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.24` (bez ZIP), z EXE i plikami runtime w root. Zmiany: wyszukiwanie w plikach projektu, produktywność edytora, Drag & Drop + Save All, prowadnice wcięć / białe znaki / trim przy zapisie, poziomy podział paneli. Zaktualizowano dokumentację pod 1.0 Windows-only (Linux w przyszłości). Testy Release: 258 z 259 zaliczonych; jeden test Windows `ReadOnlyFileIsNotModified` nie przechodzi na Linuksie uruchomionym jako root. Nie wykonano natywnego uruchomienia Windows ani testów DPI/touch.
+
 # Aktualizacja 0.7.0-rc.23 — 2026-12-05
 
 Przygotowano folderową paczkę Windows x64 framework-dependent `Releases/Noteix-0.7.0-rc.23` (bez ZIP), z EXE i plikami runtime w root, zgodnie ze standardowym układem Structure.md (bez wrapper `App/`). Zmiany: migracja do uniwersalnego standardu projektowego (sześć dokumentów + start prompt), `Project.md` wypełniony, `scripts/` -> `tools/`, odświeżone ikony aplikacji i ikona projektu OpenCode, odświeżone zrzuty w `docs/screenshots`. Skrót `.lnk` zachowany jako konwencja projektowa. Zrzuty weryfikacyjne: `artifacts/ui-proof/rc22` (UI bez zmian), galeria: `docs/screenshots`.

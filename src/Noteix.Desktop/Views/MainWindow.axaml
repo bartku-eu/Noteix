@@ -173,6 +173,17 @@
       <TreeView.ItemTemplate><TreeDataTemplate x:DataType="vm:FolderNode" ItemsSource="{Binding Children}"><StackPanel Orientation="Horizontal" Spacing="9" ToolTip.Tip="{Binding Error}"><Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding IconBrush}" StrokeThickness="1.5" Data="{Binding IconGeometry}" VerticalAlignment="Center"/><TextBlock Text="{Binding Label}" VerticalAlignment="Center"/></StackPanel></TreeDataTemplate></TreeView.ItemTemplate>
      </TreeView>
      <TextBlock Grid.Row="4" Text="{Binding SelectedWorkspace.FolderMessage}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MutedInk}"/>
+     <Border Name="ProjectSearchPanel" Grid.RowSpan="5" Background="{DynamicResource TabSurface}" IsVisible="False" ZIndex="5">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*">
+       <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Szukaj w plikach" FontWeight="SemiBold" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="chrome footer" Content="×" Click="CloseProjectSearch" ToolTip.Tip="Zamknij wyszukiwanie"/></Grid>
+       <TextBox Grid.Row="1" Name="ProjectSearchQuery" Margin="0,8,0,0" Watermark="Szukaj w plikach… (Ctrl+Shift+F)" KeyDown="ProjectSearchKey"/>
+       <WrapPanel Grid.Row="2" Margin="0,6,0,0"><CheckBox Name="ProjectSearchCase" Content="Wielkość liter" Margin="0,0,10,0"/><CheckBox Name="ProjectSearchWhole" Content="Całe słowa" Margin="0,0,10,0"/><CheckBox Name="ProjectSearchRegex" Content="Regex"/></WrapPanel>
+       <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,6,0,0"><TextBox Name="ProjectSearchInclude" Watermark="Maski: *.cs;*.md"/><TextBox Grid.Column="1" Name="ProjectSearchExclude" Watermark="Pomiń: *.min.js"/></Grid>
+       <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0"><Button Content="Szukaj" Classes="primary" Click="RunProjectSearch"/><Button Content="Stop" Click="CancelProjectSearch"/></StackPanel>
+       <TextBlock Grid.Row="5" Name="ProjectSearchStatus" FontSize="11" Foreground="{DynamicResource MutedInk}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+       <ListBox Grid.Row="6" Name="ProjectSearchResults" Margin="0,6,0,0" SelectionChanged="ProjectSearchResultSelected" Background="Transparent"><ListBox.ItemTemplate><DataTemplate x:DataType="views:SearchResultRow"><TextBlock Text="{Binding Display}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Display}"/></DataTemplate></ListBox.ItemTemplate></ListBox>
+      </Grid>
+     </Border>
     </Grid>
    </Border>
    <GridSplitter Grid.Column="1" Width="6" Background="Transparent" IsVisible="{Binding SelectedWorkspace.HasSidebar}" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"/>
@@ -182,7 +193,6 @@
      <TextBlock Text="{Binding SelectedWorkspace.ComparisonMessage}" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis"/>
     </DockPanel></Border>
     <Grid Grid.Row="1" Name="SplitLayout">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding SelectedWorkspace.LeftSize, Mode=TwoWay}" MinWidth="70"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="{Binding SelectedWorkspace.RightSize, Mode=TwoWay}" MinWidth="0"/></Grid.ColumnDefinitions>
     <Grid Name="LeftHost" RowDefinitions="Auto,*">
      <Border Name="LeftHeader" Padding="10,3" Background="{DynamicResource TabSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,2" IsVisible="{Binding SelectedWorkspace.ShowDocumentHeader}"><DockPanel><Button DockPanel.Dock="Right" Classes="chrome tabClose" Content="×" Click="CloseLeftPanel" IsVisible="{Binding SelectedWorkspace.IsSplit}" ToolTip.Tip="Zamknij lewy panel (bufor zostaje w karcie)"/><TextBlock Text="{Binding SelectedWorkspace.LeftPanel.Buffer.Title}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedWorkspace.LeftPanel.Buffer.Path}"/></DockPanel></Border>
      <views:DocumentPane Grid.Row="1" Name="DocumentView" IsVisible="{Binding SelectedWorkspace.LeftPanel.Buffer, Converter={x:Static ObjectConverters.IsNotNull}}" Panel="{Binding SelectedWorkspace.LeftPanel}" IsEnabled="{Binding SelectedWorkspace.LeftPanel.Buffer, Converter={x:Static ObjectConverters.IsNotNull}}"/>

@@ -67,7 +67,7 @@ public partial class MainWindow
     }
     private void WorkspacesChanged(object? sender, NotifyCollectionChangedEventArgs e) { RefreshServices(); MarkSessionDirty(); }
     private void LifetimeModelChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName == nameof(MainWindowViewModel.SelectedWorkspace)) { RefreshServices(); MarkSessionDirty(); } }
-    private void LifetimeWorkspaceChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is nameof(HomeWorkspaceViewModel.Buffer) or nameof(HomeWorkspaceViewModel.FolderPath) or nameof(HomeWorkspaceViewModel.IsSplit)) RefreshServices(); MarkSessionDirty(); }
+    private void LifetimeWorkspaceChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is nameof(HomeWorkspaceViewModel.Buffer) or nameof(HomeWorkspaceViewModel.FolderPath) or nameof(HomeWorkspaceViewModel.IsSplit) or nameof(HomeWorkspaceViewModel.SplitOrientation)) RefreshServices(); MarkSessionDirty(); }
     private void LifetimeBufferChanged(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is nameof(DocumentBuffer.Path) or nameof(DocumentBuffer.ExternalMessage)) RefreshServices(); MarkSessionDirty(); }
     private void LifetimeTextChanged(object? sender, EventArgs e) => MarkSessionDirty();
     private void MarkSessionDirty() { if (!stopped && !restoring) sessionDirty = true; }
@@ -97,7 +97,7 @@ public partial class MainWindow
             panel.Positions.Where(p => ids.ContainsKey(p.Key)).Select(p => new SessionView(ids[p.Key], p.Value.Caret, p.Value.SelectionStart, p.Value.SelectionLength, p.Value.Horizontal, p.Value.Vertical)).ToArray(),
             panel.History.Where(ids.ContainsKey).Select(b => ids[b]).ToArray(), panel.HistoryIndex);
         var documents = buffers.Select(buffer => buffer.Snapshot(settings.RecoveryEnabled && (!cleanExit || !discardedAtExit.Contains(buffer)) && ((!cleanExit && (buffer.IsModified || buffer.Path is null)) || buffer.ExternalMessage is not null))).ToArray();
-        var workspaces = ViewModel.Workspaces.Select(w => new SessionWorkspace(w.FolderPath, w.AllBuffers.Where(ids.ContainsKey).Select(b => ids[b]).ToArray(), Panel(w.LeftPanel), Panel(w.RightPanel), w.IsSplit, w.RightActive, w.SynchronizeScrolling, w.ComparisonEnabled, w.SidebarVisible, w.SidebarSize.Value > 0 ? w.SidebarSize.Value : 220, w.LeftSize.Value, w.RightSize.Value > 0 ? w.RightSize.Value : 1)).ToArray();
+        var workspaces = ViewModel.Workspaces.Select(w => new SessionWorkspace(w.FolderPath, w.AllBuffers.Where(ids.ContainsKey).Select(b => ids[b]).ToArray(), Panel(w.LeftPanel), Panel(w.RightPanel), w.IsSplit, w.RightActive, w.SynchronizeScrolling, w.ComparisonEnabled, w.SidebarVisible, w.SidebarSize.Value > 0 ? w.SidebarSize.Value : 220, w.LeftSize.Value, w.RightSize.Value > 0 ? w.RightSize.Value : 1, w.SplitOrientation)).ToArray();
         return new(1, DateTimeOffset.UtcNow, cleanExit, ViewModel.SelectedWorkspace is { } selected ? ViewModel.Workspaces.IndexOf(selected) : 0, documents, workspaces, Width, Height, WindowState == WindowState.Maximized);
     }
     public async Task<bool> CheckpointAsync()
@@ -200,6 +200,7 @@ public partial class MainWindow
                     panel.RestoreHistory(saved.History.Where(restored.ContainsKey).Select(id => restored[id]), saved.HistoryIndex);
                     if (saved.DocumentId is { } id && restored.TryGetValue(id, out var selected)) panel.Buffer = selected;
                 }
+                workspace.SplitOrientation = value.Orientation;
                 if (value.Split) workspace.Split();
                 RestorePanel(workspace.LeftPanel, value.Left); RestorePanel(workspace.RightPanel, value.Right);
                 if (workspace.LeftPanel.Buffer is null) workspace.LeftPanel.Buffer = workspace.AllBuffers.FirstOrDefault();

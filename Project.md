@@ -6,12 +6,12 @@
 
 - **Application name:** Noteix
 - **Working name / codename:** Noteix
-- **Short description:** Prosty, nowoczesny edytor tekstu dla Windows i Linux.
+- **Short description:** Prosty, nowoczesny edytor tekstu dla Windows (Linux planowany w przyszłości).
 - **One-sentence purpose:** Szybki edytor tekstu z kartami, dwoma panelami, porównywaniem i obsługą folderów projektów.
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
-- **Target users:** Użytkownicy Windows/Linux potrzebujący szybkiego edytora tekstu.
+- **Target users:** Użytkownicy Windows potrzebujący szybkiego edytora tekstu.
 - **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (baciany).
-- **Starting version:** 0.7.0-rc.22 (RC)
+- **Starting version:** 0.7.0-rc.24 (RC)
 - **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (odświeżone 2026-12-04).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.
 
@@ -28,11 +28,16 @@ Edytor tekstu z kartami, dwoma panelami, porównywaniem, obsługą folderów pro
 5. Motywy Light/Dark/System, ustawienia trwałe.
 6. Własny chrome okna, karty, menu aplikacji.
 
-### 2.3 Should-have features
+### 2.3 Should-have features (wdrożone)
 1. Sesje i odzyskiwanie (recovery).
 2. Monitorowanie zewnętrznych zmian.
 3. Minimapa, szukanie/zamiana z regex.
 4. Lista ostatnich plików/folderów.
+5. Wyszukiwanie w plikach projektu (Ctrl+Shift+F).
+6. Produktywność edytora: komentarze, duplikowanie/przesuwanie wierszy, auto-wcięcie, nawiasy.
+7. Drag & Drop plików/folderów, zmiana kolejności kart, Save All.
+8. Prowadnice wcięć, białe znaki, trim końcowych spacji przy zapisie.
+9. Poziomy podział paneli.
 
 ### 2.4 Later / out of scope
 - Instalatory RTM (.exe/.msi, .deb/.rpm, Flatpak) — do decyzji właściciela.
@@ -75,7 +80,7 @@ Ekran startowy, edytor (jeden/dwa panele), porównywanie, ustawienia, o aplikacj
 - Menu aplikacji — `Popup` w overlay layer, `ContextMenu` jako panel, lewa krawędź = ramka okna.
 
 ### 5.5 UI interactions
-Skróty klawiszowe (Ctrl+T/W/S/O/N/F/H/G, Alt+←/→, Ctrl+Tab, F7/Shift+F7, Ctrl++/-), środkowy klik na karcie zamyka, drag title bar, double-click maximize.
+Skróty klawiszowe (Ctrl+T/W/S/O/N/F/H/G, Ctrl+Shift+F, Ctrl+Alt+S, Ctrl+/, Ctrl+Shift+D, Alt+↑/↓, Alt+←/→, Ctrl+Tab, F7/Shift+F7, Ctrl++/-), środkowy klik na karcie zamyka, drag title bar, double-click maximize, Drag & Drop plików/folderów.
 
 ### 5.6 Project-specific design exceptions
 - **Title bar 36 DIP** zamiast standardowych 40 DIP (kompaktowy układ).
@@ -101,7 +106,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 
 ## 7. Settings and localization
 
-- Ustawienia: motyw, paleta, czcionka, rozmiar, zawijanie, numery linii, minimapa, szybkość przewijania, sesje, monitorowanie.
+- Ustawienia: motyw, paleta, czcionka, rozmiar, zawijanie, numery linii, minimapa, prowadnice wcięć, białe znaki, trim przy zapisie, szybkość przewijania, sesje, monitorowanie.
 - Język: tylko polski (odchylenie od standardu — do decyzji).
 - Motyw: Light, Dark, System.
 
@@ -122,8 +127,9 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 
 - Development: Windows 11, Windows x64, Release, framework-dependent.
 - RC: Windows x64 only (zatwierdzone przez właściciela).
-- RTM: Windows i Linux (Debian/Fedora) — do decyzji właściciela.
-- Instalatory: do decyzji właściciela (.exe/.msi, .deb/.rpm, Flatpak).
+- **RTM 1.0: wyłącznie Windows x64** (decyzja właściciela 2026-12-24). Linux, jego buildy, pakiety, instalatory i testy są planowane w przyszłości.
+- Instalatory RTM: wybór `.exe`/`.msi` + portable self-contained ZIP dla Windows; brak paczek Linux.
+- Instalatory Windows: do decyzji właściciela (.exe/.msi, portable ZIP).
 - Auto-update: brak.
 
 ## 11. Supplied assets and references
@@ -134,21 +140,21 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | `icon.png`, `favicon.ico` (root) | OpenCode, GitHub |
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
-| `Releases/Noteix-0.7.0-rc.22/` | paczka RC |
+| `Releases/Noteix-0.7.0-rc.24/` | paczka RC |
 
 ## 12. Development stages
 
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | rc.2–rc.22, dokumentacja, zrzuty | 249/250 testów, walidacja natywna |
+| 7 | RC | Kandydat produkcyjny | rc.2–rc.24, dokumentacja, zrzuty | 258/259 testów, walidacja natywna |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria
 
 ### Application-wide
 - [ ] Build Release bez błędów/ostrzeżeń
-- [ ] Testy 249/250 (wyjątek ReadOnly na Linux/root)
+- [ ] Testy 258/259 (wyjątek ReadOnly na Linux/root; na Windows komplet)
 - [ ] Zrzuty headless bez clippingu i z poprawnymi motywami
 
 ### Functional
@@ -177,17 +183,18 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Item | Type | Impact | Proposed default | Owner decision |
 |---|---|---|---|---|
 | Tylko polski | założenie | brak angielskiego | udokumentować rezygnację lub dodać | do decyzji |
+| Linux | przyszłość | poza zakresem 1.0 | zaplanować po 1.0 | zatwierdzone (Windows-only) |
 | Title bar 36 DIP | odchylenie | kompaktowy układ | udokumentować | zatwierdzone (kompakt) |
 | Wrapper `App/` + skrót | odchylenie | pakiet inny niż standard | **usunięte w rc.23** — teraz standardowy layout | zatwierdzone migracja |
-| RC tylko Windows | odchylenie | brak testów Linux | udokumentować | zatwierdzone (Windows-only RC) |
+| RC/RTM tylko Windows | decyzja | brak testów Linux | udokumentować, Linux w przyszłości | zatwierdzone (Windows-only) |
 | `sourceCommit` manifestu | problem | metadane niezgodne z repo | przebudować przy release | do zrobienia |
 | Brak placeholdery About | brak | niekompletny About | dodać przy RTM | do decyzji |
 
 ## 15. Project-specific rules and approvals
 
-- **Approved deviations:** title bar 36 DIP, kompaktowe wymiary, RC tylko Windows x64, tylko język polski.
+- **Approved deviations:** title bar 36 DIP, kompaktowe wymiary, 1.0 tylko Windows x64 (Linux w przyszłości), tylko język polski.
 - **Removed deviations (migracja 2026-12-05):** wrapper `App/` + skrót `.lnk` — zastąpione standardowym layoutem (EXE w root, skrót zachowany jako konwencja projektowa).
 - **Explicitly prohibited behaviour:** nie publikować bez zgody właściciela; nie ujawniać sekretów; nie usuwać funkcjonalności bez zgody.
-- **Owner-approved technical choices:** Avalonia 11.3.22, .NET 10, framework-dependent, Windows x64, skrót `.lnk`.
+- **Owner-approved technical choices:** Avalonia 11.3.22, .NET 10, framework-dependent, Windows x64, skrót `.lnk`; 1.0 Windows-only, Linux później.
 - **Approval required before:** RTM, wybór licencji, publikacja GitHub Release, zmiana widoczności repozytorium, migracja struktury katalogów.
 - **Other project-specific instructions:** komunikacja po polsku; raportować co niezweryfikowane natywnie.

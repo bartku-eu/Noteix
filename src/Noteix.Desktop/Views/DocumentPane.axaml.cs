@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.TextMate;
+using AvaloniaEdit.Rendering;
 using TextMateSharp.Grammars;
 using Noteix.Core;
 using Noteix.Editor;
@@ -24,6 +25,8 @@ public partial class DocumentPane : UserControl
     private readonly XamlMarkupColorizer markupColorizer;
     private readonly NoteixGrammarOptions grammarOptions = new(ThemeName.LightPlus);
     private readonly DifferenceRenderer differenceRenderer = new();
+    private readonly IndentGuideRenderer indentGuides = new();
+    private readonly BracketHighlightRenderer bracketRenderer = new();
     public int DifferenceLineCount => differenceRenderer.LineCount;
     public void SetDifferences(ComparisonResult? result, bool right, int selected = -1)
     {
@@ -101,6 +104,9 @@ public partial class DocumentPane : UserControl
     {
         InitializeComponent();
         TextEditor.TextArea.TextView.BackgroundRenderers.Add(differenceRenderer);
+        TextEditor.TextArea.TextView.BackgroundRenderers.Add(indentGuides);
+        TextEditor.TextArea.TextView.BackgroundRenderers.Add(bracketRenderer);
+        TextEditor.AddHandler(KeyDownEvent, EditorKeyDown, RoutingStrategies.Tunnel);
         markupColorizer = new XamlMarkupColorizer(() => Buffer?.Path, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         AddHandler(PointerWheelChangedEvent, WheelChanged, RoutingStrategies.Tunnel);
@@ -117,7 +123,8 @@ public partial class DocumentPane : UserControl
         CaseSensitive.IsCheckedChanged += (_, _) => ScheduleMarkers();
         WholeWord.IsCheckedChanged += (_, _) => ScheduleMarkers();
         UseRegex.IsCheckedChanged += (_, _) => ScheduleMarkers();
-        TextEditor.TextArea.Caret.PositionChanged += (_, _) => UpdateStatus();
+        TextEditor.TextArea.Caret.PositionChanged += (_, _) => { UpdateStatus(); UpdateBracketHighlight(); };
+        TextEditor.TextChanged += (_, _) => UpdateBracketHighlight();
         ActualThemeVariantChanged += (_, _) => { ApplyHighlighting(); StyleOverviewGlass(); };
         KeyDown += (_, e) =>
         {
@@ -165,6 +172,10 @@ public partial class DocumentPane : UserControl
         TextEditor.TextArea.TextView.LineTransformers.Remove(markupColorizer);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        indentGuides.LineBrush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#355E7898" : "#2A7A8CA8"));
+        bracketRenderer.Brush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#553C7BE0" : "#4C4C8DF6"));
+        TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+        TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
         var customOceanDark = Palette == AppPalette.Ocean && dark;
         TextEditor.Background = new Avalonia.Media.SolidColorBrush(customOceanDark
             ? ThemeCatalog.EditorSurface(Palette, dark)
@@ -235,6 +246,170 @@ public partial class DocumentPane : UserControl
             SearchStatus.Text = $"Zamieniono: {result.Count}";
         }
         catch (Exception ex) when (ex is ArgumentException or RegexMatchTimeoutException) { SearchStatus.Text = ex.Message; }
+    }
+    public void SetIndentGuides(bool enabled)
+    {
+        indentGuides.Enabled = enabled;
+        TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);
+    }
+    public void SetWhitespace(bool enabled)
+    {
+        TextEditor.Options.ShowSpaces = enabled;
+        TextEditor.Options.ShowTabs = enabled;
+        TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Text);
+    }
+    private void UpdateBracketHighlight()
+    {
+        bracketRenderer.CaretOffset = TextEditor.CaretOffset;
+        TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
+    }
+    private string NewlineForLine(DocumentLine line)
+    {
+        if (line.DelimiterLength > 0) return TextEditor.Document.GetText(line.EndOffset, line.DelimiterLength);
+        return Buffer?.LineEnding switch { LineEnding.Lf => "\n", LineEnding.Cr => "\r", _ => "\r\n" };
+    }
+    private static (string Open, string Close) CommentStyle(string? path)
+    {
+        var ext = Path.GetExtension(path ?? "").ToLowerInvariant();
+        return ext switch
+        {
+            ".py" or ".yaml" or ".yml" or ".ini" or ".sh" or ".ps1" or ".toml" or ".cfg" or ".conf" => ("#", ""),
+            ".sql" => ("--", ""),
+            ".css" or ".scss" => ("/*", "*/"),
+            ".html" or ".htm" or ".xml" or ".xaml" or ".axaml" or ".csproj" or ".props" or ".targets" or ".config" or ".resx" or ".razor" or ".cshtml" or ".md" => ("<!--", "-->"),
+            _ => ("//", "")
+        };
+    }
+    private void ToggleComment()
+    {
+        if (Buffer is null) return;
+        var doc = TextEditor.Document;
+        var (open, close) = CommentStyle(Buffer.Path);
+        var selectionStart = TextEditor.SelectionStart; var selectionLength = TextEditor.SelectionLength;
+        var first = doc.GetLineByOffset(selectionStart);
+        var endOffset = selectionStart + selectionLength;
+        var last = doc.GetLineByOffset(endOffset);
+        if (selectionLength > 0 && endOffset == last.Offset && last.LineNumber > first.LineNumber) last = doc.GetLineByNumber(last.LineNumber - 1);
+        var startOffset = first.Offset; var endLineOffset = last.Offset + last.TotalLength;
+        if (close.Length > 0)
+        {
+            var selected = doc.GetText(selectionStart, selectionLength);
+            var wholeLineStart = startOffset; var wholeLineEnd = endLineOffset;
+            var text = selectionLength > 0 ? selected : doc.GetText(first.Offset, first.Length);
+            var baseStart = selectionLength > 0 ? selectionStart : first.Offset;
+            if (text.StartsWith(open, StringComparison.Ordinal) && text.EndsWith(close, StringComparison.Ordinal) && text.Length >= open.Length + close.Length)
+            {
+                doc.Replace(baseStart, text.Length, text[open.Length..^close.Length]);
+                TextEditor.Select(baseStart, text.Length - open.Length - close.Length);
+            }
+            else
+            {
+                var wrapped = open + " " + text + " " + close;
+                doc.Replace(baseStart, text.Length, wrapped);
+                TextEditor.Select(baseStart, wrapped.Length);
+            }
+            TextEditor.Focus(); return;
+        }
+        var lines = new List<DocumentLine>(); for (var n = first.LineNumber; n <= last.LineNumber; n++) lines.Add(doc.GetLineByNumber(n));
+        var nonEmpty = lines.Where(l => l.Length > 0 && !string.IsNullOrWhiteSpace(doc.GetText(l.Offset, l.Length))).ToArray();
+        if (nonEmpty.Length == 0) { TextEditor.Focus(); return; }
+        var allCommented = nonEmpty.All(l => doc.GetText(l.Offset, l.Length).TrimStart().StartsWith(open, StringComparison.Ordinal));
+        var replacement = new System.Text.StringBuilder();
+        foreach (var line in lines)
+        {
+            var text = doc.GetText(line.Offset, line.Length); var delimiter = doc.GetText(line.EndOffset, line.DelimiterLength);
+            if (string.IsNullOrWhiteSpace(text)) { replacement.Append(text).Append(delimiter); continue; }
+            var indent = text.Length - text.TrimStart().Length; var body = text[indent..];
+            if (allCommented)
+            {
+                if (body.StartsWith(open + " ", StringComparison.Ordinal)) body = body[(open.Length + 1)..];
+                else if (body.StartsWith(open, StringComparison.Ordinal)) body = body[open.Length..];
+            }
+            else body = open + " " + body;
+            replacement.Append(text[..indent]).Append(body).Append(delimiter);
+        }
+        doc.Replace(startOffset, endLineOffset - startOffset, replacement.ToString());
+        TextEditor.Select(startOffset, replacement.Length); TextEditor.Focus();
+    }
+    private void DuplicateLines()
+    {
+        if (Buffer is null) return;
+        var doc = TextEditor.Document;
+        var start = TextEditor.SelectionStart; var length = TextEditor.SelectionLength;
+        var first = doc.GetLineByOffset(start); var endOffset = start + length; var last = doc.GetLineByOffset(endOffset);
+        if (length > 0 && endOffset == last.Offset && last.LineNumber > first.LineNumber) last = doc.GetLineByNumber(last.LineNumber - 1);
+        var rangeStart = first.Offset; var rangeEnd = last.Offset + last.TotalLength;
+        var block = doc.GetText(rangeStart, rangeEnd - rangeStart);
+        var insertAt = rangeEnd; var inserted = block;
+        if (last.DelimiterLength == 0) { var nl = NewlineForLine(last); inserted = nl + block; }
+        doc.Insert(insertAt, inserted);
+        var caret = last.DelimiterLength == 0 ? insertAt + (inserted.Length - block.Length) : insertAt;
+        TextEditor.Select(caret, block.Length); TextEditor.Focus();
+    }
+    private void MoveLines(bool up)
+    {
+        if (Buffer is null) return;
+        var doc = TextEditor.Document;
+        var start = TextEditor.SelectionStart; var length = TextEditor.SelectionLength;
+        var first = doc.GetLineByOffset(start); var endOffset = start + length; var last = doc.GetLineByOffset(endOffset);
+        if (length > 0 && endOffset == last.Offset && last.LineNumber > first.LineNumber) last = doc.GetLineByNumber(last.LineNumber - 1);
+        var other = up ? (first.LineNumber > 1 ? doc.GetLineByNumber(first.LineNumber - 1) : null) : (last.LineNumber < doc.LineCount ? doc.GetLineByNumber(last.LineNumber + 1) : null);
+        if (other is null) return;
+        var selStart = first.Offset; var selEnd = last.Offset + last.TotalLength;
+        var sel = doc.GetText(selStart, selEnd - selStart);
+        var otherText = doc.GetText(other.Offset, other.TotalLength);
+        string replacement; int newSelStart; int newSelLength;
+        if (up)
+        {
+            var rangeStart = other.Offset;
+            if (last.DelimiterLength > 0) replacement = sel + otherText;
+            else
+            {
+                var otherPlain = doc.GetText(other.Offset, other.Length); var otherDelim = doc.GetText(other.EndOffset, other.DelimiterLength);
+                replacement = sel + otherDelim + otherPlain;
+            }
+            doc.Replace(rangeStart, selEnd - rangeStart, replacement);
+            newSelStart = rangeStart; newSelLength = sel.Length;
+        }
+        else
+        {
+            if (other.DelimiterLength > 0) replacement = otherText + sel;
+            else
+            {
+                var otherPlain = doc.GetText(other.Offset, other.Length);
+                var selPlain = doc.GetText(first.Offset, selEnd - first.Offset - last.DelimiterLength);
+                var selDelim = last.DelimiterLength > 0 ? doc.GetText(last.EndOffset, last.DelimiterLength) : "";
+                replacement = otherPlain + selDelim + selPlain;
+                newSelStart = first.Offset + otherPlain.Length + selDelim.Length; newSelLength = selPlain.Length;
+                doc.Replace(first.Offset, other.Offset + other.TotalLength - first.Offset, replacement);
+                TextEditor.Select(newSelStart, newSelLength); TextEditor.Focus(); return;
+            }
+            doc.Replace(first.Offset, other.Offset + other.TotalLength - first.Offset, replacement);
+            newSelStart = first.Offset + otherText.Length; newSelLength = sel.Length;
+        }
+        TextEditor.Select(newSelStart, newSelLength); TextEditor.Focus();
+    }
+    private void EditorKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (Buffer is null || TextEditor.IsReadOnly) return;
+        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control); var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift); var alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+        if (ctrl && !alt && (e.Key == Key.OemQuestion || e.Key == Key.Oem2 || e.Key == Key.Divide)) { ToggleComment(); e.Handled = true; return; }
+        if (ctrl && shift && !alt && e.Key == Key.D) { DuplicateLines(); e.Handled = true; return; }
+        if (alt && !ctrl && !shift && e.Key is Key.Up or Key.Down) { MoveLines(e.Key == Key.Up); e.Handled = true; return; }
+        if (e.Key == Key.Enter && !ctrl && !alt && !shift && TextEditor.SelectionLength >= 0)
+        {
+            var doc = TextEditor.Document; var caret = TextEditor.CaretOffset; var line = doc.GetLineByOffset(Math.Min(caret, doc.TextLength));
+            var lineText = doc.GetText(line.Offset, Math.Max(0, Math.Min(line.Length, caret - line.Offset)));
+            var indent = lineText[..(lineText.Length - lineText.TrimStart().Length)];
+            var trimmed = lineText.TrimEnd();
+            var extra = trimmed.EndsWith('{') || trimmed.EndsWith('(') || trimmed.EndsWith('[') ? new string(' ', 4) : "";
+            var newline = NewlineForLine(line);
+            var insert = newline + indent + extra;
+            var start = TextEditor.SelectionStart; var len = TextEditor.SelectionLength;
+            doc.Replace(start, len, insert);
+            TextEditor.CaretOffset = start + insert.Length;
+            TextEditor.Focus(); e.Handled = true;
+        }
     }
     private void ChooseEncoding(object? sender, RoutedEventArgs e)
     {

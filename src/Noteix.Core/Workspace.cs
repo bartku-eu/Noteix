@@ -1,5 +1,6 @@
 namespace Noteix.Core;
 public enum WorkspaceKind { Home, File, Folder }
+public enum SplitOrientation { Vertical, Horizontal }
 public sealed record Workspace(WorkspaceKind Kind, string Title, string? Path = null)
 {
  public static Workspace FromPath(string path)

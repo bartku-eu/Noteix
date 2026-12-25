@@ -181,7 +181,10 @@ public sealed class CompactUiRevisionTests
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
         var menu = f.Window.BuildEditorMenu();
         var items = menu.Items.OfType<MenuItem>().ToArray();
-        Assert.Equal(11, items.Length);
+        Assert.Equal(15, items.Length);
+        Assert.Contains(items, item => (item.Header as string)?.StartsWith("Szukaj w plikach") == true);
+        Assert.Contains(items, item => (item.Header as string)?.StartsWith("Zapisz wszystkie") == true);
+        Assert.Contains(items, item => item.Header as string == "Podziel edytor poziomo");
         Assert.All(items, item => Assert.IsType<ShapePath>(item.Icon));
         var documents = items.Single(item => item.Header as string == "Dokumenty w tej karcie");
         Assert.All(documents.Items.OfType<MenuItem>(), item => Assert.IsType<ShapePath>(item.Icon));
@@ -681,5 +684,84 @@ public sealed class CompactUiRevisionTests
         var row = f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last();
         var expected = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color;
         Assert.Equal(expected, ((SolidColorBrush)row.Background!).Color);
+    }
+
+    [AvaloniaFact] public async Task ProjectSearchPanelFindsTextInFolder()
+    {
+        using var f = new Fixture();
+        Directory.CreateDirectory(Path.Combine(f.Root, "sub"));
+        await File.WriteAllTextAsync(Path.Combine(f.Root, "a.cs"), "class Alpha {}\n");
+        await File.WriteAllTextAsync(Path.Combine(f.Root, "sub", "b.txt"), "Alpha text\n");
+        await f.Window.OpenFolderPathAsync(f.Root); f.Pump();
+        f.Window.OpenProjectSearch(); f.Pump();
+        Assert.True(f.Window.FindControl<Border>("ProjectSearchPanel")!.IsVisible);
+        f.Window.FindControl<TextBox>("ProjectSearchQuery")!.Text = "Alpha";
+        await f.Window.RunProjectSearchAsync(); f.Pump();
+        Assert.Equal(2, f.Window.FindControl<ListBox>("ProjectSearchResults")!.ItemCount);
+        Assert.Contains("Wyniki: 2", f.Window.FindControl<TextBlock>("ProjectSearchStatus")!.Text);
+    }
+
+    [AvaloniaFact] public void HorizontalSplitArrangesPanesInRows()
+    {
+        using var f = new Fixture();
+        f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+        var workspace = f.VM.SelectedWorkspace!;
+        workspace.Split(); f.Pump();
+        var layout = f.Window.FindControl<Grid>("SplitLayout")!;
+        Assert.Equal(3, layout.ColumnDefinitions.Count);
+        Assert.Empty(layout.RowDefinitions);
+        workspace.SplitOrientation = SplitOrientation.Horizontal; f.Pump();
+        Assert.Empty(layout.ColumnDefinitions);
+        Assert.Equal(3, layout.RowDefinitions.Count);
+        Assert.Equal(0, Grid.GetRow(f.Window.FindControl<Grid>("LeftHost")!));
+        Assert.Equal(2, Grid.GetRow(f.Window.FindControl<Grid>("RightHost")!));
+        Assert.Equal(GridResizeDirection.Rows, f.Window.FindControl<GridSplitter>("PanelSplitter")!.ResizeDirection);
+    }
+
+    [AvaloniaFact] public void EditorShortcutsDuplicateMoveAndCommentLines()
+    {
+        using var f = new Fixture();
+        f.VM.OpenDocument(f.Buffer("a.cs", "class A {}\nclass B {}")); f.Pump();
+        var pane = f.Window.FindControl<DocumentPane>("DocumentView")!;
+        pane.Editor.TextArea.Focus(); pane.Editor.CaretOffset = 0; f.Pump();
+        f.Window.KeyPressQwerty(PhysicalKey.Slash, RawInputModifiers.Control); f.Window.KeyReleaseQwerty(PhysicalKey.Slash, RawInputModifiers.Control); f.Pump();
+        Assert.StartsWith("// class A", pane.Buffer!.Document.Text);
+        f.Window.KeyPressQwerty(PhysicalKey.Slash, RawInputModifiers.Control); f.Window.KeyReleaseQwerty(PhysicalKey.Slash, RawInputModifiers.Control); f.Pump();
+        Assert.StartsWith("class A", pane.Buffer!.Document.Text);
+        f.Window.KeyPressQwerty(PhysicalKey.D, RawInputModifiers.Control | RawInputModifiers.Shift); f.Window.KeyReleaseQwerty(PhysicalKey.D, RawInputModifiers.Control | RawInputModifiers.Shift); f.Pump();
+        Assert.Equal(3, pane.Buffer!.Document.LineCount);
+        f.Window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.Alt); f.Window.KeyReleaseQwerty(PhysicalKey.ArrowDown, RawInputModifiers.Alt); f.Pump();
+        Assert.NotEqual("class A {}\nclass A {}\nclass B {}", pane.Buffer!.Document.Text);
+        pane.Buffer!.Document.Text = "if (x) {"; pane.Editor.CaretOffset = 8; f.Pump();
+        f.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None); f.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None); f.Pump();
+        Assert.Equal("if (x) {\r\n    ", pane.Buffer!.Document.Text);
+    }
+
+    [AvaloniaFact] public async Task TrimOnSaveRemovesTrailingWhitespaceOnlyWhenEnabled()
+    {
+        using var f = new Fixture(new AppSettings { TrimTrailingWhitespaceOnSave = true });
+        var path = Path.Combine(f.Root, "trim.txt");
+        await File.WriteAllTextAsync(path, "a  \r\nb\t\r\n");
+        await f.Window.OpenPathAsync(path); f.Pump();
+        var pane = f.Window.FindControl<DocumentPane>("DocumentView")!;
+        pane.Editor.Document.Replace(0, 0, "x"); f.Pump();
+        f.Window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control); f.Window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.Control);
+        for (var i = 0; i < 100 && pane.Buffer!.IsModified; i++) await Task.Delay(10);
+        Assert.Equal("xa\r\nb\r\n", await File.ReadAllTextAsync(path));
+        Assert.False(pane.Buffer!.IsModified);
+    }
+
+    [AvaloniaFact] public async Task SaveAllWritesEveryDirtyDocument()
+    {
+        using var f = new Fixture();
+        var one = Path.Combine(f.Root, "one.txt"); var two = Path.Combine(f.Root, "two.txt");
+        await File.WriteAllTextAsync(one, "one"); await File.WriteAllTextAsync(two, "two");
+        await f.Window.OpenPathAsync(one); await f.Window.OpenPathAsync(two); f.Pump();
+        foreach (var buffer in f.VM.AllBuffers) buffer.Document.Text += "!";
+        f.Window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control | RawInputModifiers.Alt); f.Window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.Control | RawInputModifiers.Alt);
+        for (var i = 0; i < 150 && f.VM.AllBuffers.Any(b => b.IsModified); i++) await Task.Delay(10);
+        Assert.DoesNotContain(f.VM.AllBuffers, b => b.IsModified);
+        Assert.Equal("one!", await File.ReadAllTextAsync(one));
+        Assert.Equal("two!", await File.ReadAllTextAsync(two));
     }
 }

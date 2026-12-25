@@ -1,3 +1,13 @@
+# Sprawdzenie kandydata RC — Windows x64 (0.7.0-rc.24)
+
+## Nowe funkcje do sprawdzenia
+
+- [ ] Wyszukiwanie w plikach (`Ctrl+Shift+F`): wyniki, filtry, regex, anulowanie, kliknięcie przenosi do trafienia.
+- [ ] Komentarze (`Ctrl+/`), duplikowanie (`Ctrl+Shift+D`), przesuwanie wierszy (`Alt+↑/↓`), auto-wcięcie, nawiasy.
+- [ ] Drag & Drop plików/folderów, zmiana kolejności kart, `Zapisz wszystkie` (`Ctrl+Alt+S`).
+- [ ] Prowadnice wcięć, białe znaki, trim przy zapisie (włącz/wyłącz w Ustawieniach).
+- [ ] Poziomy podział paneli, przywracanie orientacji po restarcie i ze starszej sesji.
+
 # Sprawdzenie kandydata RC — Windows x64
 
 ## Weryfikacja możliwa w bieżącym środowisku

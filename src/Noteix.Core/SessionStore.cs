@@ -6,7 +6,7 @@ namespace Noteix.Core;
 public sealed record SessionDocument(string Id, string? Path, string? Text, string? SavedText, TextEncoding Encoding, TextEncoding SavedEncoding, string? Fingerprint, bool IsGuessed);
 public sealed record SessionView(string DocumentId, int Caret, int SelectionStart, int SelectionLength, double Horizontal, double Vertical);
 public sealed record SessionPanel(string? DocumentId, SessionView[] Positions, string[] History, int HistoryIndex);
-public sealed record SessionWorkspace(string? FolderPath, string[] Documents, SessionPanel Left, SessionPanel Right, bool Split, bool RightActive, bool SyncScroll, bool Compare, bool SidebarVisible, double SidebarWidth, double LeftWidth, double RightWidth);
+public sealed record SessionWorkspace(string? FolderPath, string[] Documents, SessionPanel Left, SessionPanel Right, bool Split, bool RightActive, bool SyncScroll, bool Compare, bool SidebarVisible, double SidebarWidth, double LeftWidth, double RightWidth, SplitOrientation Orientation = SplitOrientation.Vertical);
 public sealed record SessionState(int Version, DateTimeOffset SavedAt, bool CleanExit, int SelectedWorkspace, SessionDocument[] Documents, SessionWorkspace[] Workspaces, double Width = 900, double Height = 700, bool Maximized = false);
 public sealed record SessionCandidate(string FilePath, SessionState State, bool FromBackup);
 

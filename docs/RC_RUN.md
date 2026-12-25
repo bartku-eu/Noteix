@@ -1,6 +1,6 @@
 # Noteix — kandydat wydania Windows x64
 
-1. Otwórz folder `Releases/Noteix-0.7.0-rc.23`. To paczka folderowa, bez ZIP.
+1. Otwórz folder `Releases/Noteix-0.7.0-rc.24`. To paczka folderowa, bez ZIP.
 2. Zainstaluj .NET Runtime 10 w wersji x64, jeśli nie jest dostępny. SDK .NET 10 również zawiera potrzebny runtime.
 3. Uruchom **Noteix.lnk** lub **Noteix.Desktop.exe** bezpośrednio. Skrót wskazuje `Noteix.Desktop.exe` w root paczki i pobiera ikonę z tego EXE. Możesz też uruchomić EXE bezpośrednio; zachowaj pozostałe pliki obok EXE.
 

@@ -67,6 +67,7 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     public EditorPanel RightPanel { get; } = new();
     public EditorPanel ActivePanel => RightActive ? RightPanel : LeftPanel;
     [ObservableProperty] private bool isSplit;
+    [ObservableProperty] private SplitOrientation splitOrientation = SplitOrientation.Vertical;
     [ObservableProperty] private bool rightActive;
     [ObservableProperty] private bool synchronizeScrolling;
     [ObservableProperty] private bool comparisonEnabled;

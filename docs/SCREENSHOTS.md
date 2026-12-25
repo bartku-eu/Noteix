@@ -1,6 +1,6 @@
 # Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **0.7.0-rc.22**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **0.7.0-rc.24**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
 
 Headless nie komponuje akrylu, więc belka tytułowa jest tu nieprzezroczystym wariantem palety (`TitleSurface`). Na Windowsie z włączonymi efektami przezroczystości ta sama belka jest akrylowa. Reszta układu, palety, ikon i typografii jest renderowana przez aplikację bez zmian.
 
