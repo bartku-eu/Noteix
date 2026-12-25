@@ -1,4 +1,4 @@
-# Sprawdzenie kandydata RC — Windows 11 x64 / Surface Go 2 150% (RC · Build 261225002)
+# Sprawdzenie kandydata RC — Windows 11 x64 / Surface Go 2 150% (RC · Build 261225003)
 
 ## Nowe funkcje do sprawdzenia
 

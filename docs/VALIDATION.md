@@ -1,6 +1,6 @@
-# Aktualizacja Build 261225002 (RC) — 2026-12-25
+# Aktualizacja Build 261225003 (RC) — 2026-12-25
 
-Przygotowano standardowy build Windows x64 w `artifacts/build-261225002/` (framework-dependent, bez ZIP). Build ID przydzielony przez `tools/allocate_build_id.py` i zapisany w `build-state.json`; wersja w UI `RC · Build 261225002`. Testy Release: 258 z 259 zaliczonych; wyjątek `ReadOnlyFileIsNotModified` na Linux/root. Dokumentacja standardu zaktualizowana do nowego Release.md; główny cel Windows 11 desktop + Surface Go 2 przy 150%, Linux po RTM. Nie wykonano natywnego uruchomienia Windows/Surface Go 2.
+Przygotowano standardowy build Windows x64 w `artifacts/build-261225003/` (framework-dependent, bez ZIP). Build ID przydzielony przez `tools/allocate_build_id.py` i zapisany w `build-state.json`; wersja w UI `RC · Build 261225003`. Testy Release: 258 z 259 zaliczonych; wyjątek `ReadOnlyFileIsNotModified` na Linux/root. Dokumentacja standardu zaktualizowana do nowego Release.md; główny cel Windows 11 desktop + Surface Go 2 przy 150%, Linux po RTM. Nie wykonano natywnego uruchomienia Windows/Surface Go 2.
 
 # Aktualizacja 0.7.0-rc.24 — 2026-12-25
 

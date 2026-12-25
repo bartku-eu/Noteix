@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         WorkspaceList.AddHandler(PointerPressedEvent, WorkspacePointerPressed, RoutingStrategies.Tunnel);
         InitializeEditorIntegration();
         InitializeProjectSearch();
+        InitializeTouchChrome();
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -190,9 +191,13 @@ public partial class MainWindow : Window
     private void WorkspacePointerReleased(object? sender, PointerReleasedEventArgs e) { tabDragWorkspace = null; tabDragging = false; }
     private void TitlePressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-        if (e.ClickCount == 2) Maximize(sender, e);
-        else BeginMoveDrag(e);
+        var properties = e.GetCurrentPoint(this).Properties;
+        var mouse = e.Pointer.Type == PointerType.Mouse;
+        if (mouse && !properties.IsLeftButtonPressed) return;
+        if (e.Pointer.Type == PointerType.Pen && (properties.IsBarrelButtonPressed || properties.IsEraser)) return;
+        if (e.ClickCount == 2) { Maximize(sender, e); e.Handled = true; return; }
+        if (mouse) BeginMoveDrag(e);
+        else BeginManualWindowDrag(e, WindowDragMode.Move, default);
         e.Handled = true;
     }
     private async void ShowAbout(object? sender, RoutedEventArgs e)

@@ -1,10 +1,12 @@
 # Changelog
 
+## Build 261225003 (RC) — 2026-12-25
+
+Poprawka obsługi Surface Pen / dotyku: przeciąganie okna za belkę tytułową oraz zmiana rozmiaru okna za pomocą pióra i dotyku. Dla myszy zachowano natywne `BeginMoveDrag`/`BeginResizeDrag`; dla `PointerType.Pen` i `PointerType.Touch` okno jest przesuwane i skalowane ręcznie na podstawie pozycji wskaźnika w pikselach ekranu, z poszanowaniem `MinWidth`/`MinHeight`. Dodano niewidoczne uchwyty zmiany rozmiaru (boki poniżej przycisków okna, dół, dolne narożniki, górna krawędź między przyciskiem aplikacji a przyciskami okna) oraz ukrywanie uchwytów przy maksymalizacji. Build: `artifacts/build-261225003/`.
+
 ## Build 261225002 (RC) — 2026-12-25
 
-Wdrożenie nowego standardu Release.md: numeracja buildów oparta na dacie i liczniku (`YYMMDDNNN`), stan w `build-state.json`, `tools/allocate_build_id.py`, `tools/rotate_artifacts.py` i `tools/build.sh`. Zwykłe buildy trafiają do `artifacts/build-<BuildID>/` (framework-dependent, Windows x64), logi do `/tmp/opencode/noteix-build-logs/`; `Releases/` nie jest używany automatycznie. Wersja w UI/About to `RC · Build 261225002`; `AssemblyVersion`/`FileVersion` pozostają techniczne `1.0.0.0`, a Build ID jest w `InformationalVersion` i metadanych. Główny cel: Windows 11 desktop i Surface Go 2 przy 150%. Linux i jego buildy odłożone po RTM. Testy Release: 258/259 (wyjątek ReadOnly na Linux/root).
-
-# Changelog
+Wdrożenie nowego standardu Release.md: numeracja buildów oparta na dacie i liczniku (`YYMMDDNNN`), stan w `build-state.json`, `tools/allocate_build_id.py`, `tools/rotate_artifacts.py` i `tools/build.sh`. Zwykłe buildy trafiają do `artifacts/build-<BuildID>/` (framework-dependent, Windows x64), logi do `/tmp/opencode/noteix-build-logs/`; `Releases/` nie jest używany automatycznie. Wersja w UI/About to `RC · Build 261225003`; `AssemblyVersion`/`FileVersion` pozostają techniczne `1.0.0.0`, a Build ID jest w `InformationalVersion` i metadanych. Główny cel: Windows 11 desktop i Surface Go 2 przy 150%. Linux i jego buildy odłożone po RTM. Testy Release: 258/259 (wyjątek ReadOnly na Linux/root).
 
 ## 0.7.0-rc.4 — 2026-11-19
 
