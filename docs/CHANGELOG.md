@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 261227011 (RC) — 2026-12-27
+
+Poprawki ikon wskazanych w arkuszu: #7 „Zapisz jako” ma wyraźniejszą, większą strzałkę obok zmniejszonej dyskietki; #13 nożyczki mają proste, czyste ostrza bez haczyków; #15/#16 strzałki poprzedni/następny to czyste chevrony bez haczyków na końcach; #38 HTML (`< >`) i #39 CSS (`#`) uproszczone do czytelnych, równych linii. Testy Release: 263/264 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227011/`.
+
 ## Build 261227010 (RC) — 2026-12-27
 
 - **Sekcje menu:** wdrożony alternatywny mockup — bez pasków i akcentowych znaczników; mniejszy (9 px SemiBold) jaśniejszy nagłówek `MutedInk`, wielkie litery z odstępem 0,6, od tekstu do prawej biegnie linia `Hairline` 1 px (margines 8 DIP).

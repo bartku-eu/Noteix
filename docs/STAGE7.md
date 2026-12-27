@@ -164,3 +164,7 @@ Nowe nagłówki sekcji menu: pasek `SelectionSurface`, akcentowy znacznik 2×10 
 ## Build 261227010 (RC) — 2026-12-27
 
 Alternatywne nagłówki sekcji menu (mały jasny tekst + linia `Hairline` do prawej), odświeżony zestaw bardziej obłych ikon wektorowych w całej aplikacji oraz tryby „Ikony nad edytorem” w Ustawieniach (ikona+tekst / na małym oknie ikona; zawsze tylko ikony). Testy Release: 263/264 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227010/`.
+
+## Build 261227011 (RC) — 2026-12-27
+
+Dopracowanie ikon #7 (Save As), #13 (nożyczki), #15/#16 (strzałki), #38 (HTML) i #39 (CSS) — usunięto haczyki i poprawiono czytelność. Testy Release: 263/264. Build: `artifacts/build-261227011/`.

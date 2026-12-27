@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227011 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227011/` (framework-dependent, bez ZIP). Zmiany: dopracowane ikony #7, #13, #15, #16, #38 i #39 z arkusza ikon. Testy Release: 263 z 264 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227010 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227010/` (framework-dependent, bez ZIP). Zmiany: alternatywny wygląd nagłówków sekcji menu, nowe bardziej obłe ikony wektorowe w całej aplikacji oraz dwa tryby ikon nad edytorem w Ustawieniach (z zapisem i natychmiastowym zastosowaniem). Testy Release: 263 z 264 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

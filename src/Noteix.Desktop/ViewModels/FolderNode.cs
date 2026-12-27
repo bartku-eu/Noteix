@@ -8,8 +8,8 @@ namespace Noteix.Desktop.ViewModels;
 public partial class FolderNode : ObservableObject
 {
     private static readonly Geometry FolderGeometry = Geometry.Parse("M 3,6 Q 3,4.5 4.5,4.5 L 8.2,4.5 Q 9.2,4.5 9.8,5.2 L 10.8,6.5 L 15.5,6.5 Q 17,6.5 17,8 L 17,15.5 Q 17,17 15.5,17 L 4.5,17 Q 3,17 3,15.5 Z");
-    private static readonly Geometry HtmlGeometry = Geometry.Parse("M 6.5,4 Q 5.5,3 4.5,4 L 2,9.8 Q 1.5,10.5 2,11.2 L 4.5,17 Q 5.5,18 6.5,17 M 13.5,4 Q 14.5,3 15.5,4 L 18,9.8 Q 18.5,10.5 18,11.2 L 15.5,17 Q 14.5,18 13.5,17");
-    private static readonly Geometry CssGeometry = Geometry.Parse("M 8.2,4 Q 9,2.8 10,4 L 7.4,16 Q 7,17.2 6,16 M 14.2,4 Q 15,2.8 16,4 L 13.4,16 Q 13,17.2 12,16 M 4.5,8.5 Q 9.5,8 14.5,8.5 M 4,12.5 Q 9,12 14,12.5");
+    private static readonly Geometry HtmlGeometry = Geometry.Parse("M 7,4 L 2.5,10 L 7,16 M 13,4 L 17.5,10 L 13,16");
+    private static readonly Geometry CssGeometry = Geometry.Parse("M 8.5,4 L 6,16 M 14,4 L 11.5,16 M 4.5,8.5 L 18,8.5 M 3.5,13 L 17,13");
     private static readonly Geometry ScriptGeometry = Geometry.Parse("M 12.5,4.5 Q 12.5,3.5 12.5,4.5 L 12.5,12.5 Q 12.5,16.5 9.2,16.5 Q 6,16.5 6,13");
     private static readonly Geometry MarkdownGeometry = Geometry.Parse("M 3.5,15 Q 3.5,14 3.5,13 L 3.5,6.5 Q 3.5,5 4.5,6 L 7,10 L 9.5,6 Q 10.5,5 10.5,6.5 L 10.5,13 Q 10.5,14 10.5,15");
     private static readonly Geometry CSharpGeometry = Geometry.Parse("M 14.5,6 Q 13.2,4.5 11,4.5 Q 6,4.5 5,10 Q 4.5,15.5 11,15.5 Q 13.5,15.5 14.5,14");
