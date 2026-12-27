@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 namespace Noteix.Core;
@@ -52,10 +53,14 @@ public sealed class SessionStore : IDisposable
             if (file == CurrentPath || !Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out _)) continue;
             try
             {
-                using var check = new FileStream(file + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-                var state = Read(file); var backup = false;
-                if (state is null) { state = Read(file + ".bak"); backup = state is not null; }
-                if (state is not null) result.Add(new(file, state, backup)); else UnreadableSnapshots++;
+                SessionState? state; bool backup;
+                using (var check = new FileStream(file + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+                {
+                    state = Read(file); backup = false;
+                    if (state is null) { state = Read(file + ".bak"); backup = state is not null; }
+                }
+                if (state is not null) result.Add(new(file, state, backup));
+                else { UnreadableSnapshots++; QuarantineUnreadable(file); }
             }
             catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
@@ -66,17 +71,38 @@ public sealed class SessionStore : IDisposable
         try
         {
             var info = new FileInfo(path); if (!info.Exists || info.Length > MaximumBytes) return null;
-            var value = JsonSerializer.Deserialize<Envelope>(File.ReadAllBytes(path), Options);
-            if (value?.Data is not { Version: 1, Documents: not null, Workspaces: not null } data || data.Documents.Length > 2000 || data.Workspaces.Length > 200) return null;
-            if (value.Checksum != Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, Options)))) return null;
+            using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Checksum", out var checksumElement) || !root.TryGetProperty("Data", out var dataElement) || checksumElement.ValueKind != JsonValueKind.String) return null;
+            var checksum = checksumElement.GetString();
+            var data = dataElement.Deserialize<SessionState>(Options);
+            if (data is not { Version: 1, Documents: not null, Workspaces: not null } || data.Documents.Length > 2000 || data.Workspaces.Length > 200) return null;
+            // Hash the raw Data payload from the file, not a re-serialized object: older snapshots
+            // remain valid when newer optional properties are added to the session model.
+            var rawHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dataElement.GetRawText())));
+            if (checksum != rawHash)
+            {
+                var legacyHash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, Options)));
+                if (checksum != legacyHash) return null;
+            }
             var ids = new HashSet<string>();
             foreach (var doc in data.Documents)
                 if (doc is null || !Guid.TryParse(doc.Id, out _) || !ids.Add(doc.Id) || !Enum.IsDefined(doc.Encoding) || !Enum.IsDefined(doc.SavedEncoding) || (doc.Path is not null && !Path.IsPathFullyQualified(doc.Path))) return null;
             foreach (var workspace in data.Workspaces)
-                if (workspace is null || workspace.Documents is null || workspace.Left is null || workspace.Right is null || workspace.Left.Positions is null || workspace.Right.Positions is null || workspace.Left.History is null || workspace.Right.History is null || workspace.Left.Positions.Any(v => v is null) || workspace.Right.Positions.Any(v => v is null)) return null;
+                if (workspace is null || workspace.Documents is null || workspace.Left is null || workspace.Right is null || workspace.Left.Positions is null || workspace.Right.Positions is null || workspace.Left.History is null || workspace.Right.History is null || workspace.Left.Positions.Any(v => v is null) || workspace.Right.Positions.Any(v => v is null) || !Enum.IsDefined(workspace.Orientation)) return null;
             return data;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException or InvalidOperationException) { return null; }
+    }
+    private void QuarantineUnreadable(string file)
+    {
+        try
+        {
+            var directory = Path.Combine(root, "archive", "unreadable"); Directory.CreateDirectory(directory);
+            foreach (var path in new[] { file, file + ".bak", file + ".lock" })
+                if (File.Exists(path)) File.Move(path, Path.Combine(directory, Path.GetFileName(path)), true);
+        }
+        catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
     public void Archive(SessionCandidate candidate)
     {

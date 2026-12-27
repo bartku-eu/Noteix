@@ -250,8 +250,24 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color,
             ((SolidColorBrush)header.Background!).Color);
         Assert.Equal(new CornerRadius(7, 0, 12, 0), panel!.CornerRadius);
-        Assert.Equal(new Thickness(0, 0, 1, 1), panel.BorderThickness);
+        Assert.True(panel.ClipToBounds);
+        Assert.Equal(new Thickness(0), panel.BorderThickness);
         Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["CardSurface"]!).Color, ((SolidColorBrush)panel.Background!).Color);
+        var menuFrame = (Border?)typeof(MainWindow).GetField("appMenuFrame", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
+        Assert.NotNull(menuFrame);
+        Assert.Equal(new CornerRadius(7, 0, 12, 0), menuFrame!.CornerRadius);
+        Assert.Equal(new Thickness(0, 0, 1, 1), menuFrame.BorderThickness);
+        Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["WindowFrame"]!).Color, ((SolidColorBrush)menuFrame.BorderBrush!).Color);
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)menuFrame.Background!).Color);
+        Assert.False(menuFrame.IsHitTestVisible);
+        Assert.Equal(434, menuFrame.Width);
+        var root = Assert.IsType<Grid>(panel.Parent);
+        Assert.False(root.ClipToBounds);
+        Assert.Same(panel, root.Children[0]);
+        Assert.Same(menuFrame, root.Children[^1]);
+        // The frame sits above the clipped content, so the right and bottom edges including the
+        // rounded bottom-right corner are always painted.
+        Assert.Equal(434, root.Width);
         f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); f.Pump();
         Assert.Equal(new Thickness(14, 0, 8, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
     }
@@ -463,6 +479,55 @@ public sealed class CompactUiRevisionTests
         // Tabs have no horizontal margin; the 3 DIP inset lives on the list itself, so every tab after
         // the first touches its neighbour and a hovered fill leaves no title-bar strip.
         Assert.Equal(0, secondLeft - firstRight, 1);
+    }
+
+    [AvaloniaFact] public void TabsHaveAUniformFixedWidthAndTrimLongTitles()
+    {
+        using var f = new Fixture();
+        f.VM.OpenDocument(new DocumentBuffer()); f.Pump();
+        var shortTitle = f.VM.SelectedWorkspace!.Title;
+        var longTitle = "Agents Standard Development Workflow Notes.md";
+        f.VM.OpenDocument(f.Buffer(longTitle, "x")); f.Pump();
+        var longDisplay = f.VM.SelectedWorkspace!.Title;
+        Assert.NotEqual(shortTitle, longDisplay);
+        var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
+        var items = list.GetRealizedContainers().OfType<ListBoxItem>().ToArray();
+        Assert.Equal(2, items.Length);
+        Assert.All(items, item => Assert.Equal(200, item.Bounds.Width));
+        var shortBlock = items.SelectMany(i => i.GetVisualDescendants().OfType<TextBlock>()).First(t => t.Text == shortTitle);
+        var longBlock = items.SelectMany(i => i.GetVisualDescendants().OfType<TextBlock>()).First(t => t.Text == longDisplay);
+        Assert.Equal(shortBlock.Bounds.Width, longBlock.Bounds.Width, 1);
+        Assert.Equal(TextTrimming.CharacterEllipsis, longBlock.TextTrimming);
+        Assert.Equal(longDisplay, ToolTip.GetTip(longBlock) as string);
+        foreach (var item in items)
+        {
+            var close = item.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("tabX"));
+            var rightInset = item.Bounds.Width - close.TranslatePoint(default, item)!.Value.X - close.Bounds.Width;
+            Assert.Equal(4, rightInset, 1);
+        }
+    }
+
+    [AvaloniaFact] public void SelectingAnOverflowingTabScrollsTheStripIntoView()
+    {
+        using var f = new Fixture(); f.Window.Width = 900; f.Pump();
+        for (var i = 0; i < 6; i++) f.VM.OpenDocument(f.Buffer($"Dokument-{i}.txt", "x"));
+        f.Pump();
+        var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
+        var scroll = list.GetVisualDescendants().OfType<ScrollViewer>().First();
+        Assert.True(scroll.Extent.Width > scroll.Viewport.Width);
+        // Opening the sixth tab already brings it into view.
+        Assert.True(scroll.Offset.X > 0);
+        var selected = list.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
+        var left = selected.TranslatePoint(default, scroll)!.Value.X;
+        Assert.True(left >= -0.5 && left + selected.Bounds.Width <= scroll.Viewport.Width + 0.5);
+        // Selecting the first tab scrolls the strip back to its start, and the last tab back to the right.
+        f.VM.SelectedWorkspace = f.VM.Workspaces.First(); f.Pump();
+        Assert.InRange(scroll.Offset.X, 0, 4);
+        f.VM.SelectedWorkspace = f.VM.Workspaces.Last(); f.Pump();
+        Assert.True(scroll.Offset.X > 0);
+        selected = list.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
+        left = selected.TranslatePoint(default, scroll)!.Value.X;
+        Assert.True(left >= -0.5 && left + selected.Bounds.Width <= scroll.Viewport.Width + 0.5);
     }
 
     [AvaloniaFact] public void TabCloseGlyphHasEqualInsetsAndGrowsInsteadOfShowingABox()

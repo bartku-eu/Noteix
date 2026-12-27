@@ -225,3 +225,10 @@ Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalo
 - Nagłówek menu ma ten sam kolor co belka (test porównuje oba tła), a `HomeSurface` jest równe `TabSurface`.
 - Testy Release: 259/260 (wyjątek ReadOnly na Linux/root).
 
+## Stałe karty, ramka menu i naprawa komunikatów sesji — build 261227006
+
+- Karty mają stałą szerokość 200 DIP; siatka `Auto,*,Auto` trzyma ikonę, przycinany tytuł (`CharacterEllipsis`, tooltip z pełną nazwą) i przycisk `×` w stałych miejscach. Lista przewija aktywną kartę do widoku i obsługuje kółko myszy przy przepełnieniu.
+- Menu: wewnętrzny `Border` przycina treść i tło `CardSurface`, a osobny `Border.appMenuFrame` nad nim rysuje `WindowFrame` na prawej i dolnej krawędzi oraz w prawym dolnym łuku. Nagłówek używa stylu `Grid.appMenuHeader` z dynamicznym `TabSurface`.
+- Sesje: `SessionStore.Read` weryfikuje SHA-256 surowego `Data` (z fallbackiem dla starszego zapisu), więc dodanie opcjonalnych pól nie unieważnia starych kopii. Trwale nieczytelne pliki są przenoszone do `archive/unreadable` po pierwszym zgłoszeniu, dzięki czemu baner nie wraca przy każdym otwarciu.
+- Testy Release: 262/263 (wyjątek ReadOnly na Linux/root).
+

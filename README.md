@@ -4,7 +4,7 @@
 
 **Noteix** — prosty, nowoczesny edytor tekstu dla Windows (Linux planowany w przyszłości).
 
-Wersja **RC · Build 261227005** (numeracja Build ID `YYMMDDNNN`; szczegóły: [Release.md](Release.md)). C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **RC · Build 261227006** (numeracja Build ID `YYMMDDNNN`; szczegóły: [Release.md](Release.md)). C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -19,7 +19,7 @@ Można przekazać ścieżkę pliku jako argument, np.:
 
 ## Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261227005**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261227006**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Strona startowa | Edytor z kartami |
 | :---: | :---: |
@@ -99,7 +99,7 @@ Porównywanie obsługuje do 1 miliona znaków i 10000 wierszy na dokument. Zmian
 
 - Przywracanie kart, folderów, obu paneli, układu, niezależnych kursorów/zaznaczeń/przewijania, historii plików i ukrytych dokumentów. Tryb porównania i synchronizacji również wraca.
 - Lokalne kopie niezapisanego tekstu powstają co około 2 sekundy po zmianach. Po nieprawidłowym zamknięciu program proponuje odzyskanie; pominięta kopia zostaje zachowana. Kopie nie zapisują automatycznie oryginalnych plików.
-- Sesje przechowywane są w `%LOCALAPPDATA%/Noteix/sessions`: zapis atomowy, kontrola integralności i kopia `.bak`. Równocześnie otwarte okna mają osobne sesje. Archiwum wykorzystanych kopii pozostaje w podfolderze `archive`.
+- Sesje przechowywane są w `%LOCALAPPDATA%/Noteix/sessions`: zapis atomowy, kontrola integralności i kopia `.bak`. Równocześnie otwarte okna mają osobne sesje. Archiwum wykorzystanych kopii pozostaje w podfolderze `archive`, a trwale nieczytelne kopie trafiają do `archive/unreadable` po jednorazowym zgłoszeniu.
 - Oryginalny tekst i kodowania pozostają chronione. Przywrócenie nie nadpisuje plików na dysku; zmieniona wersja dyskowa wywołuje komunikat. Gdy ten sam plik jest już otwarty z innym tekstem, odzyskany tekst pojawia się jako osobny dokument do zapisania.
 - Monitor plików automatycznie odświeża niezmienione lokalnie dokumenty. Jeśli masz własne zmiany, zachowuje je i proponuje ponowne otwarcie albo zapis kopii. Usunięty plik pozostaje w edytorze i wymaga decyzji przy zamykaniu.
 - Ustawienia mają własną belkę i zakładki Wygląd / Edytor / Pliki i sesje. Czcionka, zawijanie, numery linii i minimapa zostały przeniesione z menu aplikacji do preferencji. Sesje, kopie odzyskiwania i monitor można wyłączyć niezależnie.
@@ -110,7 +110,7 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 ## Kandydat Windows — etap 7
 
-Aktualny standardowy build testowy to folder `artifacts/build-261227005/` (ignorowany w Git). Uruchom `Noteix.Desktop.exe`; EXE i pliki runtime leżą w katalogu głównym (bez wrappera `App/` i bez ZIP). Wymagany .NET Runtime 10 x64; build nie zawiera runtime ani instalatora. `Releases/` nie jest już używany do zwykłych buildów — służy wyłącznie ewentualnym zatwierdzonym milestone’om. Główny cel: Windows 11 desktop oraz tablet Surface Go 2 przy skalowaniu 150%. Linux i jego buildy są planowane po RTM.
+Aktualny standardowy build testowy to folder `artifacts/build-261227006/` (ignorowany w Git). Uruchom `Noteix.Desktop.exe`; EXE i pliki runtime leżą w katalogu głównym (bez wrappera `App/` i bez ZIP). Wymagany .NET Runtime 10 x64; build nie zawiera runtime ani instalatora. `Releases/` nie jest już używany do zwykłych buildów — służy wyłącznie ewentualnym zatwierdzonym milestone’om. Główny cel: Windows 11 desktop oraz tablet Surface Go 2 przy skalowaniu 150%. Linux i jego buildy są planowane po RTM.
 
 Budowanie: `./tools/build.sh` — przydziela nowy Build ID (`tools/allocate_build_id.py`, stan w `build-state.json`), buduje Release, publikuje win-x64 framework-dependent do `artifacts/build-<BuildID>/` i zachowuje 3 najnowsze buildy. Testy: `dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC`.
 
@@ -118,7 +118,7 @@ Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem p
 
 257 z 258 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Wymagana jeszcze weryfikacja Windows 11 i Surface Go 2 przy 150% oraz dłuższa praca. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
 
-## Nowości (Build 261227005 / poprzednie RC.24)
+## Nowości (Build 261227006 / poprzednie RC.24)
 
 - **Wyszukiwanie w plikach projektu (`Ctrl+Shift+F`)** — panel w sidebarze, wyniki grupowane po plikach, wielkość liter, całe słowa, regex, maski include/exclude, anulowanie; uwzględnia niezapisane bufory.
 - **Produktywność edytora** — komentarze (`Ctrl+/`), duplikowanie wiersza (`Ctrl+Shift+D`), przesuwanie wierszy (`Alt+↑/↓`), auto-wcięcie po Enter, podświetlanie nawiasów.

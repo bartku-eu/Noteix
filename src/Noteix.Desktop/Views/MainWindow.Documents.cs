@@ -313,7 +313,7 @@ public partial class MainWindow
         var iconBrush = (Avalonia.Media.IBrush)resources["IconInk"]!;
         // The header matches the title bar strip (36 DIP, TabSurface), so its app button is at the
         // same position and has the same hover/pressed look as the title bar button behind the menu.
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 36, Background = (Avalonia.Media.IBrush)resources["TabSurface"]! };
+        var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 36 };
         var brand = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         brand.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 17, Height = 17 });
         var brandLabel = new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 11, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
@@ -345,6 +345,7 @@ public partial class MainWindow
 
     private Popup? appMenuPopup;
     private Border? appMenuPanel;
+    private Border? appMenuFrame;
     private ContextMenu? appMenu;
     // Light dismiss closes the popup on the press, but the same press still raises Click on the button.
     // Without this guard the menu would close and immediately reopen, so the button never felt like a toggle.
@@ -370,6 +371,9 @@ public partial class MainWindow
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         grid.Children.Add(header); Grid.SetRow(menu, 1); grid.Children.Add(menu);
         var panel = new Border { Classes = { "appMenuPanel" }, Width = 434, Child = grid };
+        var frame = new Border { Classes = { "appMenuFrame" }, Width = 434, IsHitTestVisible = false };
+        var root = new Grid { Width = 434 };
+        root.Children.Add(panel); root.Children.Add(frame);
         var popup = new Popup
         {
             // Hosting the menu in the window's overlay layer keeps it in the window's coordinate space.
@@ -382,13 +386,13 @@ public partial class MainWindow
             HorizontalOffset = 0,
             // Start at the window's top-left corner and cover the title bar; the header repeats the app button.
             VerticalOffset = -Math.Max(1, owner.Bounds.Height),
-            Child = panel
+            Child = root
         };
 
         void Fit()
         {
             var height = Math.Max(140, Bounds.Height);
-            popup.MaxHeight = height; panel.MaxHeight = height;
+            popup.MaxHeight = height; panel.MaxHeight = height; root.MaxHeight = height;
             menu.MaxHeight = Math.Max(100, height - 36);
         }
         void OnWindowSizeChanged(object? _, SizeChangedEventArgs args) { if (popup.IsOpen) Fit(); }
@@ -401,7 +405,7 @@ public partial class MainWindow
             owner.Classes.Remove("open");
             SizeChanged -= OnWindowSizeChanged;
             ((ISetLogicalParent)popup).SetParent(null);
-            if (ReferenceEquals(appMenuPopup, popup)) { appMenuPopup = null; appMenu = null; appMenuPanel = null; }
+            if (ReferenceEquals(appMenuPopup, popup)) { appMenuPopup = null; appMenu = null; appMenuPanel = null; appMenuFrame = null; }
         };
         SizeChanged += OnWindowSizeChanged;
         // The panel is a ContextMenu that was never opened as a popup, so its own Escape handling has
@@ -414,6 +418,7 @@ public partial class MainWindow
         appMenuPopup = popup;
         appMenu = menu;
         appMenuPanel = panel;
+        appMenuFrame = frame;
         popup.Open();
     }
 

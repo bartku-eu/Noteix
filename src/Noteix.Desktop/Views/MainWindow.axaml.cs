@@ -30,6 +30,7 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DropEvent, OnDrop);
         WorkspaceList.AddHandler(PointerMovedEvent, WorkspacePointerMoved, RoutingStrategies.Tunnel);
         WorkspaceList.AddHandler(PointerReleasedEvent, WorkspacePointerReleased, RoutingStrategies.Tunnel);
+        WorkspaceList.AddHandler(PointerWheelChangedEvent, WorkspacePointerWheel, RoutingStrategies.Tunnel);
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
         LayoutUpdated += (_, _) => UpdateTabFlares();
@@ -159,8 +160,31 @@ public partial class MainWindow : Window
         if (RightTabFlareEdge.Margin != rightMargin) RightTabFlareEdge.Margin = rightMargin;
         if (!LeftTabFlare.IsVisible || !RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = true;
         if (!LeftTabFlareEdge.IsVisible || !RightTabFlareEdge.IsVisible) LeftTabFlareEdge.IsVisible = RightTabFlareEdge.IsVisible = true;
+        if (!ReferenceEquals(item.DataContext, lastActiveTab)) { lastActiveTab = item.DataContext as HomeWorkspaceViewModel; EnsureActiveTabVisible(); }
     }
 
+    private HomeWorkspaceViewModel? lastActiveTab;
+    private void WorkspacePointerWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (WorkspaceList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
+        var max = Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
+        if (max <= 0) return;
+        var delta = Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y) ? -e.Delta.X : e.Delta.Y;
+        scroll.Offset = scroll.Offset.WithX(Math.Clamp(scroll.Offset.X - delta * 48, 0, max));
+        e.Handled = true;
+    }
+    private void EnsureActiveTabVisible()
+    {
+        if (WorkspaceList?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
+        if (scroll.Viewport.Width <= 0 || scroll.Extent.Width <= scroll.Viewport.Width) return;
+        var item = WorkspaceList.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
+        if (item is null) return;
+        var left = item.TranslatePoint(default, scroll)?.X ?? 0;
+        var right = left + item.Bounds.Width;
+        var offset = scroll.Offset.X;
+        if (left < 0) offset += left; else if (right > scroll.Viewport.Width) offset += right - scroll.Viewport.Width;
+        scroll.Offset = scroll.Offset.WithX(Math.Clamp(offset, 0, Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width)));
+    }
     private HomeWorkspaceViewModel? tabDragWorkspace;
     private Point tabDragStart;
     private bool tabDragging;

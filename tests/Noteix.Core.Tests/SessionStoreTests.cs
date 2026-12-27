@@ -1,3 +1,8 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Noteix.Core;
 namespace Noteix.Core.Tests;
 public sealed class SessionStoreTests
@@ -61,13 +66,37 @@ public sealed class SessionStoreTests
         }
         finally { Directory.Delete(root, true); }
     }
-    [Fact] public void UnreadableSnapshotsRemainOnDiskAndAreReported()
+    [Fact] public void UnreadableSnapshotsAreQuarantinedAndReportedOnlyOnce()
     {
         var root = Path.Combine(Path.GetTempPath(), "Noteix-session-" + Guid.NewGuid()); Directory.CreateDirectory(root);
         try
         {
             var path = Path.Combine(root, Guid.NewGuid().ToString("N") + ".json"); File.WriteAllText(path, "corrupt");
-            using var store = new SessionStore(root); Assert.Empty(store.Candidates()); Assert.Equal(1, store.UnreadableSnapshots); Assert.True(File.Exists(path));
+            using var store = new SessionStore(root);
+            Assert.Empty(store.Candidates()); Assert.Equal(1, store.UnreadableSnapshots);
+            Assert.False(File.Exists(path));
+            Assert.True(File.Exists(Path.Combine(root, "archive", "unreadable", Path.GetFileName(path))));
+            Assert.Empty(store.Candidates()); Assert.Equal(0, store.UnreadableSnapshots);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+    [Fact] public void LegacySnapshotWithoutOrientationRemainsReadable()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "Noteix-session-" + Guid.NewGuid()); Directory.CreateDirectory(root);
+        try
+        {
+            var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
+            var state = new SessionState(1, DateTimeOffset.UtcNow, true, 0, [],
+                [new SessionWorkspace(null, [], new(null, [], [], -1), new(null, [], [], -1), false, false, false, false, true, 220, 1, 1)], 900, 700);
+            var node = JsonNode.Parse(JsonSerializer.Serialize(state, options))!.AsObject();
+            node["Workspaces"]![0]!.AsObject().Remove("Orientation");
+            var payload = node.ToJsonString(options);
+            var checksum = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
+            var path = Path.Combine(root, Guid.NewGuid().ToString("N") + ".json");
+            File.WriteAllText(path, $"{{\"Checksum\":\"{checksum}\",\"Data\":{payload}}}");
+            var read = SessionStore.Read(path);
+            Assert.NotNull(read);
+            Assert.Equal(SplitOrientation.Vertical, Assert.Single(read!.Workspaces).Orientation);
         }
         finally { Directory.Delete(root, true); }
     }

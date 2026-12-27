@@ -1,5 +1,13 @@
 # Changelog
 
+## Build 261227006 (RC) — 2026-12-27
+
+- **Karty:** stała szerokość 200 DIP dla każdej karty (aktywnej i nieaktywnej), tytuł przycinany wielokropkiem z pełną nazwą w tooltipie, jednakowe odstępy i geometria po zaznaczeniu; przy przepełnieniu pasek przewija się do aktywnej karty oraz kółkiem myszy.
+- **Menu:** wewnętrzna treść jest przycinana osobno, a ramka `WindowFrame` jest rysowana osobnym overlayem nad treścią — prawa krawędź, dolna krawędź i łuk prawego dolnego narożnika są teraz widoczne. Nagłówek menu używa tego samego dynamicznego `TabSurface` co belka.
+- **Sesje:** integralność kopii jest liczona z surowych bajtów pola `Data`, więc starsze kopie bez `Orientation` są nadal czytelne; faktycznie uszkodzone kopie są przenoszone do `sessions/archive/unreadable` po jednorazowym zgłoszeniu i nie generują już komunikatu przy każdym starcie.
+
+Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227006/`.
+
 ## Build 261227005 (RC) — 2026-12-27
 
 Spójna kolorystyka motywów: usunięto dynamiczny `TabActiveSurface`, a belka, karty, pasek narzędzi, nagłówek menu, strona startowa i edytor używają tej samej powierzchni `TabSurface` (niebieskiej w motywie Klasycznym, a w pozostałych paletach zgodnej z nazwą palety). Edytor nie korzysta już z tła motywu TextMate (np. szarego `#1E1E1E`), tylko z powierzchni palety (`ThemeCatalog.EditorSurface` = `TabSurface`), z kolorem tekstu `Ink`; dla ciemnych palet Śliwkowy zmierzch i Piaskowa wybrano czytelniejszy zestaw tokenów `DarkPlus`. Nagłówek menu ma dokładnie ten sam kolor co belka (ciało menu pozostaje `CardSurface`). Testy Release: 259/260 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227005/`.

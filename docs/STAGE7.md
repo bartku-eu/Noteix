@@ -144,3 +144,7 @@ Wklęsłe dolne narożniki aktywnej karty z obramowaniem `Hairline` po łuku (4 
 ## Build 261227005 (RC) — 2026-12-27
 
 Spójne motywy: `TabSurface` jest wspólną powierzchnią belki, kart, paska narzędzi, nagłówka menu, strony startowej i edytora; edytor używa `ThemeCatalog.EditorSurface`/`EditorText` zamiast tła TextMate; ciemne Plum/Sand dostały tokeny `DarkPlus` dla lepszego kontrastu. Menu body pozostaje `CardSurface`. Testy Release: 259/260. Build: `artifacts/build-261227005/`.
+
+## Build 261227006 (RC) — 2026-12-27
+
+Stała szerokość kart 200 DIP z przycinaniem tytułu i przewijaniem aktywnej karty; ramka menu rysowana overlayem nad przycinaną treścią (prawa i dolna krawędź + prawy dolny łuk) oraz nagłówek menu na dynamicznym `TabSurface`; sesje: checksum z surowego `Data`, starsze kopie bez `Orientation` czytelne, uszkodzone kopie trafiają do `archive/unreadable` po jednorazowym zgłoszeniu. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227006/`.
