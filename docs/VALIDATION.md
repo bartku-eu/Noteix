@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227008 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227008/` (framework-dependent, bez ZIP). Zawiera ujednoliconą powierzchnię menu (`TabSurface` dla nagłówka, panelu i listy) oraz widoczną ramkę overlay. Testy Release: 262 z 263 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227007 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227007/` (framework-dependent, bez ZIP). Zmiana: całe menu aplikacji (nagłówek, panel, lista) używa jednej nieprzezroczystej powierzchni `TabSurface`, więc górna część nie odcina się kolorem od reszty menu ani od belki. Ramka overlay pozostaje widoczna. Testy Release: 262 z 263 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

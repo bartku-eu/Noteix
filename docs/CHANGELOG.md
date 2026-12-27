@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 261227008 (RC) — 2026-12-27
+
+Aktualny standardowy build po ujednoliceniu powierzchni menu (całe menu na `TabSurface`, ramka overlay widoczna). Bez zmian funkcjonalnych względem 261227007. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227008/`.
+
 ## Build 261227007 (RC) — 2026-12-27
 
 Menu aplikacji jest teraz w całości na tej samej nieprzezroczystej powierzchni `TabSurface` co belka i karty: nagłówek, tło panelu i lista pozycji mają identyczny kolor (wcześniej górny pasek `TabSurface` odcinał się od ciała menu `CardSurface`, co wyglądało jak przezroczystość). Ramka `appMenuFrame` pozostaje rysowana nad treścią, więc prawa/dolna krawędź i prawy dolny łuk są nadal widoczne. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227007/`.

@@ -152,3 +152,7 @@ Stała szerokość kart 200 DIP z przycinaniem tytułu i przewijaniem aktywnej k
 ## Build 261227007 (RC) — 2026-12-27
 
 Ujednolicono powierzchnię menu: nagłówek, panel i lista pozycji używają `TabSurface` (brak odcięcia nagłówek/body i brak wrażenia przezroczystości); ramka overlay nadal widoczna. Testy Release: 262/263. Build: `artifacts/build-261227007/`.
+
+## Build 261227008 (RC) — 2026-12-27
+
+Standardowy build po ujednoliceniu powierzchni menu; odświeżone zrzuty. Testy Release: 262/263. Build: `artifacts/build-261227008/`.
