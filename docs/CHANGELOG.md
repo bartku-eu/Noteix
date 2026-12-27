@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 261227009 (RC) — 2026-12-27
+
+Nowe wyeksponowanie sekcji menu (mockup wdrożony): każda sekcja ma kompaktowy pasek `SelectionSurface` (24 DIP, promień 6, marginesy 8 DIP), akcentowy znacznik 2 × 10 DIP w `AccentInk`, tekst wielkimi literami 10 px SemiBold z odstępem liter 0,7 oraz cienki separator `Hairline` między grupami. Nagłówki zyskały wyraźny rytm, a menu jest niższe niż wcześniej. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227009/`.
+
 ## Build 261227008 (RC) — 2026-12-27
 
 Aktualny standardowy build po ujednoliceniu powierzchni menu (całe menu na `TabSurface`, ramka overlay widoczna). Bez zmian funkcjonalnych względem 261227007. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227008/`.

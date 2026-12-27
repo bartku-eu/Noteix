@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227009 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227009/` (framework-dependent, bez ZIP). Zmiana: wyeksponowane nagłówki sekcji menu (pasek `SelectionSurface`, akcentowy znacznik, uppercase z odstępem liter, separatory `Hairline`). Testy Release: 262 z 263 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227008 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227008/` (framework-dependent, bez ZIP). Zawiera ujednoliconą powierzchnię menu (`TabSurface` dla nagłówka, panelu i listy) oraz widoczną ramkę overlay. Testy Release: 262 z 263 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

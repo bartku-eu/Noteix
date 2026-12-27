@@ -190,7 +190,21 @@ public sealed class CompactUiRevisionTests
         Assert.Contains(items, item => item.Header as string == "Podziel edytor poziomo");
         var sections = items.Where(item => item.Classes.Contains("menuSection")).ToArray();
         Assert.Equal(4, sections.Length);
-        Assert.All(sections, item => Assert.Null(item.Icon));
+        Assert.Equal(3, menu.Items.OfType<Separator>().Count());
+        Assert.Equal(["PLIK", "WIDOK", "DOKUMENTY", "EDYTOR"], sections.Select(item => Assert.IsType<TextBlock>(item.Header).Text).ToArray());
+        var lightAccent = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["AccentInk"]!).Color;
+        Assert.All(sections, item =>
+        {
+            var label = Assert.IsType<TextBlock>(item.Header);
+            Assert.Equal(10, label.FontSize);
+            Assert.Equal(0.7, label.LetterSpacing);
+            Assert.Equal(lightAccent, ((SolidColorBrush)label.Foreground!).Color);
+            var marker = Assert.IsType<Border>(item.Icon);
+            Assert.Equal(2, marker.Width);
+            Assert.Equal(10, marker.Height);
+            Assert.Equal(lightAccent, ((SolidColorBrush)marker.Background!).Color);
+            Assert.Equal(24, item.MinHeight);
+        });
         Assert.All(items.Except(sections), item => Assert.IsType<ShapePath>(item.Icon));
         var documents = items.Single(item => item.Header as string == "Dokumenty w tej karcie");
         Assert.All(documents.Items.OfType<MenuItem>(), item => Assert.IsType<ShapePath>(item.Icon));
@@ -227,11 +241,11 @@ public sealed class CompactUiRevisionTests
     {
         using var f = new Fixture(); f.Pump();
         var menu = f.Window.BuildEditorMenu();
-        var headers = menu.Items.OfType<MenuItem>().Select(i => i.Header as string).ToArray();
-        Assert.Contains("Plik", headers);
-        Assert.Contains("Widok", headers);
-        Assert.Contains("Dokumenty", headers);
-        Assert.Contains("Edytor", headers);
+        var headers = menu.Items.OfType<MenuItem>().Select(i => i.Header as string ?? (i.Header as TextBlock)?.Text).ToArray();
+        Assert.Contains("PLIK", headers);
+        Assert.Contains("WIDOK", headers);
+        Assert.Contains("DOKUMENTY", headers);
+        Assert.Contains("EDYTOR", headers);
         Assert.DoesNotContain("Ustawienia…", headers);
         Assert.DoesNotContain("O aplikacji…", headers);
         Assert.Equal(new CornerRadius(0), menu.CornerRadius);

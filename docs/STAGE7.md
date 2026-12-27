@@ -156,3 +156,7 @@ Ujednolicono powierzchnię menu: nagłówek, panel i lista pozycji używają `Ta
 ## Build 261227008 (RC) — 2026-12-27
 
 Standardowy build po ujednoliceniu powierzchni menu; odświeżone zrzuty. Testy Release: 262/263. Build: `artifacts/build-261227008/`.
+
+## Build 261227009 (RC) — 2026-12-27
+
+Nowe nagłówki sekcji menu: pasek `SelectionSurface`, akcentowy znacznik 2×10 DP, uppercase 10 px z LetterSpacing 0,7 i separatory `Hairline` między grupami. Testy Release: 262/263. Build: `artifacts/build-261227009/`.

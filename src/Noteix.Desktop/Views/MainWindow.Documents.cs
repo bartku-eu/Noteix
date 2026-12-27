@@ -279,7 +279,24 @@ public partial class MainWindow
             item.Click += (_, _) => { CloseAppMenu(); action(); };
             menu.Items.Add(item);
         }
-        void Section(string title) => menu.Items.Add(new MenuItem { Header = title, Classes = { "menuSection" }, IsEnabled = false, Focusable = false, IsHitTestVisible = false });
+        var accentBrush = (Avalonia.Media.IBrush)resources["AccentInk"]!;
+        var firstSection = true;
+        void Section(string title)
+        {
+            if (!firstSection) menu.Items.Add(new Separator());
+            firstSection = false;
+            var label = new TextBlock
+            {
+                Text = title.ToUpperInvariant(), FontSize = 10, FontWeight = Avalonia.Media.FontWeight.SemiBold,
+                Foreground = accentBrush, LetterSpacing = 0.7, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            var marker = new Border
+            {
+                Width = 2, Height = 10, CornerRadius = new CornerRadius(1), Background = accentBrush,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            menu.Items.Add(new MenuItem { Header = label, Icon = marker, Classes = { "menuSection" }, IsEnabled = false, Focusable = false, IsHitTestVisible = false, MinHeight = 24 });
+        }
         Section("Plik");
         Add("Otwórz folder…", "M 2,9 L 2,5 Q 2,3 4,3 L 12,3 16,7 28,7 Q 30,7 30,9 L 30,26 Q 30,28 28,28 L 4,28 Q 2,28 2,26 Z M 2,11 L 30,11", () => OpenFolder(this, new RoutedEventArgs()));
         Add("Zapisz wszystkie (Ctrl+Alt+S)", "M2,2 L18,2 18,18 2,18 Z M5,2 L5,8 14,8 14,2 M5,18 L5,12 15,12 15,18", () => SaveAllDocuments(this, new RoutedEventArgs()));

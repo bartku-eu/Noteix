@@ -237,3 +237,9 @@ Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalo
 Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóch różnych tokenów — nagłówek używał `TabSurface`, a ciało menu `CardSurface`. Teraz `Border.appMenuPanel`, `ContextMenu.appMenuFlyout` i nagłówek `Grid.appMenuHeader` używają tego samego `TabSurface`, więc cały panel jest jednym kolorem, a oddziela go tylko ramka `Border.appMenuFrame`.
 - Testy Release: 262/263 (wyjątek ReadOnly na Linux/root).
 
+## Wyeksponowane sekcje menu — build 261227009
+
+- Nagłówek sekcji to teraz kompaktowy pasek `SelectionSurface` (24 DIP, promień 6 DIP, margines 8 DIP) z akcentowym znacznikiem 2 × 10 DIP (`AccentInk`) i tekstem uppercase 10 px SemiBold z `LetterSpacing=0.7`.
+- Między grupami dodano subtelny separator `Hairline` (1 DIP, margines 12 DIP). Pozycje menu zachowują dotychczasowe ikony, hover `SoftHover` i jednolitą powierzchnię `TabSurface`.
+- Testy Release: 262/263 (wyjątek ReadOnly na Linux/root).
+
