@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -89,6 +90,13 @@ public static class ThemeCatalog
             resources["MenuFlyoutSubItemChevronPointerOver"] = resources["IconInk"];
             resources["MenuFlyoutSubItemChevronPressed"] = resources["IconInk"];
             resources["MenuFlyoutSubItemChevronSubMenuOpened"] = resources["IconInk"];
+            // Tool tips follow the active palette in both the main window and dialogs.
+            resources["ToolTipBackground"] = resources["CardSurface"];
+            resources["ToolTipForeground"] = resources["Ink"];
+            resources["ToolTipBorderBrush"] = resources["Hairline"];
+            resources["ToolTipBorderThemeThickness"] = new Thickness(1);
+            resources["ToolTipBorderThemePadding"] = new Thickness(8, 4);
+            resources["ToolTipContentThemeFontSize"] = 11d;
             var panelColor = Color.Parse(colors[4]);
             resources["SearchSurface"] = new SolidColorBrush(Color.FromArgb(232, panelColor.R, panelColor.G, panelColor.B));
         }

@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227002 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227002/` (framework-dependent, bez ZIP). Zmiany: separator belki `Hairline` za kartami, obramowanie aktywnej karty `1,1,1,0`, nagłówek menu 36 DIP z identycznym przyciskiem Noteix `88 × 36` i hoverem jak w belce, tooltip w palecie okna. Testy Release: 258 z 259 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227001 (RC) — 2026-12-25
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227001/` (framework-dependent, bez ZIP). Build ID przydzielony przez `tools/allocate_build_id.py` i zapisany w `build-state.json`; wersja w UI `RC · Build 261227001`. Testy Release: 257 z 258 zaliczonych; wyjątek `ReadOnlyFileIsNotModified` na Linux/root. Dokumentacja standardu zaktualizowana do nowego Release.md; główny cel Windows 11 desktop + Surface Go 2 przy 150%, Linux po RTM. Nie wykonano natywnego uruchomienia Windows/Surface Go 2.

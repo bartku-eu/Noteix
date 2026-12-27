@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
@@ -75,6 +76,8 @@ public sealed class CompactUiRevisionTests
         f.Pump();
         var hover = ((SolidColorBrush)light["AppMenuHover"]!).Color;
         Assert.Equal(hover, ((ISolidColorBrush)presenter.Background!).Color);
+        var hoverLabel = button.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Noteix");
+        Assert.Equal(((SolidColorBrush)light["CardSurface"]!).Color, ((ISolidColorBrush)hoverLabel.Foreground!).Color);
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false);
         f.Pump();
         Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
@@ -200,6 +203,11 @@ public sealed class CompactUiRevisionTests
             Assert.True(resources.TryGetResource("MenuFlyoutItemBackgroundPointerOver", variant, out var hover));
             Assert.True(resources.TryGetResource("SoftHover", variant, out var soft));
             Assert.Equal(((SolidColorBrush)soft!).Color, ((SolidColorBrush)hover!).Color);
+            Assert.True(resources.TryGetResource("ToolTipBackground", variant, out var tipBackground));
+            Assert.True(resources.TryGetResource("ToolTipForeground", variant, out var tipForeground));
+            Assert.True(resources.TryGetResource("Ink", variant, out var ink));
+            Assert.Equal(((SolidColorBrush)surface!).Color, ((SolidColorBrush)tipBackground!).Color);
+            Assert.Equal(((SolidColorBrush)ink!).Color, ((SolidColorBrush)tipForeground!).Color);
         }
     }
 
@@ -241,6 +249,55 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["CardSurface"]!).Color, ((SolidColorBrush)panel.Background!).Color);
         f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); f.Pump();
         Assert.Equal(new Thickness(14, 0, 8, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
+    }
+
+    [AvaloniaFact] public void MenuHeaderRepeatsTheTitleBarBrandButtonExactly()
+    {
+        using var f = new Fixture(); f.Pump();
+        var titleButton = f.Window.FindControl<Button>("AppMenuButton")!;
+        titleButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
+        Assert.NotNull(panel);
+        var grid = Assert.IsType<Grid>(panel!.Child);
+        var header = Assert.IsType<Grid>(grid.Children[0]);
+        Assert.Equal(36, header.Height);
+        var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        var tabSurface = ((SolidColorBrush)light["TabSurface"]!).Color;
+        Assert.Equal(tabSurface, ((SolidColorBrush)header.Background!).Color);
+        var headerButton = Assert.IsType<Button>(header.Children[0]);
+        Assert.Contains("appMenu", headerButton.Classes);
+        Assert.Equal(88, headerButton.Width);
+        Assert.Equal(36, headerButton.Bounds.Height);
+        Assert.Equal(new Point(0, 0), headerButton.TranslatePoint(default, f.Window));
+        Assert.Equal(titleButton.Bounds.Size, headerButton.Bounds.Size);
+        Assert.Equal(titleButton.Padding, headerButton.Padding);
+        Assert.Equal(titleButton.Margin, headerButton.Margin);
+        Assert.Equal(titleButton.CornerRadius, headerButton.CornerRadius);
+        Assert.Equal(17, headerButton.GetVisualDescendants().OfType<Image>().Single().Width);
+        Assert.Equal(11, headerButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Noteix").FontSize);
+        Assert.Equal("Menu Noteix", ToolTip.GetTip(headerButton) as string);
+        Assert.Equal(ToolTip.GetTip(titleButton) as string, ToolTip.GetTip(headerButton) as string);
+        // Hover paints the same accent fill and light label as the title bar button, not SoftHover/Ink.
+        var headerPresenter = headerButton.GetVisualDescendants().OfType<ContentPresenter>().First();
+        var headerLabel = headerButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Noteix");
+        var hover = ((SolidColorBrush)light["AppMenuHover"]!).Color;
+        var card = ((SolidColorBrush)light["CardSurface"]!).Color;
+        var ink = ((SolidColorBrush)light["Ink"]!).Color;
+        var centre = headerButton.TranslatePoint(new Point(headerButton.Bounds.Width / 2, headerButton.Bounds.Height / 2), f.Window)!.Value;
+        f.Window.MouseMove(centre); f.Pump();
+        Assert.True(headerButton.IsPointerOver);
+        Assert.Equal(hover, ((ISolidColorBrush)headerPresenter.Background!).Color);
+        Assert.Equal(card, ((ISolidColorBrush)headerLabel.Foreground!).Color);
+        // The header button never takes the open state while the menu is open; it is a close button.
+        Assert.DoesNotContain("open", headerButton.Classes);
+        f.Window.MouseMove(new Point(300, 300)); f.Pump();
+        Assert.Equal(ink, ((ISolidColorBrush)headerLabel.Foreground!).Color);
+        // The header brand is a close toggle and can be opened again immediately.
+        headerButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.Null(OpenMenuOf(f.Window));
+        titleButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.NotNull(OpenMenuOf(f.Window));
+        OpenMenuOf(f.Window)!.Close(); f.Pump();
     }
 
     [AvaloniaFact] public void OpenMenuLeftEdgeSitsOnTheApplicationButtonLeftEdge()
@@ -323,7 +380,18 @@ public sealed class CompactUiRevisionTests
         // No right margin: neighbouring tabs are literally adjacent, with no title-bar gap between them.
         Assert.Equal(0, item.Margin.Right);
         var presenter = item.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
-        Assert.Equal(new Thickness(0), presenter.BorderThickness);
+        var hairline = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["Hairline"]!).Color;
+        Assert.Equal(new Thickness(1, 1, 1, 0), presenter.BorderThickness);
+        Assert.Equal(hairline, ((SolidColorBrush)presenter.BorderBrush!).Color);
+        // The title bar has a hairline separator behind the tabs so the bar is clearly cut off,
+        // while the selected tab still joins the tool bar (bottom border stays open).
+        var titleBar = Assert.IsType<Panel>(f.Window.FindControl<Panel>("TitleBarPanel"));
+        var separator = Assert.IsType<Border>(titleBar.Children[0]);
+        Assert.Equal("TitleBarSeparator", separator.Name);
+        Assert.Equal(1, separator.Height);
+        Assert.Equal(VerticalAlignment.Bottom, separator.VerticalAlignment);
+        Assert.Equal(hairline, ((SolidColorBrush)separator.Background!).Color);
+        Assert.IsType<Grid>(titleBar.Children[1]);
         var flares = new[] { f.Window.FindControl<ShapePath>("LeftTabFlare")!, f.Window.FindControl<ShapePath>("RightTabFlare")! };
         Assert.All(flares, flare => Assert.True(flare.IsVisible));
         Assert.All(flares, flare => Assert.Equal(5, flare.Width));
@@ -552,7 +620,7 @@ public sealed class CompactUiRevisionTests
         Assert.True(popup.IsUsingOverlayLayer);
         Assert.IsType<OverlayPopupHost>(popup.Host);
         Assert.Same(f.Window, TopLevel.GetTopLevel(menu));
-        Assert.Equal(new Point(0, 52), menu!.TranslatePoint(default, f.Window));
+        Assert.Equal(new Point(0, 36), menu!.TranslatePoint(default, f.Window));
         var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
         Assert.NotNull(panel);
         Assert.Equal(new Point(0, 0), panel!.TranslatePoint(default, f.Window));
@@ -600,11 +668,11 @@ public sealed class CompactUiRevisionTests
         Assert.NotNull(popup);
         // The overlay menu cannot spill outside the window, so a short window gets a scrolling menu.
         Assert.Equal(Math.Max(140, f.Window.Bounds.Height), popup!.MaxHeight);
-        Assert.Equal(Math.Max(100, f.Window.Bounds.Height - 52), OpenMenuPanelOf(f.Window)!.MaxHeight);
+        Assert.Equal(Math.Max(100, f.Window.Bounds.Height - 36), OpenMenuPanelOf(f.Window)!.MaxHeight);
         // The cap follows the window while the menu stays open.
         f.Window.Height = 500; f.Pump();
         Assert.Equal(500, popup.MaxHeight);
-        Assert.Equal(448, OpenMenuPanelOf(f.Window)!.MaxHeight);
+        Assert.Equal(464, OpenMenuPanelOf(f.Window)!.MaxHeight);
         popup.Close(); f.Pump();
     }
 

@@ -311,12 +311,21 @@ public partial class MainWindow
     {
         var resources = (ResourceDictionary)Resources.ThemeDictionaries[ActualThemeVariant]!;
         var iconBrush = (Avalonia.Media.IBrush)resources["IconInk"]!;
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Margin = new Thickness(8, 4), Height = 44 };
+        // The header matches the title bar strip (36 DIP, TabSurface), so its app button is at the
+        // same position and has the same hover/pressed look as the title bar button behind the menu.
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 36, Background = (Avalonia.Media.IBrush)resources["TabSurface"]! };
         var brand = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         brand.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 17, Height = 17 });
-        brand.Children.Add(new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 11, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
-        var appButton = new Button { Classes = { "appMenuHeader" }, Content = brand, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var brandLabel = new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 11, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        brand.Children.Add(brandLabel);
+        var appButton = new Button { Classes = { "appMenu" }, Content = brand };
         ToolTip.SetTip(appButton, "Menu Noteix"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Menu Noteix");
+        // The header lives in the overlay layer, where the window's descendant style for the hover label
+        // does not reach; paint the same accent hover directly so both brand buttons look identical.
+        var brandInk = (Avalonia.Media.IBrush)resources["Ink"]!;
+        var brandHoverInk = (Avalonia.Media.IBrush)resources["CardSurface"]!;
+        appButton.PointerEntered += (_, _) => brandLabel.Foreground = brandHoverInk;
+        appButton.PointerExited += (_, _) => brandLabel.Foreground = brandInk;
         appButton.Click += (_, _) => CloseAppMenu();
         Button Quick(string glyph, string tip, Action action)
         {
@@ -328,6 +337,7 @@ public partial class MainWindow
         }
         var about = Quick("M10,2 A8,8 0 1 0 10,18 A8,8 0 1 0 10,2 M10,8.6 L10,14.2 M10,5.4 L10,6", "O aplikacji", () => ShowAbout(this, new RoutedEventArgs()));
         var settings = Quick("M2,5 L18,5 M2,13 L18,13 M7,2 L7,8 M13,10 L13,16", "Ustawienia", () => ShowSettings(this, new RoutedEventArgs()));
+        about.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center; settings.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
         Grid.SetColumn(about, 1); Grid.SetColumn(settings, 2);
         header.Children.Add(appButton); header.Children.Add(about); header.Children.Add(settings);
         return header;
@@ -379,7 +389,7 @@ public partial class MainWindow
         {
             var height = Math.Max(140, Bounds.Height);
             popup.MaxHeight = height; panel.MaxHeight = height;
-            menu.MaxHeight = Math.Max(100, height - 52);
+            menu.MaxHeight = Math.Max(100, height - 36);
         }
         void OnWindowSizeChanged(object? _, SizeChangedEventArgs args) { if (popup.IsOpen) Fit(); }
 

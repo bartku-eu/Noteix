@@ -204,3 +204,11 @@ Kompromis: overlay nie może wyjść poza okno, więc menu ma `MaxHeight = wysok
 ## Styl bez akrylu i menu nachodzące na belkę — build 261227001
 
 Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalog.ApplyAcrylic` z okna głównego i dialogów. Belka, pasek narzędzi i aktywna karta używają `TabSurface`; brak poziomego szwu. Menu główne jest panelem `CardSurface` (lekko wyniesionym) o szerokości 434 DIP, zaczynającym się w (0,0) i nachodzącym na belkę; ma nagłówek z logo/przyciskiem Noteix i szybkimi akcjami (O aplikacji, Ustawienia), sekcje Plik/Widok/Dokumenty/Edytor oraz `CornerRadius 7,0,12,0` (lewy górny jak okno, prawy dolny karty; lewy dolny i prawy górny kwadratowe). Skrótami i zamykaniem nadal zarządza overlay.
+
+## Belka z separatorem, karty z obramowaniem i spójny nagłówek menu — build 261227002
+
+- Pod belką dodano linię `Hairline` (`TitleBarSeparator`, 1 DIP, na dole) rysowaną za kartami; aktywna karta ma `BorderBrush=Hairline`, `BorderThickness=1,1,1,0` (góra i boki, bez dołu), więc nie zlewa się z belką, ale nadal łączy się z paskiem narzędzi. Krzyżyk karty zachowuje równe 4 DIP odstępy od góry, dołu i prawej krawędzi.
+- Nagłówek menu ma 36 DIP wysokości i tło `TabSurface`; przycisk Noteix w nagłówku ma `88 × 36`, pozycję `(0, 0)`, to samo logo, czcionkę, zaokrąglenie i hover co przycisk w belce (bez klasy `open`). Lista menu zaczyna się na `y = 36`, a limit wysokości uwzględnia nagłówek.
+- Tooltip ma styl z palety aktywnego okna: tło `CardSurface`, tekst `Ink`, obramowanie `Hairline`, padding 8×4, promień 7 i czcionkę 11; zasoby `ToolTip*` są ustawiane w `ThemeCatalog.Apply` dla wszystkich okien.
+- Testy Release: 258/259 (wyjątek ReadOnly na Linux/root).
+

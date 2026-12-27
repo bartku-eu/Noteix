@@ -1,8 +1,8 @@
 # Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261227001**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261227002**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
 
-Headless nie komponuje akrylu, więc belka tytułowa jest tu nieprzezroczystym wariantem palety (`TitleSurface`). Na Windowsie z włączonymi efektami przezroczystości ta sama belka jest akrylowa. Reszta układu, palety, ikon i typografii jest renderowana przez aplikację bez zmian.
+Aplikacja nie używa akrylu, blur, mica ani glass; belka i wszystkie powierzchnie są w pełni nieprzezroczyste. Belka ma kolor paska narzędzi (`TabSurface`), jest oddzielona cienką linią `Hairline`, a aktywna karta ma obramowanie górne i boczne. Menu główne zaczyna się w lewym górnym narożniku okna i nachodzi na belkę.
 
 ## Strona startowa
 
@@ -39,6 +39,8 @@ Headless nie komponuje akrylu, więc belka tytułowa jest tu nieprzezroczystym w
 ![Ciemny edytor](screenshots/09-dark-editor.png)
 
 ![Ciemne menu aplikacji z podświetloną najdłuższą pozycją](screenshots/10-dark-menu.png)
+
+Menu główne ma nagłówek z logo/przyciskiem Noteix oraz szybkimi akcjami O aplikacji i Ustawienia; sekcje Plik/Widok/Dokumenty/Edytor. Na Windowsie menu może przykrywać lewy górny róg ramki okna.
 
 ## Detale interfejsu
 
