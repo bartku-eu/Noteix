@@ -11,7 +11,7 @@
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
 - **Target users:** Użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%) potrzebujący szybkiego edytora tekstu.
 - **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (baciany).
-- **Starting phase / Build ID:** RC / Build `261225003` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
+- **Starting phase / Build ID:** RC / Build `261227001` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
 - **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (odświeżone 2026-12-04).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.
 
@@ -140,7 +140,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | `icon.png`, `favicon.ico` (root) | OpenCode, GitHub |
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
-| `artifacts/build-261225003/` | standardowy build RC (ignorowany w Git) |
+| `artifacts/build-261227001/` | standardowy build RC (ignorowany w Git) |
 | `build-state.json` | stan licznika Build ID (trackowany w Git) |
 
 ## 12. Development stages
@@ -148,7 +148,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | RC Build 261225003, dokumentacja, zrzuty | 258/259 testów, walidacja Windows/Surface Go 2 |
+| 7 | RC | Kandydat produkcyjny | RC Build 261227001, dokumentacja, zrzuty | 258/259 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria

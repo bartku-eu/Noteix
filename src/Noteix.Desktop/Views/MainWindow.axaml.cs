@@ -101,12 +101,10 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, screen.WorkingArea.Width / screen.Scaling);
         Height = Math.Min(Height, screen.WorkingArea.Height / screen.Scaling);
     }
-    private bool TranslucentWindow => ActualTransparencyLevel != WindowTransparencyLevel.None;
     private void ApplyTheme()
     {
-        ThemeCatalog.Apply(this, settings.Palette, TranslucentWindow);
-        ThemeCatalog.ApplyAcrylic(WindowAcrylic, settings.Palette, ActualThemeVariant == ThemeVariant.Dark, TranslucentWindow);
-        foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette, TranslucentWindow);
+        ThemeCatalog.Apply(this, settings.Palette);
+        foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette);
         if (Application.Current is { } app) app.RequestedThemeVariant = settings.Theme switch { AppTheme.Light => ThemeVariant.Light, AppTheme.Dark => ThemeVariant.Dark, _ => ThemeVariant.Default };
         DocumentView.ConfigurePalette(settings.Palette); RightDocumentView.ConfigurePalette(settings.Palette);
     }
@@ -232,10 +230,7 @@ public partial class MainWindow : Window
         dialog.Height = Math.Min(height, screen is null ? height : screen.WorkingArea.Height / screen.Scaling - 32);
         dialog.CanResize = false; dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner; dialog.ShowInTaskbar = false;
         _ = new TransientScrollbars(dialog);
-        var dark = ActualThemeVariant == ThemeVariant.Dark;
-        ThemeCatalog.Apply(dialog, settings.Palette, TranslucentWindow);
-        if (dialog is NoteixDialog noteixDialog) ThemeCatalog.ApplyAcrylic(noteixDialog.Acrylic, settings.Palette, dark, TranslucentWindow);
-        else if (dialog is SettingsWindow settingsWindow) ThemeCatalog.ApplyAcrylic(settingsWindow.Acrylic, settings.Palette, dark, TranslucentWindow);
+        ThemeCatalog.Apply(dialog, settings.Palette);
         dialog.Styles.Add(new Avalonia.Styling.Style(selector => selector.OfType<Window>())
         {
             Setters = { new Avalonia.Styling.Setter(BackgroundProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("HomeSurface")),

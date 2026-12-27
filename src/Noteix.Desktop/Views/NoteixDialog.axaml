@@ -1,6 +1,6 @@
 ﻿<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  x:Class="Noteix.Desktop.Views.NoteixDialog" Title="Noteix"
- ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="34" TransparencyLevelHint="AcrylicBlur,Blur,Transparent"
+ ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="34"
  FontFamily="Segoe UI, Inter, sans-serif" Background="{DynamicResource HomeSurface}" Foreground="{DynamicResource Ink}"
  CanResize="False" ShowInTaskbar="False">
  <Window.Styles>
@@ -9,9 +9,8 @@
   <Style Selector="Button#DialogCloseButton:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
  </Window.Styles>
  <Panel>
-  <ExperimentalAcrylicBorder Name="WindowAcrylic" IsHitTestVisible="False"/>
  <Grid Name="DialogLayout" RowDefinitions="34,*">
-  <Border Background="{DynamicResource TitleSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
+  <Border Background="{DynamicResource TabSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
    <Grid ColumnDefinitions="*,Auto">
     <Border PointerPressed="DragTitle" Background="Transparent">
      <StackPanel Orientation="Horizontal" Spacing="7" Margin="12,0" VerticalAlignment="Center">

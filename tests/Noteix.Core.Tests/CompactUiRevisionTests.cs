@@ -181,11 +181,14 @@ public sealed class CompactUiRevisionTests
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
         var menu = f.Window.BuildEditorMenu();
         var items = menu.Items.OfType<MenuItem>().ToArray();
-        Assert.Equal(15, items.Length);
+        Assert.Equal(17, items.Length);
         Assert.Contains(items, item => (item.Header as string)?.StartsWith("Szukaj w plikach") == true);
         Assert.Contains(items, item => (item.Header as string)?.StartsWith("Zapisz wszystkie") == true);
         Assert.Contains(items, item => item.Header as string == "Podziel edytor poziomo");
-        Assert.All(items, item => Assert.IsType<ShapePath>(item.Icon));
+        var sections = items.Where(item => item.Classes.Contains("menuSection")).ToArray();
+        Assert.Equal(4, sections.Length);
+        Assert.All(sections, item => Assert.Null(item.Icon));
+        Assert.All(items.Except(sections), item => Assert.IsType<ShapePath>(item.Icon));
         var documents = items.Single(item => item.Header as string == "Dokumenty w tej karcie");
         Assert.All(documents.Items.OfType<MenuItem>(), item => Assert.IsType<ShapePath>(item.Icon));
         foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
@@ -215,23 +218,28 @@ public sealed class CompactUiRevisionTests
     [AvaloniaFact] public void ApplicationMenuCarriesSettingsAndAbout()
     {
         using var f = new Fixture(); f.Pump();
-        var headers = f.Window.BuildEditorMenu().Items.OfType<MenuItem>().Select(i => i.Header as string).ToArray();
-        Assert.Contains("Ustawienia…", headers);
-        Assert.Contains("O aplikacji…", headers);
         var menu = f.Window.BuildEditorMenu();
-        Assert.Equal(new CornerRadius(0, 12, 12, 0), menu.CornerRadius);
-        // No rounding on the lower-left corner keeps the menu edge a straight line under the app button.
-        Assert.Equal(0, menu.CornerRadius.BottomLeft);
-        // The menu is drawn inside the window now, so its left edge is the native window frame itself.
-        // Only the right and bottom edges carry our own line; a left one would double the frame.
-        Assert.Equal(new Thickness(0, 0, 1, 1), menu.BorderThickness);
-        // The inner line uses the window-frame tone, not the very light card hairline.
+        var headers = menu.Items.OfType<MenuItem>().Select(i => i.Header as string).ToArray();
+        Assert.Contains("Plik", headers);
+        Assert.Contains("Widok", headers);
+        Assert.Contains("Dokumenty", headers);
+        Assert.Contains("Edytor", headers);
+        Assert.DoesNotContain("Ustawienia…", headers);
+        Assert.DoesNotContain("O aplikacji…", headers);
+        Assert.Equal(new CornerRadius(0), menu.CornerRadius);
+        Assert.Equal(new Thickness(0), menu.BorderThickness);
         var frame = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["WindowFrame"]!).Color;
         Assert.Equal(frame, ((SolidColorBrush)menu.BorderBrush!).Color);
-        // The status bar keeps only the status text; preferences and about live in the application menu.
-        Assert.DoesNotContain(f.Window.GetVisualDescendants(), control => control is Button button
-            && Avalonia.Automation.AutomationProperties.GetName(button) is "Ustawienia" or "O aplikacji");
-        // The status row is nudged up two pixels so the text sits optically, not mathematically, in the middle.
+        f.Window.FindControl<Button>("AppMenuButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var quick = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("menuQuick")).Select(b => Avalonia.Automation.AutomationProperties.GetName(b)).ToArray();
+        Assert.Contains("Ustawienia", quick);
+        Assert.Contains("O aplikacji", quick);
+        var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
+        Assert.NotNull(panel);
+        Assert.Equal(new CornerRadius(7, 0, 12, 0), panel!.CornerRadius);
+        Assert.Equal(new Thickness(0, 0, 1, 1), panel.BorderThickness);
+        Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["CardSurface"]!).Color, ((SolidColorBrush)panel.Background!).Color);
+        f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); f.Pump();
         Assert.Equal(new Thickness(14, 0, 8, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
     }
 
@@ -414,31 +422,38 @@ public sealed class CompactUiRevisionTests
         OpenMenuOf(f.Window)!.Close(); f.Pump();
     }
 
-    [AvaloniaFact] public void WindowsAskForBlurAndFallBackToOpaqueSurfaces()
+    [AvaloniaFact] public void WindowsAreOpaqueWithoutAcrylic()
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.txt", "left")); f.Pump();
-        Assert.Contains(WindowTransparencyLevel.AcrylicBlur, f.Window.TransparencyLevelHint);
+        Assert.DoesNotContain(WindowTransparencyLevel.AcrylicBlur, f.Window.TransparencyLevelHint);
+        Assert.DoesNotContain(f.Window.GetVisualDescendants(), control => control is ExperimentalAcrylicBorder);
         var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
-        ThemeCatalog.Apply(f.Window, AppPalette.Default, translucent: true);
-        Assert.True(((SolidColorBrush)light["TitleSurface"]!).Color.A < 255);
-        Assert.Equal(255, ((SolidColorBrush)light["HomeSurface"]!).Color.A);
-        ThemeCatalog.Apply(f.Window, AppPalette.Default, translucent: false);
+        ThemeCatalog.Apply(f.Window, AppPalette.Default);
         Assert.Equal(255, ((SolidColorBrush)light["TitleSurface"]!).Color.A);
         Assert.Equal(255, ((SolidColorBrush)light["HomeSurface"]!).Color.A);
+        Assert.Equal(((SolidColorBrush)light["TabSurface"]!).Color, ((SolidColorBrush)light["TitleSurface"]!).Color);
         f.Window.FindControl<Button>("CompareFilesButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         var dialog = Assert.IsType<NoteixDialog>(Assert.Single(f.Window.OwnedWindows));
-        Assert.Contains(WindowTransparencyLevel.AcrylicBlur, dialog.TransparencyLevelHint);
+        Assert.DoesNotContain(WindowTransparencyLevel.AcrylicBlur, dialog.TransparencyLevelHint);
+        Assert.DoesNotContain(dialog.GetVisualDescendants(), control => control is ExperimentalAcrylicBorder);
         dialog.Close();
     }
 
-    [AvaloniaFact] public void AcrylicIsOnlyMountedInsideTheTitleBar()
+    [AvaloniaFact] public void TitleBarUsesTheToolbarSurfaceWithoutAcrylic()
     {
         using var f = new Fixture(); f.Pump();
-        var acrylic = f.Window.FindControl<ExperimentalAcrylicBorder>("WindowAcrylic")!;
         var layout = f.Window.FindControl<Grid>("WindowLayout")!;
-        Assert.Contains(acrylic.GetVisualAncestors(), ancestor => ReferenceEquals(ancestor, layout.Children[0]));
-        Assert.Equal(36, f.Window.FindControl<Grid>("WindowLayout")!.RowDefinitions[0].Height.Value);
-        Assert.Equal(255, ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["HomeSurface"]!).Color.A);
+        var title = Assert.IsType<Border>(layout.Children[0]);
+        var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        Assert.Equal(((SolidColorBrush)light["TabSurface"]!).Color, ((SolidColorBrush)title.Background!).Color);
+        Assert.DoesNotContain(f.Window.GetVisualDescendants(), control => control is ExperimentalAcrylicBorder);
+        Assert.Equal(36, layout.RowDefinitions[0].Height.Value);
+        Assert.Equal(255, ((SolidColorBrush)light["HomeSurface"]!).Color.A);
+        UiMenu.Invoke(f.Window, "Ustawienia…");
+        var dialog = Assert.Single(f.Window.OwnedWindows);
+        var dialogTitle = dialog.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Background is SolidColorBrush brush && brush.Color == ((SolidColorBrush)light["TabSurface"]!).Color);
+        Assert.NotNull(dialogTitle);
+        dialog.Close();
     }
 
     [AvaloniaFact] public void DarkOceanPaletteIsMutedAndKeepsTheTitleBarDark()
@@ -454,7 +469,8 @@ public sealed class CompactUiRevisionTests
         Assert.True(ink.R < 210 && ink.G < 220 && ink.B < 225);
         Assert.True(title.R < 20 && title.G < 45 && title.B < 55);
         Assert.Equal(255, home.A);
-        Assert.Equal(232, title.A);
+        Assert.Equal(255, title.A);
+        Assert.Equal(((SolidColorBrush)resources["TabSurface"]!).Color, title);
         Assert.Equal(ThemeName.DarkPlus, ThemeCatalog.Syntax(AppPalette.Ocean, dark: true));
         Assert.Equal(((SolidColorBrush)resources["CardSurface"]!).Color,
             ((SolidColorBrush)f.Left.Editor.Background!).Color);
@@ -468,7 +484,7 @@ public sealed class CompactUiRevisionTests
         using var f = new Fixture(); f.Pump();
         foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
         {
-            ThemeCatalog.Apply(f.Window, palette, translucent: true);
+            ThemeCatalog.Apply(f.Window, palette);
             var resources = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[variant]!;
             var icon = ((SolidColorBrush)resources["IconInk"]!).Color;
             var muted = ((SolidColorBrush)resources["MutedInk"]!).Color;
@@ -508,19 +524,6 @@ public sealed class CompactUiRevisionTests
         dialog.Close();
     }
 
-    [AvaloniaFact] public void AcrylicFallsBackToAnOpaqueSurfaceWhenUnsupported()
-    {
-        using var f = new Fixture(); f.Pump();
-        var border = new ExperimentalAcrylicBorder();
-        ThemeCatalog.ApplyAcrylic(border, AppPalette.Default, dark: false, translucent: false);
-        Assert.Equal(1.0, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).TintOpacity);
-        Assert.Equal(1.0, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).MaterialOpacity);
-        ThemeCatalog.ApplyAcrylic(border, AppPalette.Default, dark: false, translucent: true);
-        Assert.Equal(0.52, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).TintOpacity);
-        Assert.Equal(0.70, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).MaterialOpacity);
-        Assert.Equal(AcrylicBackgroundSource.Digger, Assert.IsType<ExperimentalAcrylicMaterial>(border.Material).BackgroundSource);
-    }
-
     [AvaloniaFact] public void ApplicationButtonReplacesTheHamburgerAndOpensTheMenu()
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
@@ -549,7 +552,10 @@ public sealed class CompactUiRevisionTests
         Assert.True(popup.IsUsingOverlayLayer);
         Assert.IsType<OverlayPopupHost>(popup.Host);
         Assert.Same(f.Window, TopLevel.GetTopLevel(menu));
-        Assert.Equal(new Point(0, 36), menu!.TranslatePoint(default, f.Window));
+        Assert.Equal(new Point(0, 52), menu!.TranslatePoint(default, f.Window));
+        var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
+        Assert.NotNull(panel);
+        Assert.Equal(new Point(0, 0), panel!.TranslatePoint(default, f.Window));
         // Keyboard navigation lives on the panel, so it has to own the focus while the menu is open.
         Assert.True(menu.IsFocused);
         popup.Close(); f.Pump();
@@ -563,8 +569,8 @@ public sealed class CompactUiRevisionTests
         var popup = OpenMenuOf(f.Window);
         var menu = OpenMenuPanelOf(f.Window);
         Assert.NotNull(popup);
-        var about = menu!.Items.OfType<MenuItem>().Single(i => i.Header as string == "O aplikacji…");
-        about.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        var item = menu!.Items.OfType<MenuItem>().Single(i => i.Header as string == "Pokaż/ukryj pliki projektu");
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         f.Pump();
         Assert.False(popup!.IsOpen);
         Assert.Null(OpenMenuOf(f.Window));
@@ -593,10 +599,12 @@ public sealed class CompactUiRevisionTests
         var popup = OpenMenuOf(f.Window);
         Assert.NotNull(popup);
         // The overlay menu cannot spill outside the window, so a short window gets a scrolling menu.
-        Assert.Equal(Math.Max(120, f.Window.Bounds.Height - 44), popup!.MaxHeight);
+        Assert.Equal(Math.Max(140, f.Window.Bounds.Height), popup!.MaxHeight);
+        Assert.Equal(Math.Max(100, f.Window.Bounds.Height - 52), OpenMenuPanelOf(f.Window)!.MaxHeight);
         // The cap follows the window while the menu stays open.
         f.Window.Height = 500; f.Pump();
-        Assert.Equal(456, popup.MaxHeight);
+        Assert.Equal(500, popup.MaxHeight);
+        Assert.Equal(448, OpenMenuPanelOf(f.Window)!.MaxHeight);
         popup.Close(); f.Pump();
     }
 
@@ -624,10 +632,10 @@ public sealed class CompactUiRevisionTests
         Assert.NotNull(menu);
         menu!.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
         f.Pump();
-        Assert.Equal(0, menu.SelectedIndex);
+        Assert.Equal(1, menu.SelectedIndex);
         menu.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
         f.Pump();
-        Assert.Equal(1, menu.SelectedIndex);
+        Assert.Equal(2, menu.SelectedIndex);
         OpenMenuOf(f.Window)!.Close(); f.Pump();
     }
 

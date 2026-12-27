@@ -39,20 +39,7 @@ public static class ThemeCatalog
     public static Color EditorSurface(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[5]);
     public static Color EditorText(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[0]);
 
-    /// <summary>Sets the acrylic material that blurs whatever is behind the window.</summary>
-    public static void ApplyAcrylic(ExperimentalAcrylicBorder border, AppPalette palette, bool dark, bool translucent)
-    {
-        var colors = Colors(palette, dark);
-        border.Material = new ExperimentalAcrylicMaterial
-        {
-            BackgroundSource = AcrylicBackgroundSource.Digger,
-            TintColor = Color.Parse(colors[3]),
-            TintOpacity = translucent ? (dark ? 0.88 : 0.52) : 1.0,
-            FallbackColor = Color.Parse(colors[5]),
-            MaterialOpacity = translucent ? (dark ? 0.90 : 0.70) : 1.0
-        };
-    }
-    public static void Apply(Window window, AppPalette palette, bool translucent = true)
+    public static void Apply(Window window, AppPalette palette)
     {
         foreach (var dark in new[] { false, true })
         {
@@ -65,15 +52,14 @@ public static class ThemeCatalog
             for (var i = 0; i < keys.Length; i++)
             {
                 var color = Color.Parse(colors[i]);
-                // With a blurring window manager the bar and page surface stay slightly translucent;
-                // without one the opaque palette is used so nothing is composited over an unknown backdrop.
-                var alpha = !translucent ? (byte)0xFF : keys[i] == "TitleSurface" ? dark ? (byte)0xE8 : (byte)0xB0 : (byte)0xFF;
-                resources[keys[i]] = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
+                // No acrylic/transparency: every surface is fully opaque.
+                resources[keys[i]] = new SolidColorBrush(Color.FromArgb(0xFF, color.R, color.G, color.B));
             }
             // Outline glyphs take a tone between the muted text and the palette accent, so every palette keeps blue-slate icons.
             var card = Color.Parse(colors[5]);
             var accent = Color.Parse(colors[8]);
             resources["IconInk"] = new SolidColorBrush(Blend(Color.Parse(colors[1]), accent, dark ? 0.62 : 0.58));
+            resources["TitleSurface"] = resources["TabSurface"];
             resources["SelectionSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.30 : 0.14));
             resources["AccentSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.40 : 0.20));
             resources["AppMenuHover"] = new SolidColorBrush(Blend(accent, Color.Parse(colors[0]), 0.14));

@@ -1,8 +1,7 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Noteix.Desktop.Views.SettingsWindow" Title="Ustawienia" ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="38" TransparencyLevelHint="AcrylicBlur,Blur,Transparent" FontFamily="Segoe UI" Background="{DynamicResource HomeSurface}" Foreground="{DynamicResource Ink}">
+﻿<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Noteix.Desktop.Views.SettingsWindow" Title="Ustawienia" ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="38" FontFamily="Segoe UI" Background="{DynamicResource HomeSurface}" Foreground="{DynamicResource Ink}">
  <Panel>
- <ExperimentalAcrylicBorder Name="WindowAcrylic" IsHitTestVisible="False"/>
  <Grid Name="SettingsLayout" RowDefinitions="38,*">
-  <Border Background="{DynamicResource TitleSurface}"><Grid ColumnDefinitions="*,38,38">
+  <Border Background="{DynamicResource TabSurface}"><Grid ColumnDefinitions="*,38,38">
    <Border PointerPressed="DragTitle" Background="Transparent"><StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0" VerticalAlignment="Center"><Image Source="/Assets/Noteix.png" Width="22" Height="22"/><TextBlock Text="Ustawienia Noteix" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel></Border>
    <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="10" Click="ToggleMaximize" ToolTip.Tip="Maksymalizuj / przywróć"><Path Width="12" Height="12" Stroke="{DynamicResource IconInk}" StrokeThickness="1.4" Data="M1,1 L11,1 11,11 1,11 Z"/></Button>
    <Button Name="SettingsCloseButton" AutomationProperties.Name="Zamknij ustawienia" Grid.Column="2" Background="Transparent" BorderThickness="0" Padding="10" Click="CloseSettings" ToolTip.Tip="Zamknij ustawienia"><Path Width="12" Height="12" Stroke="{DynamicResource IconInk}" StrokeThickness="1.5" Data="M1,1 L11,11 M1,11 L11,1"/></Button>

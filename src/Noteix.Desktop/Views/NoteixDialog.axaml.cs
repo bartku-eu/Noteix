@@ -8,7 +8,6 @@ public partial class NoteixDialog : Window
 {
     public const double ChromeHeight = 34;
     public ContentControl Body => DialogBody;
-    public ExperimentalAcrylicBorder Acrylic => WindowAcrylic;
     public NoteixDialog()
     {
         InitializeComponent();

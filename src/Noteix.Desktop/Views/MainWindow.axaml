@@ -3,14 +3,14 @@
  Title="Noteix" Icon="/Assets/Noteix.ico" Width="900" Height="700" MinWidth="480" MinHeight="360"
  FontFamily="Segoe UI, Inter, sans-serif" Foreground="{DynamicResource Ink}"
  Background="{DynamicResource HomeSurface}"
- ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="36" TransparencyLevelHint="AcrylicBlur,Blur,Transparent">
+ ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="NoChrome" ExtendClientAreaTitleBarHeightHint="36">
  <Window.Resources>
   <ResourceDictionary>
    <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
      <SolidColorBrush x:Key="Ink" Color="#101D4D"/>
      <SolidColorBrush x:Key="MutedInk" Color="#7386A8"/><SolidColorBrush x:Key="IconInk" Color="#737B87"/>
-     <SolidColorBrush x:Key="TitleSurface" Color="#E6F0FE"/>
+     <SolidColorBrush x:Key="TitleSurface" Color="#F9FBFF"/>
      <SolidColorBrush x:Key="TabSurface" Color="#F9FBFF"/>
      <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF"/>
      <SolidColorBrush x:Key="Hairline" Color="#E0E9F6"/>
@@ -25,7 +25,7 @@
     <ResourceDictionary x:Key="Dark">
      <SolidColorBrush x:Key="Ink" Color="#E5ECFF"/>
      <SolidColorBrush x:Key="MutedInk" Color="#99ACCB"/><SolidColorBrush x:Key="IconInk" Color="#ABB2BE"/>
-     <SolidColorBrush x:Key="TitleSurface" Color="#18253B"/>
+     <SolidColorBrush x:Key="TitleSurface" Color="#202F46"/>
      <SolidColorBrush x:Key="TabSurface" Color="#202F46"/>
      <SolidColorBrush x:Key="CardSurface" Color="#223149"/>
      <SolidColorBrush x:Key="Hairline" Color="#34465F"/>
@@ -51,6 +51,13 @@
   <Style Selector="Button.chrome.caption:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/><Setter Property="CornerRadius" Value="0"/></Style>
   <Style Selector="Button.chrome.caption.close:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource CaptionCloseHover}"/></Style>
   <Style Selector="Button.chrome.caption.close:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource CaptionClosePressed}"/></Style>
+  <Style Selector="Border.appMenuPanel"><Setter Property="Background" Value="{DynamicResource CardSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource WindowFrame}"/><Setter Property="BorderThickness" Value="0,0,1,1"/><Setter Property="CornerRadius" Value="7,0,12,0"/><Setter Property="ClipToBounds" Value="True"/></Style>
+  <Style Selector="Button.appMenuHeader"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Height" Value="32"/><Setter Property="Padding" Value="8,0"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.appMenuHeader:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
+  <Style Selector="Button.menuQuick"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="MinWidth" Value="32"/><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.menuQuick:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
+  <Style Selector="ContextMenu.appMenuFlyout MenuItem.menuSection"><Setter Property="IsEnabled" Value="False"/><Setter Property="Focusable" Value="False"/><Setter Property="IsHitTestVisible" Value="False"/><Setter Property="Foreground" Value="{DynamicResource MutedInk}"/><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="ContextMenu.appMenuFlyout MenuItem.menuSection /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="Transparent"/><Setter Property="Margin" Value="2,1"/></Style>
   <Style Selector="Button.appMenu"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="7,0,0,0"/><Setter Property="Width" Value="88"/><Setter Property="MinWidth" Value="88"/><Setter Property="Padding" Value="6,0"/><Setter Property="Margin" Value="0"/><Setter Property="VerticalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
   <Style Selector="Button.appMenu:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AppMenuHover}"/></Style>
   <Style Selector="Button.appMenu:pointerover TextBlock"><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/></Style>
@@ -105,9 +112,8 @@
 
  </Window.KeyBindings>
  <Grid Name="WindowLayout" RowDefinitions="36,Auto,Auto,*,24">
-  <Border Background="Transparent">
+  <Border Background="{DynamicResource TabSurface}">
    <Panel Name="TitleBarPanel" ClipToBounds="False">
-    <ExperimentalAcrylicBorder Name="WindowAcrylic" IsHitTestVisible="False"/>
    <Grid ColumnDefinitions="92,*,132">
     <Button Name="AppMenuButton" Classes="appMenu" Click="ShowEditorMenu" ToolTip.Tip="Menu Noteix" AutomationProperties.Name="Menu Noteix">
     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Image Source="/Assets/Noteix.png" Width="17" Height="17"/><TextBlock Text="Noteix" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/></StackPanel>

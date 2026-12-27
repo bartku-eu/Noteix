@@ -200,3 +200,7 @@ Kompromis: overlay nie może wyjść poza okno, więc menu ma `MaxHeight = wysok
 **Sąsiedztwo kart.** Poziomy margines elementu listy wynosi 0; 3-DIP wcięcie od przycisku aplikacji przeniesiono na `ListBox.Padding="3,0,0,0"`. Dzięki temu druga i kolejne karty stykają się z poprzednimi, a hover nie odsłania paska belki między kartami. Wklęsłe flare aktywnej karty rysują się nad stykającą się kartą, więc połączenie pozostaje ciągłe.
 
 **Stała szerokość menu.** Naturalna szerokość menu to 413 DIP; panel ma teraz `Width=434` (5% więcej). Dodatkowo `PART_LayoutRoot` pozycji ma stały margines 2,1 także bez hover — wcześniej margines pojawiał się dopiero na hover, co zmieniało pomiar i rozszerzało menu po najechaniu na najdłuższą pozycję.
+
+## Styl bez akrylu i menu nachodzące na belkę — build 261227001
+
+Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalog.ApplyAcrylic` z okna głównego i dialogów. Belka, pasek narzędzi i aktywna karta używają `TabSurface`; brak poziomego szwu. Menu główne jest panelem `CardSurface` (lekko wyniesionym) o szerokości 434 DIP, zaczynającym się w (0,0) i nachodzącym na belkę; ma nagłówek z logo/przyciskiem Noteix i szybkimi akcjami (O aplikacji, Ustawienia), sekcje Plik/Widok/Dokumenty/Edytor oraz `CornerRadius 7,0,12,0` (lewy górny jak okno, prawy dolny karty; lewy dolny i prawy górny kwadratowe). Skrótami i zamykaniem nadal zarządza overlay.

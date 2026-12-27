@@ -264,13 +264,9 @@ public partial class MainWindow
         var menu = new ContextMenu
         {
             Classes = { "appMenuFlyout" },
-            // 5% wider than the 413 DIP natural width. A fixed card width keeps the menu from growing
-            // when the pointer enters the widest item, which used to shift the whole panel sideways.
             Width = 434,
-            CornerRadius = new CornerRadius(0, 12, 12, 0),
-            // The menu is drawn inside the window, so the native window frame already provides its left
-            // edge. Only the right and bottom edges need a line; a left one would double the frame.
-            BorderThickness = new Thickness(0, 0, 1, 1),
+            CornerRadius = new CornerRadius(0),
+            BorderThickness = new Thickness(0),
             Background = (Avalonia.Media.IBrush)resources["CardSurface"]!,
             BorderBrush = (Avalonia.Media.IBrush)resources["WindowFrame"]!,
             Foreground = (Avalonia.Media.IBrush)resources["Ink"]!
@@ -283,15 +279,18 @@ public partial class MainWindow
             item.Click += (_, _) => { CloseAppMenu(); action(); };
             menu.Items.Add(item);
         }
+        void Section(string title) => menu.Items.Add(new MenuItem { Header = title, Classes = { "menuSection" }, IsEnabled = false, Focusable = false, IsHitTestVisible = false });
+        Section("Plik");
         Add("Otwórz folder…", "M 2,9 L 2,5 Q 2,3 4,3 L 12,3 16,7 28,7 Q 30,7 30,9 L 30,26 Q 30,28 28,28 L 4,28 Q 2,28 2,26 Z M 2,11 L 30,11", () => OpenFolder(this, new RoutedEventArgs()));
+        Add("Zapisz wszystkie (Ctrl+Alt+S)", "M2,2 L18,2 18,18 2,18 Z M5,2 L5,8 14,8 14,2 M5,18 L5,12 15,12 15,18", () => SaveAllDocuments(this, new RoutedEventArgs()));
+        Section("Widok");
         Add("Pokaż/ukryj pliki projektu", "M1,2 L19,2 19,18 1,18 Z M7,2 L7,18", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
         Add("Porównaj dwa dokumenty…", CompareGlyph, () => ChooseComparison(this, new RoutedEventArgs()));
         Add("Podziel edytor / jeden panel", "M1,1 L19,1 19,17 1,17 Z M10,1 L10,17", () => ToggleSplit(this, new RoutedEventArgs()));
         Add("Podziel edytor poziomo", "M1,1 L19,1 19,9 1,9 Z M1,11 L19,11 19,19 1,19 Z", () => SetSplitOrientation(SplitOrientation.Horizontal));
         Add("Podziel edytor pionowo", "M1,1 L9,1 9,19 1,19 Z M11,1 L19,1 19,19 11,19 Z", () => SetSplitOrientation(SplitOrientation.Vertical));
-        Add("Zapisz wszystkie (Ctrl+Alt+S)", "M2,2 L18,2 18,18 2,18 Z M5,2 L5,8 14,8 14,2 M5,18 L5,12 15,12 15,18", () => SaveAllDocuments(this, new RoutedEventArgs()));
-        Add("Szukaj w plikach… (Ctrl+Shift+F)", "M15,9 A6,6 0 1 1 3,9 A6,6 0 1 1 15,9 M13.5,13.5 L21,21", () => OpenProjectSearch());
         Add("Synchronizacja przewijania — włącz/wyłącz", "M7,2 L7,20 M3,6 L7,2 11,6 M17,22 L17,4 M13,18 L17,22 21,18", () => ToggleScrollSync(this, new RoutedEventArgs()));
+        Section("Dokumenty");
         var documents = new MenuItem { Header = "Dokumenty w tej karcie", Icon = MenuIcon("M6,1 L16,1 20,5 20,17 6,17 Z M16,1 L16,5 20,5 M2,5 L2,21 14,21") };
         foreach (var buffer in ViewModel.SelectedWorkspace?.AllBuffers ?? [])
         {
@@ -300,23 +299,54 @@ public partial class MainWindow
             documents.Items.Add(item);
         }
         menu.Items.Add(documents);
+        Section("Edytor");
+        Add("Szukaj w plikach… (Ctrl+Shift+F)", "M15,9 A6,6 0 1 1 3,9 A6,6 0 1 1 15,9 M13.5,13.5 L21,21", () => OpenProjectSearch());
         Add("Przejdź do wiersza… (Ctrl+G)", "M2,2 L2,18 M6,10 L18,10 M14,6 L18,10 14,14", () => _ = GoToLineAsync());
         Add("Powiększ (Ctrl++)", "M15,8 A6,6 0 1 1 3,8 A6,6 0 1 1 15,8 M13,13 L20,20 M6,8 L12,8 M9,5 L9,11", () => ActiveView.ChangeZoom(10));
         Add("Pomniejsz (Ctrl+-)", "M15,8 A6,6 0 1 1 3,8 A6,6 0 1 1 15,8 M13,13 L20,20 M6,8 L12,8", () => ActiveView.ChangeZoom(-10));
-        menu.Items.Add(new Separator());
-        Add("Ustawienia…", "M2,5 L18,5 M2,13 L18,13 M7,2 L7,8 M13,10 L13,16", () => ShowSettings(this, new RoutedEventArgs()));
-        Add("O aplikacji…", "M10,2 A8,8 0 1 0 10,18 A8,8 0 1 0 10,2 M10,8.6 L10,14.2 M10,5.4 L10,6", () => ShowAbout(this, new RoutedEventArgs()));
         return menu;
     }
 
+    private Grid BuildEditorMenuHeader()
+    {
+        var resources = (ResourceDictionary)Resources.ThemeDictionaries[ActualThemeVariant]!;
+        var iconBrush = (Avalonia.Media.IBrush)resources["IconInk"]!;
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Margin = new Thickness(8, 4), Height = 44 };
+        var brand = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        brand.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 17, Height = 17 });
+        brand.Children.Add(new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 11, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+        var appButton = new Button { Classes = { "appMenuHeader" }, Content = brand, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        ToolTip.SetTip(appButton, "Menu Noteix"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Menu Noteix");
+        appButton.Click += (_, _) => CloseAppMenu();
+        Button Quick(string glyph, string tip, Action action)
+        {
+            var path = MenuIcon(glyph); path.Width = 16; path.Height = 16; path.Stroke = iconBrush; path.StrokeThickness = 1.4;
+            var button = new Button { Classes = { "menuQuick" }, Content = path };
+            ToolTip.SetTip(button, tip); Avalonia.Automation.AutomationProperties.SetName(button, tip);
+            button.Click += (_, _) => { CloseAppMenu(); action(); };
+            return button;
+        }
+        var about = Quick("M10,2 A8,8 0 1 0 10,18 A8,8 0 1 0 10,2 M10,8.6 L10,14.2 M10,5.4 L10,6", "O aplikacji", () => ShowAbout(this, new RoutedEventArgs()));
+        var settings = Quick("M2,5 L18,5 M2,13 L18,13 M7,2 L7,8 M13,10 L13,16", "Ustawienia", () => ShowSettings(this, new RoutedEventArgs()));
+        Grid.SetColumn(about, 1); Grid.SetColumn(settings, 2);
+        header.Children.Add(appButton); header.Children.Add(about); header.Children.Add(settings);
+        return header;
+    }
+
     private Popup? appMenuPopup;
+    private Border? appMenuPanel;
     private ContextMenu? appMenu;
     // Light dismiss closes the popup on the press, but the same press still raises Click on the button.
     // Without this guard the menu would close and immediately reopen, so the button never felt like a toggle.
     private long menuClosedAt;
     private const int MenuReopenGuardMs = 600;
 
-    private void CloseAppMenu() => appMenuPopup?.Close();
+    private void CloseAppMenu()
+    {
+        appMenuPopup?.Close();
+        // Closing from the menu header or an item is an explicit action; allow immediate reopening.
+        menuClosedAt = 0;
+    }
 
     // Clicking the application button again closes the menu, like the File button in Office.
     private void ShowEditorMenu(object? sender, RoutedEventArgs e)
@@ -326,24 +356,31 @@ public partial class MainWindow
         if (sender is not Button owner) return;
 
         var menu = BuildEditorMenu();
+        var header = BuildEditorMenuHeader();
+        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+        grid.Children.Add(header); Grid.SetRow(menu, 1); grid.Children.Add(menu);
+        var panel = new Border { Classes = { "appMenuPanel" }, Width = 434, Child = grid };
         var popup = new Popup
         {
             // Hosting the menu in the window's overlay layer keeps it in the window's coordinate space.
-            // A separate popup window would be positioned in physical pixels and rounded, so at 125%,
-            // 150% or on a monitor with another DPI its edge drifted left or right of the window frame.
             ShouldUseOverlayLayer = true,
             IsLightDismissEnabled = true,
             OverlayDismissEventPassThrough = true,
             PlacementTarget = owner,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
-            // Nothing may slide the menu away from the corner; its height is capped instead.
             PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.None,
             HorizontalOffset = 0,
-            VerticalOffset = 0,
-            Child = menu
+            // Start at the window's top-left corner and cover the title bar; the header repeats the app button.
+            VerticalOffset = -Math.Max(1, owner.Bounds.Height),
+            Child = panel
         };
 
-        void Fit() => popup.MaxHeight = Math.Max(120, Bounds.Height - 44);
+        void Fit()
+        {
+            var height = Math.Max(140, Bounds.Height);
+            popup.MaxHeight = height; panel.MaxHeight = height;
+            menu.MaxHeight = Math.Max(100, height - 52);
+        }
         void OnWindowSizeChanged(object? _, SizeChangedEventArgs args) { if (popup.IsOpen) Fit(); }
 
         Fit();
@@ -354,7 +391,7 @@ public partial class MainWindow
             owner.Classes.Remove("open");
             SizeChanged -= OnWindowSizeChanged;
             ((ISetLogicalParent)popup).SetParent(null);
-            if (ReferenceEquals(appMenuPopup, popup)) { appMenuPopup = null; appMenu = null; }
+            if (ReferenceEquals(appMenuPopup, popup)) { appMenuPopup = null; appMenu = null; appMenuPanel = null; }
         };
         SizeChanged += OnWindowSizeChanged;
         // The panel is a ContextMenu that was never opened as a popup, so its own Escape handling has
@@ -366,6 +403,7 @@ public partial class MainWindow
         owner.Classes.Add("open");
         appMenuPopup = popup;
         appMenu = menu;
+        appMenuPanel = panel;
         popup.Open();
     }
 

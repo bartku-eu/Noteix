@@ -4,7 +4,7 @@
 
 **Noteix** — prosty, nowoczesny edytor tekstu dla Windows (Linux planowany w przyszłości).
 
-Wersja **RC · Build 261225003** (numeracja Build ID `YYMMDDNNN`; szczegóły: [Release.md](Release.md)). C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
+Wersja **RC · Build 261227001** (numeracja Build ID `YYMMDDNNN`; szczegóły: [Release.md](Release.md)). C# / .NET 10 / Avalonia 11.3.22 / CommunityToolkit.Mvvm / AvaloniaEdit 11.3.0.
 
 ## Uruchomienie
 
@@ -19,7 +19,7 @@ Można przekazać ścieżkę pliku jako argument, np.:
 
 ## Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261225003**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261227001**. Pełna galeria i opis: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Strona startowa | Edytor z kartami |
 | :---: | :---: |
@@ -37,11 +37,12 @@ Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261225003**. P
 | :---: | :---: |
 | ![Ciemny edytor](docs/screenshots/09-dark-editor.png) | ![Ciemne menu](docs/screenshots/10-dark-menu.png) |
 
-> Belka tytułowa na zrzutach jest nieprzezroczysta, bo `Avalonia.Headless` nie komponuje akrylu. Na Windowsie z włączonymi efektami przezroczystości jest akrylowa.
+> Aplikacja nie używa akrylu, blur, mica ani glass — belka i okno są w pełni nieprzezroczyste, a belka ma kolor paska narzędzi (`TabSurface`).
 
 ## Dostępne funkcje
 
-- Własna belka okna, karty przestrzeni roboczych i ekran startowy.
+- Własna belka okna w kolorze paska narzędzi (bez akrylu), karty przestrzeni roboczych i ekran startowy.
+- Menu główne nachodzące na belkę: nagłówek z logo/przyciskiem Noteix i szybkimi akcjami, sekcje Plik/Widok/Dokumenty/Edytor, zaokrąglony lewy górny i prawy dolny róg.
 - Nowe dokumenty, otwieranie, zapis i „Zapisz jako”. Plik wybrany na karcie startowej zastępuje ekran startowy; inny plik otwarty podczas edycji otrzymuje własną przestrzeń roboczą.
 - Edycja z Undo/Redo, wycinaniem, kopiowaniem, wklejaniem i zaznaczaniem.
 - Wskaźnik niezapisanych zmian; wybór Zapisz / Nie zapisuj / Anuluj przy zamykaniu karty lub aplikacji.
@@ -109,7 +110,7 @@ Kopie sesji są lokalnymi plikami z treścią dokumentów; nie są szyfrowanym m
 
 ## Kandydat Windows — etap 7
 
-Aktualny standardowy build testowy to folder `artifacts/build-261225003/` (ignorowany w Git). Uruchom `Noteix.Desktop.exe`; EXE i pliki runtime leżą w katalogu głównym (bez wrappera `App/` i bez ZIP). Wymagany .NET Runtime 10 x64; build nie zawiera runtime ani instalatora. `Releases/` nie jest już używany do zwykłych buildów — służy wyłącznie ewentualnym zatwierdzonym milestone’om. Główny cel: Windows 11 desktop oraz tablet Surface Go 2 przy skalowaniu 150%. Linux i jego buildy są planowane po RTM.
+Aktualny standardowy build testowy to folder `artifacts/build-261227001/` (ignorowany w Git). Uruchom `Noteix.Desktop.exe`; EXE i pliki runtime leżą w katalogu głównym (bez wrappera `App/` i bez ZIP). Wymagany .NET Runtime 10 x64; build nie zawiera runtime ani instalatora. `Releases/` nie jest już używany do zwykłych buildów — służy wyłącznie ewentualnym zatwierdzonym milestone’om. Główny cel: Windows 11 desktop oraz tablet Surface Go 2 przy skalowaniu 150%. Linux i jego buildy są planowane po RTM.
 
 Budowanie: `./tools/build.sh` — przydziela nowy Build ID (`tools/allocate_build_id.py`, stan w `build-state.json`), buduje Release, publikuje win-x64 framework-dependent do `artifacts/build-<BuildID>/` i zachowuje 3 najnowsze buildy. Testy: `dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC`.
 
@@ -117,7 +118,7 @@ Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem p
 
 258 z 259 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Wymagana jeszcze weryfikacja Windows 11 i Surface Go 2 przy 150% oraz dłuższa praca. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
 
-## Nowości (Build 261225003 / poprzednie RC.24)
+## Nowości (Build 261227001 / poprzednie RC.24)
 
 - **Wyszukiwanie w plikach projektu (`Ctrl+Shift+F`)** — panel w sidebarze, wyniki grupowane po plikach, wielkość liter, całe słowa, regex, maski include/exclude, anulowanie; uwzględnia niezapisane bufory.
 - **Produktywność edytora** — komentarze (`Ctrl+/`), duplikowanie wiersza (`Ctrl+Shift+D`), przesuwanie wierszy (`Alt+↑/↓`), auto-wcięcie po Enter, podświetlanie nawiasów.
