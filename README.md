@@ -116,7 +116,7 @@ Budowanie: `./tools/build.sh` — przydziela nowy Build ID (`tools/allocate_buil
 
 Ustawienia edytora oferują listę systemowych czcionek z podglądem i wyborem przez początek nazwy. Pola, listy i ich rozwinięcia mają wspólny zaokrąglony wygląd zgodny z paletą. Panel wyszukiwania używa koloru motywu i subtelnego rozmycia kodu bezpośrednio pod panelem.
 
-258 z 259 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Wymagana jeszcze weryfikacja Windows 11 i Surface Go 2 przy 150% oraz dłuższa praca. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
+257 z 258 testów przechodzi w środowisku roboczym Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (Linux uruchomiony jako root ignoruje atrybut). Na Windowsie test ma przechodzić. Wymagana jeszcze weryfikacja Windows 11 i Surface Go 2 przy 150% oraz dłuższa praca. [Raport](docs/STAGE7.md), [instrukcja](docs/RC_RUN.md), [lista odbioru](docs/RC_CHECKLIST.md).
 
 ## Nowości (Build 261227001 / poprzednie RC.24)
 

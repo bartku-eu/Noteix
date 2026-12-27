@@ -148,14 +148,14 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | RC Build 261227001, dokumentacja, zrzuty | 258/259 testów, walidacja Windows/Surface Go 2 |
+| 7 | RC | Kandydat produkcyjny | RC Build 261227001, dokumentacja, zrzuty | 257/258 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria
 
 ### Application-wide
 - [ ] Build Release bez błędów/ostrzeżeń
-- [ ] Testy 258/259 (wyjątek ReadOnly na Linux/root; na Windows komplet)
+- [ ] Testy 257/258 (wyjątek ReadOnly na Linux/root; na Windows komplet)
 - [ ] Zrzuty headless bez clippingu i z poprawnymi motywami
 
 ### Functional
