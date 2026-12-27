@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 261227003 (RC) — 2026-12-27
+
+Podmieniono ikonę/logo Noteix na nowy zestaw „N” we wszystkich miejscach aplikacji: pasek tytułowy, przycisk menu i nagłówek menu, strona startowa, okno Ustawień, dialogi i About, ikona okna oraz ikona EXE (`ApplicationIcon`). Zaktualizowano zasoby `Assets/Noteix.png` (512 px) i `Assets/Noteix.ico` (16–256 px, 7 rozmiarów) z paczki `icons/`, a także root `icon.png` i `favicon.ico`. Odświeżono wszystkie zrzuty w `docs/screenshots/`. Testy Release: 258/259 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227003/`.
+
 ## Build 261227002 (RC) — 2026-12-27
 
 Poprawki po wersji 261227001: belka tytułowa jest oddzielona od paska narzędzi cienką linią `Hairline` rysowaną za kartami, a aktywna karta odzyskała obramowanie `1,1,1,0` (góra i boki), dzięki czemu nie zlewa się z belką i nadal łączy się z paskiem narzędzi. Nagłówek menu ma 36 DIP i tło `TabSurface`; przycisk Noteix w nagłówku ma dokładnie te same wymiary `88 × 36`, pozycję `(0, 0)`, zaokrąglenie i hover (`AppMenuHover` + jasny tekst) co przycisk w belce, a nie przesuwa się po otwarciu menu. Tooltip „Menu Noteix” ma czytelny styl z palety aktywnego okna (`CardSurface`/`Ink`/`Hairline`) zamiast domyślnego wyglądu Fluent. Lista pozycji zaczyna się pod nagłówkiem na `y = 36`; limit wysokości menu uwzględnia nagłówek. Testy Release: 258/259 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227002/`.

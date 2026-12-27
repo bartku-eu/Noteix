@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227003 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227003/` (framework-dependent, bez ZIP). Zmiana: nowy zestaw ikon Noteix („N”) z `icons/` podmieniony w `Assets/Noteix.png`/`Noteix.ico`, root `icon.png`/`favicon.ico` oraz wszędzie w UI i w ikonie EXE. Zasoby EXE zawierają 7 rozmiarów 16–256 px. Testy Release: 258 z 259 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono wszystkie zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227002 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227002/` (framework-dependent, bez ZIP). Zmiany: separator belki `Hairline` za kartami, obramowanie aktywnej karty `1,1,1,0`, nagłówek menu 36 DIP z identycznym przyciskiem Noteix `88 × 36` i hoverem jak w belce, tooltip w palecie okna. Testy Release: 258 z 259 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

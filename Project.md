@@ -11,8 +11,8 @@
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
 - **Target users:** Użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%) potrzebujący szybkiego edytora tekstu.
 - **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (baciany).
-- **Starting phase / Build ID:** RC / Build `261227002` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
-- **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (odświeżone 2026-12-04).
+- **Starting phase / Build ID:** RC / Build `261227003` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
+- **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (nowy zestaw „N”; źródła w `icons/`, odświeżone 2026-12-27).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.
 
 ## 2. Scope and goals
@@ -136,11 +136,12 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 
 | Zasób | Przeznaczenie |
 |---|---|
-| `src/Noteix.Desktop/Assets/Noteix.png` / `Noteix.ico` | ikona aplikacji, title bar, ekran startowy, About |
-| `icon.png`, `favicon.ico` (root) | OpenCode, GitHub |
+| `src/Noteix.Desktop/Assets/Noteix.png` / `Noteix.ico` | ikona aplikacji, title bar, ekran startowy, About (z `icons/`) |
+| `icon.png`, `favicon.ico` (root) | OpenCode, GitHub (z `icons/`) |
+| `icons/` | paczka źródłowa nowych ikon Noteix: source 2048, PNG 16–1024, ICO pojedyncze i zbiorczy |
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
-| `artifacts/build-261227002/` | standardowy build RC (ignorowany w Git) |
+| `artifacts/build-261227003/` | standardowy build RC (ignorowany w Git) |
 | `build-state.json` | stan licznika Build ID (trackowany w Git) |
 
 ## 12. Development stages
@@ -148,7 +149,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | RC Build 261227002, dokumentacja, zrzuty | 258/259 testów, walidacja Windows/Surface Go 2 |
+| 7 | RC | Kandydat produkcyjny | RC Build 261227003, dokumentacja, zrzuty | 258/259 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria

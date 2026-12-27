@@ -132,3 +132,7 @@ Nowy standard Release.md: Build ID `YYMMDDNNN` w `build-state.json`, przydział 
 ## Build 261227002 (RC) — 2026-12-27
 
 Doprecyzowanie stylu: linia `Hairline` pod belką za kartami, obramowanie aktywnej karty `1,1,1,0` (góra/boki, bez dołu), nagłówek menu 36 DIP = pasek belki z identycznym przyciskiem Noteix `88 × 36` i tym samym hoverem, tooltip w palecie okna. Testy Release: 258/259 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227002/`. Brak natywnej weryfikacji Windows/Surface Go 2 150%.
+
+## Build 261227003 (RC) — 2026-12-27
+
+Nowa ikona/logo Noteix („N”) z paczki `icons/` wszędzie w aplikacji: `Assets/Noteix.png` (512 px), `Assets/Noteix.ico` (7 rozmiarów), root `icon.png`/`favicon.ico`; pasek tytułowy, menu, strona startowa, ustawienia, dialogi, About i ikona EXE. Odświeżone wszystkie zrzuty dokumentacji. Testy Release: 258/259. Build: `artifacts/build-261227003/`.
