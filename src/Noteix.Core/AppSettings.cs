@@ -10,6 +10,7 @@ public sealed record AppSettings
     public AppTheme Theme { get; init; } = AppTheme.System;
     public AppPalette Palette { get; init; }
     public double HorizontalScrollSpeed { get; init; } = 3;
+    public bool ToolbarIconsOnly { get; init; }
     public string FontFamily { get; init; } = "Consolas, DejaVu Sans Mono, monospace";
     public double FontSize { get; init; } = 14;
     public string[] RecentFiles { get; init; } = [];

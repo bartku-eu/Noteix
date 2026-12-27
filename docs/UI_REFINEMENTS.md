@@ -243,3 +243,10 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Między grupami dodano subtelny separator `Hairline` (1 DIP, margines 12 DIP). Pozycje menu zachowują dotychczasowe ikony, hover `SoftHover` i jednolitą powierzchnię `TabSurface`.
 - Testy Release: 262/263 (wyjątek ReadOnly na Linux/root).
 
+## Alternatywne sekcje menu, obłe ikony i tryby paska narzędzi — build 261227010
+
+- Nagłówki sekcji menu: 9 px SemiBold, uppercase z `LetterSpacing=0.6`, kolor `MutedInk`, od tekstu do prawej linia `Hairline` 1 px z odstępem 8 DIP; bez pasków tła i znaczników akcentu.
+- Wszystkie ikony wektorowe (pasek narzędzi, menu, karta, strona startowa, drzewo projektu, dialogi, kontrolki okna) przerysowano na bardziej obłe: zaokrąglone narożniki, łuki, miękkie strzałki i zakrzywione krzyżyki, linia 1,5–1,6 DIP z round caps/joins.
+- Ustawienia → Wygląd → „Ikony nad edytorem”: tryb domyślny (ikona i tekst, na małym oknie tylko ikona; klasa `compact`) albo „Zawsze tylko ikony” (`ToolbarIconsOnly`, klasa `icons-only`).
+- Testy Release: 263/264 (wyjątek ReadOnly na Linux/root).
+

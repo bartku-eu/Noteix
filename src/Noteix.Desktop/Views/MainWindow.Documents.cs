@@ -279,48 +279,48 @@ public partial class MainWindow
             item.Click += (_, _) => { CloseAppMenu(); action(); };
             menu.Items.Add(item);
         }
-        var accentBrush = (Avalonia.Media.IBrush)resources["AccentInk"]!;
-        var firstSection = true;
+        var mutedBrush = (Avalonia.Media.IBrush)resources["MutedInk"]!;
+        var hairlineBrush = (Avalonia.Media.IBrush)resources["Hairline"]!;
         void Section(string title)
         {
-            if (!firstSection) menu.Items.Add(new Separator());
-            firstSection = false;
             var label = new TextBlock
             {
-                Text = title.ToUpperInvariant(), FontSize = 10, FontWeight = Avalonia.Media.FontWeight.SemiBold,
-                Foreground = accentBrush, LetterSpacing = 0.7, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+                Text = title.ToUpperInvariant(), FontSize = 9, FontWeight = Avalonia.Media.FontWeight.SemiBold,
+                Foreground = mutedBrush, LetterSpacing = 0.6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
-            var marker = new Border
+            var line = new Border
             {
-                Width = 2, Height = 10, CornerRadius = new CornerRadius(1), Background = accentBrush,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+                Height = 1, Background = hairlineBrush, Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
             };
-            menu.Items.Add(new MenuItem { Header = label, Icon = marker, Classes = { "menuSection" }, IsEnabled = false, Focusable = false, IsHitTestVisible = false, MinHeight = 24 });
+            var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Margin = new Thickness(-28, 0, -38, 0) };
+            header.Children.Add(label); Grid.SetColumn(line, 1); header.Children.Add(line);
+            menu.Items.Add(new MenuItem { Header = header, Classes = { "menuSection" }, IsEnabled = false, Focusable = false, IsHitTestVisible = false, MinHeight = 24 });
         }
         Section("Plik");
-        Add("Otwórz folder…", "M 2,9 L 2,5 Q 2,3 4,3 L 12,3 16,7 28,7 Q 30,7 30,9 L 30,26 Q 30,28 28,28 L 4,28 Q 2,28 2,26 Z M 2,11 L 30,11", () => OpenFolder(this, new RoutedEventArgs()));
-        Add("Zapisz wszystkie (Ctrl+Alt+S)", "M2,2 L18,2 18,18 2,18 Z M5,2 L5,8 14,8 14,2 M5,18 L5,12 15,12 15,18", () => SaveAllDocuments(this, new RoutedEventArgs()));
+        Add("Otwórz folder…", "M 3,9.2 L 3,5.5 Q 3,3.2 5.3,3.2 L 11,3.2 Q 12.2,3.2 12.8,4 L 14.8,6.2 L 25.5,6.2 Q 28.2,6.2 28.2,8.8 L 28.2,24.6 Q 28.2,27.4 25.4,27.4 L 5.8,27.4 Q 3,27.4 3,24.6 Z M 3.5,10.6 L 27.7,10.6", () => OpenFolder(this, new RoutedEventArgs()));
+        Add("Zapisz wszystkie (Ctrl+Alt+S)", "M 7,3 L 15.5,3 Q 16.5,3 17.2,3.7 L 20.3,6.8 Q 21,7.5 21,8.5 L 21,16.5 Q 21,18.5 19,18.5 L 7,18.5 Q 5,18.5 5,16.5 L 5,5 Q 5,3 7,3 Z M 8.5,3.2 L 8.5,7.5 Q 8.5,8.5 9.5,8.5 L 14.5,8.5 Q 15.5,8.5 15.5,7.5 L 15.5,3.2 M 5.2,6.5 Q 3.5,6.5 3.5,8.2 L 3.5,18.8 Q 3.5,20.8 5.5,20.8 L 16,20.8 Q 17.8,20.8 17.8,19", () => SaveAllDocuments(this, new RoutedEventArgs()));
         Section("Widok");
-        Add("Pokaż/ukryj pliki projektu", "M1,2 L19,2 19,18 1,18 Z M7,2 L7,18", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
+        Add("Pokaż/ukryj pliki projektu", "M 5,3 L 19,3 Q 21.5,3 21.5,5.5 L 21.5,18.5 Q 21.5,21 19,21 L 5,21 Q 2.5,21 2.5,18.5 L 2.5,5.5 Q 2.5,3 5,3 Z M 8.5,3.5 L 8.5,20.5", () => { if (ViewModel.SelectedWorkspace is { } workspace) workspace.SidebarVisible = !workspace.SidebarVisible; });
         Add("Porównaj dwa dokumenty…", CompareGlyph, () => ChooseComparison(this, new RoutedEventArgs()));
-        Add("Podziel edytor / jeden panel", "M1,1 L19,1 19,17 1,17 Z M10,1 L10,17", () => ToggleSplit(this, new RoutedEventArgs()));
-        Add("Podziel edytor poziomo", "M1,1 L19,1 19,9 1,9 Z M1,11 L19,11 19,19 1,19 Z", () => SetSplitOrientation(SplitOrientation.Horizontal));
-        Add("Podziel edytor pionowo", "M1,1 L9,1 9,19 1,19 Z M11,1 L19,1 19,19 11,19 Z", () => SetSplitOrientation(SplitOrientation.Vertical));
-        Add("Synchronizacja przewijania — włącz/wyłącz", "M7,2 L7,20 M3,6 L7,2 11,6 M17,22 L17,4 M13,18 L17,22 21,18", () => ToggleScrollSync(this, new RoutedEventArgs()));
+        Add("Podziel edytor / jeden panel", "M 4.5,3 L 19.5,3 Q 21.5,3 21.5,5 L 21.5,19 Q 21.5,21 19.5,21 L 4.5,21 Q 2.5,21 2.5,19 L 2.5,5 Q 2.5,3 4.5,3 Z M 12,3.4 L 12,20.6", () => ToggleSplit(this, new RoutedEventArgs()));
+        Add("Podziel edytor poziomo", "M 5,3 L 19,3 Q 20.6,3 20.6,4.6 L 20.6,7.4 Q 20.6,9 19,9 L 5,9 Q 3.4,9 3.4,7.4 L 3.4,4.6 Q 3.4,3 5,3 Z M 5,11.6 L 19,11.6 Q 20.6,11.6 20.6,13.2 L 20.6,16.4 Q 20.6,18 19,18 L 5,18 Q 3.4,18 3.4,16.4 L 3.4,13.2 Q 3.4,11.6 5,11.6 Z", () => SetSplitOrientation(SplitOrientation.Horizontal));
+        Add("Podziel edytor pionowo", "M 5,3 L 9.4,3 Q 11,3 11,4.6 L 11,16.4 Q 11,18 9.4,18 L 5,18 Q 3.4,18 3.4,16.4 L 3.4,4.6 Q 3.4,3 5,3 Z M 14.6,3 L 19,3 Q 20.6,3 20.6,4.6 L 20.6,16.4 Q 20.6,18 19,18 L 14.6,18 Q 13,18 13,16.4 L 13,4.6 Q 13,3 14.6,3 Z", () => SetSplitOrientation(SplitOrientation.Vertical));
+        Add("Synchronizacja przewijania — włącz/wyłącz", "M 8,4.5 Q 8,12 8,19.5 M 4.5,7.8 Q 6.2,5.5 8,4 Q 9.8,5.5 11.5,7.8 M 16,19.5 Q 16,12 16,4.5 M 12.5,16.2 Q 14.2,18.5 16,20 Q 17.8,18.5 19.5,16.2", () => ToggleScrollSync(this, new RoutedEventArgs()));
         Section("Dokumenty");
-        var documents = new MenuItem { Header = "Dokumenty w tej karcie", Icon = MenuIcon("M6,1 L16,1 20,5 20,17 6,17 Z M16,1 L16,5 20,5 M2,5 L2,21 14,21") };
+        var documents = new MenuItem { Header = "Dokumenty w tej karcie", Icon = MenuIcon("M 7.2,3 L 15.2,3 Q 16,3 16.5,3.5 L 19.2,6.2 Q 19.8,6.8 19.8,7.6 L 19.8,16.2 Q 19.8,18 18,18 L 7.2,18 Q 5.4,18 5.4,16.2 L 5.4,4.8 Q 5.4,3 7.2,3 Z M 15,3.2 L 15,6 Q 15,7 16,7 L 19,7 M 4.2,6.2 Q 2.5,6.2 2.5,8 L 2.5,19.2 Q 2.5,21 4.3,21 L 14,21 Q 15.5,21 15.8,19.5") };
         foreach (var buffer in ViewModel.SelectedWorkspace?.AllBuffers ?? [])
         {
-            var item = new MenuItem { Header = buffer.Title, Icon = MenuIcon("M3,1 L10,1 15,6 15,20 3,20 Z M10,1 L10,6 15,6") };
+            var item = new MenuItem { Header = buffer.Title, Icon = MenuIcon("M 5.2,1.8 L 11.2,1.8 Q 12.2,1.8 12.8,2.5 L 15.7,5.4 Q 16.2,5.9 16.2,6.8 L 16.2,17.8 Q 16.2,19.2 14.8,19.2 L 5.2,19.2 Q 3.8,19.2 3.8,17.8 L 3.8,3.2 Q 3.8,1.8 5.2,1.8 Z M 11.2,2 L 11.2,6.2 Q 11.2,7.4 12.4,7.4 L 16,7.4 M 7,11.5 L 13,11.5 M 7,14.5 L 11.5,14.5") };
             item.Click += (_, _) => { CloseAppMenu(); if (!ioBusy) ViewModel.SelectedWorkspace?.Navigate(buffer); };
             documents.Items.Add(item);
         }
         menu.Items.Add(documents);
         Section("Edytor");
-        Add("Szukaj w plikach… (Ctrl+Shift+F)", "M15,9 A6,6 0 1 1 3,9 A6,6 0 1 1 15,9 M13.5,13.5 L21,21", () => OpenProjectSearch());
-        Add("Przejdź do wiersza… (Ctrl+G)", "M2,2 L2,18 M6,10 L18,10 M14,6 L18,10 14,14", () => _ = GoToLineAsync());
-        Add("Powiększ (Ctrl++)", "M15,8 A6,6 0 1 1 3,8 A6,6 0 1 1 15,8 M13,13 L20,20 M6,8 L12,8 M9,5 L9,11", () => ActiveView.ChangeZoom(10));
-        Add("Pomniejsz (Ctrl+-)", "M15,8 A6,6 0 1 1 3,8 A6,6 0 1 1 15,8 M13,13 L20,20 M6,8 L12,8", () => ActiveView.ChangeZoom(-10));
+        Add("Szukaj w plikach… (Ctrl+Shift+F)", "M 16.5,10 A 7,7 0 1 1 2.5,10 A 7,7 0 1 1 16.5,10 M 14.2,14.2 Q 17.8,17.8 21,21", () => OpenProjectSearch());
+        Add("Przejdź do wiersza… (Ctrl+G)", "M 3,4 Q 3,10.5 3,17 M 7,10.5 Q 12.5,10.5 18,10.5 M 14.5,6.2 Q 17,8.5 18.8,10.5 Q 17,12.7 14.5,14.8", () => _ = GoToLineAsync());
+        Add("Powiększ (Ctrl++)", "M 16.5,9 A 7,7 0 1 1 2.5,9 A 7,7 0 1 1 16.5,9 M 14.2,13.2 Q 17.8,17 21,20 M 6.5,9 L 12.5,9 M 9.5,6 L 9.5,12", () => ActiveView.ChangeZoom(10));
+        Add("Pomniejsz (Ctrl+-)", "M 16.5,9 A 7,7 0 1 1 2.5,9 A 7,7 0 1 1 16.5,9 M 14.2,13.2 Q 17.8,17 21,20 M 6.5,9 L 12.5,9", () => ActiveView.ChangeZoom(-10));
         return menu;
     }
 
@@ -346,14 +346,14 @@ public partial class MainWindow
         appButton.Click += (_, _) => CloseAppMenu();
         Button Quick(string glyph, string tip, Action action)
         {
-            var path = MenuIcon(glyph); path.Width = 16; path.Height = 16; path.Stroke = iconBrush; path.StrokeThickness = 1.4;
+            var path = MenuIcon(glyph); path.Width = 16; path.Height = 16; path.Stroke = iconBrush; path.StrokeThickness = 1.5;
             var button = new Button { Classes = { "menuQuick" }, Content = path };
             ToolTip.SetTip(button, tip); Avalonia.Automation.AutomationProperties.SetName(button, tip);
             button.Click += (_, _) => { CloseAppMenu(); action(); };
             return button;
         }
-        var about = Quick("M10,2 A8,8 0 1 0 10,18 A8,8 0 1 0 10,2 M10,8.6 L10,14.2 M10,5.4 L10,6", "O aplikacji", () => ShowAbout(this, new RoutedEventArgs()));
-        var settings = Quick("M2,5 L18,5 M2,13 L18,13 M7,2 L7,8 M13,10 L13,16", "Ustawienia", () => ShowSettings(this, new RoutedEventArgs()));
+        var about = Quick("M 10,2.2 A 7.8,7.8 0 1 0 10,17.8 A 7.8,7.8 0 1 0 10,2.2 M 10,9 Q 10,11.4 10,13.8 M 10,5.4 Q 10,5.8 10,6.2", "O aplikacji", () => ShowAbout(this, new RoutedEventArgs()));
+        var settings = Quick("M 3,6.2 Q 10,6 17,6.2 M 3,13.8 Q 10,13.6 17,13.8 M 7,3 Q 7,6 7,9 M 13,11 Q 13,14 13,17", "Ustawienia", () => ShowSettings(this, new RoutedEventArgs()));
         about.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center; settings.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
         Grid.SetColumn(about, 1); Grid.SetColumn(settings, 2);
         header.Children.Add(appButton); header.Children.Add(about); header.Children.Add(settings);

@@ -160,3 +160,7 @@ Standardowy build po ujednoliceniu powierzchni menu; odświeżone zrzuty. Testy 
 ## Build 261227009 (RC) — 2026-12-27
 
 Nowe nagłówki sekcji menu: pasek `SelectionSurface`, akcentowy znacznik 2×10 DP, uppercase 10 px z LetterSpacing 0,7 i separatory `Hairline` między grupami. Testy Release: 262/263. Build: `artifacts/build-261227009/`.
+
+## Build 261227010 (RC) — 2026-12-27
+
+Alternatywne nagłówki sekcji menu (mały jasny tekst + linia `Hairline` do prawej), odświeżony zestaw bardziej obłych ikon wektorowych w całej aplikacji oraz tryby „Ikony nad edytorem” w Ustawieniach (ikona+tekst / na małym oknie ikona; zawsze tylko ikony). Testy Release: 263/264 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227010/`.

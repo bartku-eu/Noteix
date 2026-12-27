@@ -7,14 +7,14 @@ namespace Noteix.Desktop.ViewModels;
 
 public partial class FolderNode : ObservableObject
 {
-    private static readonly Geometry FolderGeometry = Geometry.Parse("M2,5 L2,3 8,3 10,5 18,5 18,16 2,16 Z");
-    private static readonly Geometry HtmlGeometry = Geometry.Parse("M5,3 L2,10 5,17 M15,3 L18,10 15,17");
-    private static readonly Geometry CssGeometry = Geometry.Parse("M7,4 L4,16 M13,4 L10,16 M4,8 L16,8 M3,12 L14,12");
-    private static readonly Geometry ScriptGeometry = Geometry.Parse("M12,4 L12,13 A3,3 0 0 1 6,13");
-    private static readonly Geometry MarkdownGeometry = Geometry.Parse("M3,14 L3,6 7,11 11,6 11,14");
-    private static readonly Geometry CSharpGeometry = Geometry.Parse("M14,5 A5,5 0 1 0 14,15");
-    private static readonly Geometry ConfigGeometry = Geometry.Parse("M4,5 L9,5 M12,5 L16,5 M4,10 L9,10 M12,10 L16,10 M4,15 L9,15 M12,15 L16,15");
-    private static readonly Geometry FileGeometry = Geometry.Parse("M4,2 L11,2 16,7 16,18 4,18 Z M11,2 L11,7 16,7");
+    private static readonly Geometry FolderGeometry = Geometry.Parse("M 3,6 Q 3,4.5 4.5,4.5 L 8.2,4.5 Q 9.2,4.5 9.8,5.2 L 10.8,6.5 L 15.5,6.5 Q 17,6.5 17,8 L 17,15.5 Q 17,17 15.5,17 L 4.5,17 Q 3,17 3,15.5 Z");
+    private static readonly Geometry HtmlGeometry = Geometry.Parse("M 6.5,4 Q 5.5,3 4.5,4 L 2,9.8 Q 1.5,10.5 2,11.2 L 4.5,17 Q 5.5,18 6.5,17 M 13.5,4 Q 14.5,3 15.5,4 L 18,9.8 Q 18.5,10.5 18,11.2 L 15.5,17 Q 14.5,18 13.5,17");
+    private static readonly Geometry CssGeometry = Geometry.Parse("M 8.2,4 Q 9,2.8 10,4 L 7.4,16 Q 7,17.2 6,16 M 14.2,4 Q 15,2.8 16,4 L 13.4,16 Q 13,17.2 12,16 M 4.5,8.5 Q 9.5,8 14.5,8.5 M 4,12.5 Q 9,12 14,12.5");
+    private static readonly Geometry ScriptGeometry = Geometry.Parse("M 12.5,4.5 Q 12.5,3.5 12.5,4.5 L 12.5,12.5 Q 12.5,16.5 9.2,16.5 Q 6,16.5 6,13");
+    private static readonly Geometry MarkdownGeometry = Geometry.Parse("M 3.5,15 Q 3.5,14 3.5,13 L 3.5,6.5 Q 3.5,5 4.5,6 L 7,10 L 9.5,6 Q 10.5,5 10.5,6.5 L 10.5,13 Q 10.5,14 10.5,15");
+    private static readonly Geometry CSharpGeometry = Geometry.Parse("M 14.5,6 Q 13.2,4.5 11,4.5 Q 6,4.5 5,10 Q 4.5,15.5 11,15.5 Q 13.5,15.5 14.5,14");
+    private static readonly Geometry ConfigGeometry = Geometry.Parse("M 3.5,5.5 Q 3.5,4.5 4.5,4.5 L 7.5,4.5 M 10,4.5 L 15,4.5 M 3.5,10 Q 3.5,9 4.5,9 L 7,9 M 9.5,9 L 15,9 M 3.5,14.5 Q 3.5,13.5 4.5,13.5 L 9,13.5 M 11.5,13.5 L 15,13.5");
+    private static readonly Geometry FileGeometry = Geometry.Parse("M 5,3 Q 5,2 6,2 L 11.5,2 Q 12.3,2 12.8,2.5 L 15.5,5.2 Q 16,5.7 16,6.5 L 16,16 Q 16,17 15,17 L 6,17 Q 5,17 5,16 Z M 11.5,2.2 L 11.5,5.5 Q 11.5,6.5 12.5,6.5 L 15.5,6.5");
     // Coloured file-type glyphs stay recognisable in the light and dark variants of every palette.
     private static readonly IBrush FolderBrush = new SolidColorBrush(Color.Parse("#4C8DF6"));
     private static readonly IBrush HtmlBrush = new SolidColorBrush(Color.Parse("#E2703A"));

@@ -85,6 +85,13 @@ public partial class MainWindow
         };
         var speed = new NumericUpDown { Name = "HorizontalSpeed", Minimum = 1, Maximum = 8, Increment = 0.5m, Value = (decimal)settings.HorizontalScrollSpeed, FormatString = "0.0×" };
         speed.ValueChanged += (_, _) => { settings = settings with { HorizontalScrollSpeed = (double)(speed.Value ?? 3) }; Save(); };
+        var toolbarIcons = new ComboBox
+        {
+            Name = "ToolbarIconModeChoice", HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = new[] { "Ikona i tekst (na małym oknie tylko ikona)", "Zawsze tylko ikony" },
+            SelectedIndex = settings.ToolbarIconsOnly ? 1 : 0
+        };
+        toolbarIcons.SelectionChanged += (_, _) => { settings = settings with { ToolbarIconsOnly = toolbarIcons.SelectedIndex == 1 }; Save(); };
         var fonts = FontCatalog.Families(settings.FontFamily);
         var family = new ComboBox
         {
@@ -104,7 +111,7 @@ public partial class MainWindow
         // Keep the mouse control on the first page for quick access, and preferences together by purpose.
         var tabs = new TabControl { Name = "SettingsSections", ItemsSource = new[]
         {
-            new TabItem { Header = "Wygląd", Content = new ScrollViewer { Content = Page(Label("Motyw aplikacji"), theme, Label("Paleta kolorystyczna"), palette, applyTheme, restartAfterTheme, Label("Szybkość bocznej rolki (poziomo)"), speed) } },
+            new TabItem { Header = "Wygląd", Content = new ScrollViewer { Content = Page(Label("Motyw aplikacji"), theme, Label("Paleta kolorystyczna"), palette, applyTheme, restartAfterTheme, Label("Szybkość bocznej rolki (poziomo)"), speed, Label("Ikony nad edytorem"), toolbarIcons) } },
             new TabItem { Header = "Edytor", Content = new ScrollViewer { Content = Page(Label("Czcionka"), family, Label("Rozmiar bazowy"), size, applyFont,
                 Check("WrapChoice", "Zawijaj długie wiersze", settings.WordWrap, value => settings = settings with { WordWrap = value }),
                 Label("Numery linii"), lines, Check("MinimapChoice", "Pokazuj minimapę dokumentu", settings.Minimap, value => settings = settings with { Minimap = value }),

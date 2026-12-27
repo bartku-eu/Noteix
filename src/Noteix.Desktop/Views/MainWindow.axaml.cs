@@ -105,6 +105,7 @@ public partial class MainWindow : Window
     }
     private void ApplyTheme()
     {
+        Classes.Set("icons-only", settings.ToolbarIconsOnly);
         ThemeCatalog.Apply(this, settings.Palette);
         foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette);
         if (Application.Current is { } app) app.RequestedThemeVariant = settings.Theme switch { AppTheme.Light => ThemeVariant.Light, AppTheme.Dark => ThemeVariant.Dark, _ => ThemeVariant.Default };

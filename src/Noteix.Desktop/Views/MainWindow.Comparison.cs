@@ -11,9 +11,9 @@ namespace Noteix.Desktop.Views;
 
 public partial class MainWindow
 {
-    private const string CompareGlyph = "M2,2 L8,2 8,20 2,20 Z M16,2 L22,2 22,20 16,20 Z M9,8 L15,8 M9,14 L15,14";
-    private const string OpenGlyph = "M2,7 L8,7 10,10 22,10 20,21 2,21 Z M2,7 L2,4 9,4 12,7 21,7 21,10";
-    private const string CancelGlyph = "M3,3 L17,17 M17,3 L3,17";
+    private const string CompareGlyph = "M 4,5.5 Q 2.5,5.5 2.5,7 L 2.5,18 Q 2.5,19.5 4,19.5 L 8,19.5 Q 9.5,19.5 9.5,18 L 9.5,7 Q 9.5,5.5 8,5.5 Z M 16,5.5 Q 14.5,5.5 14.5,7 L 14.5,18 Q 14.5,19.5 16,19.5 L 20,19.5 Q 21.5,19.5 21.5,18 L 21.5,7 Q 21.5,5.5 20,5.5 Z M 11,9.5 L 13,9.5 M 11,15 L 13,15";
+    private const string OpenGlyph = "M 2.5,9.5 Q 2.5,8.2 4,8.2 L 8.5,8.2 Q 9.3,8.2 9.8,8.8 L 11.2,10.2 L 19.5,10.2 Q 21.2,10.2 20.9,12 L 20,18 Q 19.8,20.2 17.6,20.2 L 6,20.2 Q 3.8,20.2 3.7,18 Z M 2.5,9.8 Q 2.5,8 2.5,6.2 Q 2.5,4.4 4.3,4.4 L 8.8,4.4 Q 9.5,4.4 10,4.9 L 11.8,6.8 Q 12.3,7.3 13.1,7.3 L 18.6,7.3 Q 20.4,7.3 20.4,9.1";
+    private const string CancelGlyph = "M 3.5,3.5 Q 10,10 16.5,16.5 M 16.5,3.5 Q 10,10 3.5,16.5";
     private static readonly SemaphoreSlim ComparisonGate = new(1);
     private HomeWorkspaceViewModel? comparisonWorkspace;
     private readonly HashSet<DocumentBuffer> comparisonBuffers = [];

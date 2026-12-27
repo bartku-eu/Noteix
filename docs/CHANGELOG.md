@@ -1,5 +1,13 @@
 # Changelog
 
+## Build 261227010 (RC) — 2026-12-27
+
+- **Sekcje menu:** wdrożony alternatywny mockup — bez pasków i akcentowych znaczników; mniejszy (9 px SemiBold) jaśniejszy nagłówek `MutedInk`, wielkie litery z odstępem 0,6, od tekstu do prawej biegnie linia `Hairline` 1 px (margines 8 DIP).
+- **Ikony:** odświeżono wszystkie ikony wektorowe aplikacji na nowsze, bardziej obłe — zaokrąglone arkusze, foldery, prostokąty, łuki, miękkie strzałki i zakrzywione krzyżyki; grubość linii 1,5–1,6 DIP z zaokrąglonymi końcami i połączeniami. Objęto pasek narzędzi, menu, kartę/dom, drzewo plików, panel startowy, dialogi i przyciski okna.
+- **Ustawienia → Wygląd → Ikony nad edytorem:** nowy przełącznik z dwoma trybami: „Ikona i tekst (na małym oknie tylko ikona)” (domyślny) oraz „Zawsze tylko ikony”; wybór zapisywany w ustawieniach i stosowany od razu.
+
+Testy Release: 263/264 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227010/`.
+
 ## Build 261227009 (RC) — 2026-12-27
 
 Nowe wyeksponowanie sekcji menu (mockup wdrożony): każda sekcja ma kompaktowy pasek `SelectionSurface` (24 DIP, promień 6, marginesy 8 DIP), akcentowy znacznik 2 × 10 DIP w `AccentInk`, tekst wielkimi literami 10 px SemiBold z odstępem liter 0,7 oraz cienki separator `Hairline` między grupami. Nagłówki zyskały wyraźny rytm, a menu jest niższe niż wcześniej. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227009/`.

@@ -190,19 +190,23 @@ public sealed class CompactUiRevisionTests
         Assert.Contains(items, item => item.Header as string == "Podziel edytor poziomo");
         var sections = items.Where(item => item.Classes.Contains("menuSection")).ToArray();
         Assert.Equal(4, sections.Length);
-        Assert.Equal(3, menu.Items.OfType<Separator>().Count());
-        Assert.Equal(["PLIK", "WIDOK", "DOKUMENTY", "EDYTOR"], sections.Select(item => Assert.IsType<TextBlock>(item.Header).Text).ToArray());
-        var lightAccent = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["AccentInk"]!).Color;
+        Assert.Empty(menu.Items.OfType<Separator>());
+        Assert.Equal(["PLIK", "WIDOK", "DOKUMENTY", "EDYTOR"], sections.Select(item => Assert.IsType<TextBlock>(Assert.IsType<Grid>(item.Header).Children[0]).Text ?? "").ToArray());
+        var lightResources = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        var muted = ((SolidColorBrush)lightResources["MutedInk"]!).Color;
+        var hairline = ((SolidColorBrush)lightResources["Hairline"]!).Color;
         Assert.All(sections, item =>
         {
-            var label = Assert.IsType<TextBlock>(item.Header);
-            Assert.Equal(10, label.FontSize);
-            Assert.Equal(0.7, label.LetterSpacing);
-            Assert.Equal(lightAccent, ((SolidColorBrush)label.Foreground!).Color);
-            var marker = Assert.IsType<Border>(item.Icon);
-            Assert.Equal(2, marker.Width);
-            Assert.Equal(10, marker.Height);
-            Assert.Equal(lightAccent, ((SolidColorBrush)marker.Background!).Color);
+            var header = Assert.IsType<Grid>(item.Header);
+            var label = Assert.IsType<TextBlock>(header.Children[0]);
+            Assert.Equal(9, label.FontSize);
+            Assert.Equal(0.6, label.LetterSpacing);
+            Assert.Equal(muted, ((SolidColorBrush)label.Foreground!).Color);
+            var line = Assert.IsType<Border>(header.Children[1]);
+            Assert.Equal(1, line.Height);
+            Assert.Equal(new Thickness(8, 0, 0, 0), line.Margin);
+            Assert.Equal(hairline, ((SolidColorBrush)line.Background!).Color);
+            Assert.Null(item.Icon);
             Assert.Equal(24, item.MinHeight);
         });
         Assert.All(items.Except(sections), item => Assert.IsType<ShapePath>(item.Icon));
@@ -241,7 +245,13 @@ public sealed class CompactUiRevisionTests
     {
         using var f = new Fixture(); f.Pump();
         var menu = f.Window.BuildEditorMenu();
-        var headers = menu.Items.OfType<MenuItem>().Select(i => i.Header as string ?? (i.Header as TextBlock)?.Text).ToArray();
+        var headers = menu.Items.OfType<MenuItem>().Select(i => i.Header switch
+        {
+            string text => text,
+            TextBlock block => block.Text,
+            Grid grid => grid.Children.OfType<TextBlock>().FirstOrDefault()?.Text,
+            _ => null
+        }).ToArray();
         Assert.Contains("PLIK", headers);
         Assert.Contains("WIDOK", headers);
         Assert.Contains("DOKUMENTY", headers);
@@ -405,6 +415,29 @@ public sealed class CompactUiRevisionTests
         Assert.False(restart.IsChecked);
         Assert.Contains("ponownie", Avalonia.Automation.AutomationProperties.GetName(restart)!, StringComparison.OrdinalIgnoreCase);
         dialog.Close();
+    }
+
+    [AvaloniaFact] public void ToolbarIconModeCanAlwaysHideLabelsOrOnlyOnSmallWindows()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
+        var labels = f.Window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("toolLabel")).ToArray();
+        Assert.NotEmpty(labels);
+        Assert.All(labels, label => Assert.True(label.IsVisible));
+        f.Window.Width = 900; f.Pump();
+        Assert.All(labels, label => Assert.False(label.IsVisible));
+        f.Window.Width = 1280; f.Pump();
+        Assert.All(labels, label => Assert.True(label.IsVisible));
+        UiMenu.Invoke(f.Window, "Ustawienia…");
+        var dialog = Assert.Single(f.Window.OwnedWindows);
+        dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs(); dialog.UpdateLayout();
+        var combo = dialog.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "ToolbarIconModeChoice");
+        Assert.Equal(2, combo.ItemCount);
+        Assert.Equal(0, combo.SelectedIndex);
+        combo.SelectedIndex = 1; f.Pump();
+        Assert.True(f.Store.Load().ToolbarIconsOnly);
+        dialog.Close(); f.Pump();
+        Assert.Contains("icons-only", f.Window.Classes);
+        Assert.All(labels, label => Assert.False(label.IsVisible));
     }
 
     [AvaloniaFact] public void SelectedTabMergesWithTheToolBarAndKeepsRoundedJoin()

@@ -167,7 +167,7 @@ public sealed class StageSixTests
     [AvaloniaFact] public async Task NavigationIconsAndFooterAreCentered()
     {
         using var f = new Fixture(); await f.Window.OpenPathAsync(f.File("file.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var back = f.Window.FindControl<Button>("PreviousFileButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(back.Content); Assert.True(path.Width >= 12); Assert.NotNull(path.Fill);
+        var back = f.Window.FindControl<Button>("PreviousFileButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(back.Content); Assert.True(path.Width >= 12); Assert.NotNull(path.Stroke); Assert.True(path.StrokeThickness >= 1.5);
         var language = f.Left.FindControl<TextBlock>("LanguageStatus")!; var encoding = f.Left.FindControl<Button>("EncodingButton")!;
         var a = language.TranslatePoint(new Point(0, language.Bounds.Height / 2), f.Window)!.Value.Y; var b = encoding.TranslatePoint(new Point(0, encoding.Bounds.Height / 2), f.Window)!.Value.Y;
         Assert.InRange(Math.Abs(a - b), 0, 1);
