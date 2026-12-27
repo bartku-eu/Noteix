@@ -24,7 +24,6 @@ public partial class MainWindow
     {
         foreach (var pane in new[] { DocumentView, RightDocumentView })
             pane.ReopenRequested += encoding => { Activate(pane == RightDocumentView); _ = FileAction(async () => await ReopenAsync(encoding)); };
-        DocumentView.SurfaceChanged += UpdateActiveTabSurface; RightDocumentView.SurfaceChanged += UpdateActiveTabSurface;
         Closing += OnClosing;
     }
     private async Task FileAction(Func<Task> action)

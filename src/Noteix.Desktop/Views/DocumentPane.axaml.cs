@@ -67,8 +67,6 @@ public partial class DocumentPane : UserControl
 
     public event Action<TextEncoding>? ReopenRequested;
     public event Action? PreferencesChanged;
-    public event Action? SurfaceChanged;
-    public Avalonia.Media.IBrush? EditorSurfaceBrush => TextEditor.Background;
     public AppPalette Palette { get; private set; }
     public double HorizontalScrollSpeed { get; set; } = 3;
     public int ZoomPercent => zoom;
@@ -178,15 +176,10 @@ public partial class DocumentPane : UserControl
         bracketRenderer.Brush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(dark ? "#553C7BE0" : "#4C4C8DF6"));
         TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);
         TextEditor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
-        var customOceanDark = Palette == AppPalette.Ocean && dark;
-        TextEditor.Background = new Avalonia.Media.SolidColorBrush(customOceanDark
-            ? ThemeCatalog.EditorSurface(Palette, dark)
-            : Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.background", out var background) ? background : dark ? "#1E1E1E" : "#FFFFFF"));
+        // Every palette keeps the editor on the same blue workspace surface as tabs and toolbar.
+        TextEditor.Background = new Avalonia.Media.SolidColorBrush(ThemeCatalog.EditorSurface(Palette, dark));
         PaneRoot.Background = TextEditor.Background;
-        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(customOceanDark
-            ? ThemeCatalog.EditorText(Palette, dark)
-            : Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.foreground", out var foreground) ? foreground : dark ? "#D4D4D4" : "#202020"));
-        SurfaceChanged?.Invoke();
+        TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(ThemeCatalog.EditorText(Palette, dark));
         TextEditor.TextArea.IndentationStrategy = Buffer?.Path is { } file && Path.GetExtension(file).Equals(".cs", StringComparison.OrdinalIgnoreCase)
          ? new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(TextEditor.Options)
          : new AvaloniaEdit.Indentation.DefaultIndentationStrategy();

@@ -140,3 +140,7 @@ Nowa ikona/logo Noteix („N”) z paczki `icons/` wszędzie w aplikacji: `Asset
 ## Build 261227004 (RC) — 2026-12-27
 
 Wklęsłe dolne narożniki aktywnej karty z obramowaniem `Hairline` po łuku (4 DIP, jak górne rogi) oraz wspólna powierzchnia karty, „wąsów” i paska narzędzi z aktywną zawartością (`TabActiveSurface`/`HomeSurface`/tło edytora). Zaktualizowane zrzuty i dokumentacja. Testy Release: 259/260 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227004/`.
+
+## Build 261227005 (RC) — 2026-12-27
+
+Spójne motywy: `TabSurface` jest wspólną powierzchnią belki, kart, paska narzędzi, nagłówka menu, strony startowej i edytora; edytor używa `ThemeCatalog.EditorSurface`/`EditorText` zamiast tła TextMate; ciemne Plum/Sand dostały tokeny `DarkPlus` dla lepszego kontrastu. Menu body pozostaje `CardSurface`. Testy Release: 259/260. Build: `artifacts/build-261227005/`.

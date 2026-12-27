@@ -218,3 +218,10 @@ Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalo
 - `TabActiveSurface` jest wyliczany dynamicznie z aktywnej zawartości: `HomeSurface` dla strony startowej albo rzeczywisty kolor tła aktywnego edytora (z `DocumentPane.EditorSurfaceBrush`). Karta, jej wypełnienie „wąsów” i pasek narzędzi używają tej samej powierzchni, więc karta nie różni się kolorem od wnętrza/edytora.
 - Testy Release: 259/260 (wyjątek ReadOnly na Linux/root).
 
+## Spójna powierzchnia motywów — build 261227005
+
+- Usunięto dynamiczny `TabActiveSurface`; belka, aktywne karty, „wąsy”, pasek narzędzi, nagłówek menu, strona startowa i tło edytora używają `TabSurface` z aktywnej palety. Menu i dialogi nadal używają `CardSurface` jako powierzchni wyniesionej.
+- `DocumentPane` zawsze ustawia tło i tekst edytora z palety (`ThemeCatalog.EditorSurface` = `TabSurface`, `EditorText` = `Ink`) zamiast tła motywu TextMate; motywy ciemne Plum i Sand używają tokenów `DarkPlus` dla lepszego kontrastu na swoich powierzchniach.
+- Nagłówek menu ma ten sam kolor co belka (test porównuje oba tła), a `HomeSurface` jest równe `TabSurface`.
+- Testy Release: 259/260 (wyjątek ReadOnly na Linux/root).
+

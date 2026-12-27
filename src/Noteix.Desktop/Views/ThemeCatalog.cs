@@ -13,8 +13,9 @@ public static class ThemeCatalog
     {
         (AppPalette.Graphite, true) => ThemeName.DarkPlus,
         (AppPalette.Ocean, true) => ThemeName.DarkPlus,
-        (AppPalette.Plum, true) => ThemeName.DimmedMonokai,
-        (AppPalette.Sand, true) => ThemeName.SolarizedDark,
+        // Dark palettes share the high-contrast DarkPlus token palette on their own blue/purple/olive surfaces.
+        (AppPalette.Plum, true) => ThemeName.DarkPlus,
+        (AppPalette.Sand, true) => ThemeName.DarkPlus,
         (AppPalette.Sand, false) => ThemeName.SolarizedLight,
         (AppPalette.Plum, false) => ThemeName.QuietLight,
         _ => dark ? ThemeName.DarkPlus : ThemeName.LightPlus
@@ -37,7 +38,7 @@ public static class ThemeCatalog
                 _ => ["#101D4D", "#7386A8", "#737B87", "#E6F0FE", "#F9FBFF", "#FFFFFF", "#E0E9F6", "#D6E7FD", "#1765FF", "#F6FAFF"]
             };
 
-    public static Color EditorSurface(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[5]);
+    public static Color EditorSurface(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[4]);
     public static Color EditorText(AppPalette palette, bool dark) => Color.Parse(Colors(palette, dark)[0]);
 
     public static void Apply(Window window, AppPalette palette)
@@ -61,6 +62,8 @@ public static class ThemeCatalog
             var accent = Color.Parse(colors[8]);
             resources["IconInk"] = new SolidColorBrush(Blend(Color.Parse(colors[1]), accent, dark ? 0.62 : 0.58));
             resources["TitleSurface"] = resources["TabSurface"];
+            // One coherent blue workspace: title bar, tabs, toolbar, home and editor share TabSurface.
+            resources["HomeSurface"] = resources["TabSurface"];
             resources["SelectionSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.30 : 0.14));
             resources["AccentSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.40 : 0.20));
             resources["AppMenuHover"] = new SolidColorBrush(Blend(accent, Color.Parse(colors[0]), 0.14));

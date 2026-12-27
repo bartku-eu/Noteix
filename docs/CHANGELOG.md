@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 261227005 (RC) — 2026-12-27
+
+Spójna kolorystyka motywów: usunięto dynamiczny `TabActiveSurface`, a belka, karty, pasek narzędzi, nagłówek menu, strona startowa i edytor używają tej samej powierzchni `TabSurface` (niebieskiej w motywie Klasycznym, a w pozostałych paletach zgodnej z nazwą palety). Edytor nie korzysta już z tła motywu TextMate (np. szarego `#1E1E1E`), tylko z powierzchni palety (`ThemeCatalog.EditorSurface` = `TabSurface`), z kolorem tekstu `Ink`; dla ciemnych palet Śliwkowy zmierzch i Piaskowa wybrano czytelniejszy zestaw tokenów `DarkPlus`. Nagłówek menu ma dokładnie ten sam kolor co belka (ciało menu pozostaje `CardSurface`). Testy Release: 259/260 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227005/`.
+
 ## Build 261227004 (RC) — 2026-12-27
 
 Poprawki kart przestrzeni roboczych: dolne narożniki aktywnej karty mają teraz wklęsłe zaokrąglenie 4 DIP (jak górne rogi, tylko do wewnątrz) z obramowaniem `Hairline` poprowadzonym po łuku i połączonym z separatorem belki oraz pionowymi krawędziami karty. Karta, jej „wąsy” i pasek narzędzi używają powierzchni aktywnej zawartości (`TabActiveSurface`): na stronie startowej jest to `HomeSurface`, a w edytorze rzeczywisty kolor tła edytora (np. biały w jasnym motywie, ciemny w ciemnym lub paleta Ocean), więc karta nie odróżnia się już kolorem od wnętrza/edytora. Testy Release: 259/260 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227004/`.

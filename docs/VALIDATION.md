@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227005 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227005/` (framework-dependent, bez ZIP). Zmiany: jedna spójna powierzchnia `TabSurface` dla belki, kart, paska narzędzi, nagłówka menu, strony startowej i edytora; edytor w kolorze palety zamiast szarego tła TextMate; czytelniejsze tokeny `DarkPlus` dla ciemnych Plum/Sand. Testy Release: 259 z 260 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono wszystkie zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227004 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227004/` (framework-dependent, bez ZIP). Zmiany: wklęsłe dolne narożniki aktywnej karty z obramowaniem `Hairline` po łuku oraz kolor karty i paska narzędzi równy powierzchni aktywnej zawartości (`HomeSurface` na stronie startowej, tło edytora w dokumencie). Testy Release: 259 z 260 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono wszystkie zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

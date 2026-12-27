@@ -244,6 +244,11 @@ public sealed class CompactUiRevisionTests
         Assert.Contains("O aplikacji", quick);
         var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
         Assert.NotNull(panel);
+        var header = Assert.IsType<Grid>(Assert.IsType<Grid>(panel!.Child).Children[0]);
+        var titleBar = Assert.IsType<Border>(f.Window.FindControl<Grid>("WindowLayout")!.Children[0]);
+        Assert.Equal(((SolidColorBrush)titleBar.Background!).Color, ((SolidColorBrush)header.Background!).Color);
+        Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color,
+            ((SolidColorBrush)header.Background!).Color);
         Assert.Equal(new CornerRadius(7, 0, 12, 0), panel!.CornerRadius);
         Assert.Equal(new Thickness(0, 0, 1, 1), panel.BorderThickness);
         Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["CardSurface"]!).Color, ((SolidColorBrush)panel.Background!).Color);
@@ -415,34 +420,32 @@ public sealed class CompactUiRevisionTests
 
     [AvaloniaFact] public void SelectedTabSurfaceMatchesActiveWorkspaceContent()
     {
-        using (var f = new Fixture())
+        foreach (var dark in new[] { false, true })
         {
+            using var f = new Fixture(new() { Theme = dark ? AppTheme.Dark : AppTheme.Light });
             f.Pump();
+            var variant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            var resources = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[variant]!;
+            var tabSurface = ((SolidColorBrush)resources["TabSurface"]!).Color;
+            Assert.Equal(tabSurface, ((SolidColorBrush)resources["TitleSurface"]!).Color);
+            Assert.Equal(tabSurface, ((SolidColorBrush)resources["HomeSurface"]!).Color);
             var home = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
             var homePresenter = home.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
-            var homeBackground = ((ISolidColorBrush)f.Window.Background!).Color;
-            Assert.Equal(homeBackground, ((ISolidColorBrush)homePresenter.Background!).Color);
+            Assert.Equal(tabSurface, ((ISolidColorBrush)f.Window.Background!).Color);
+            Assert.Equal(tabSurface, ((ISolidColorBrush)homePresenter.Background!).Color);
             f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
             var doc = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
             var docPresenter = doc.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
-            Assert.Equal(((ISolidColorBrush)f.Left.Editor.Background!).Color, ((ISolidColorBrush)docPresenter.Background!).Color);
-            // A new home tab takes the home surface again.
+            Assert.Equal(tabSurface, ((ISolidColorBrush)docPresenter.Background!).Color);
+            Assert.Equal(tabSurface, ((ISolidColorBrush)f.Left.Editor.Background!).Color);
+            Assert.Equal(tabSurface, ((SolidColorBrush)resources["TitleSurface"]!).Color);
+            var bar = Assert.IsType<Border>(f.Window.FindControl<WrapPanel>("EditorTools")!.Parent!.Parent);
+            Assert.Equal(tabSurface, ((ISolidColorBrush)bar.Background!).Color);
+            // A new home tab keeps the same shared blue surface.
             f.VM.AddWorkspaceCommand.Execute(null); f.Pump();
             var back = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
             var backPresenter = back.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
-            Assert.Equal(homeBackground, ((ISolidColorBrush)backPresenter.Background!).Color);
-        }
-        using (var f = new Fixture(new() { Theme = AppTheme.Dark }))
-        {
-            f.Pump();
-            var home = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
-            var homePresenter = home.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
-            var homeBackground = ((ISolidColorBrush)f.Window.Background!).Color;
-            Assert.Equal(homeBackground, ((ISolidColorBrush)homePresenter.Background!).Color);
-            f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
-            var doc = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
-            var docPresenter = doc.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
-            Assert.Equal(((ISolidColorBrush)f.Left.Editor.Background!).Color, ((ISolidColorBrush)docPresenter.Background!).Color);
+            Assert.Equal(tabSurface, ((ISolidColorBrush)backPresenter.Background!).Color);
         }
     }
 
@@ -584,7 +587,7 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(255, title.A);
         Assert.Equal(((SolidColorBrush)resources["TabSurface"]!).Color, title);
         Assert.Equal(ThemeName.DarkPlus, ThemeCatalog.Syntax(AppPalette.Ocean, dark: true));
-        Assert.Equal(((SolidColorBrush)resources["CardSurface"]!).Color,
+        Assert.Equal(((SolidColorBrush)resources["TabSurface"]!).Color,
             ((SolidColorBrush)f.Left.Editor.Background!).Color);
         Assert.Equal(((SolidColorBrush)resources["Ink"]!).Color,
             ((SolidColorBrush)f.Left.Editor.Foreground!).Color);
