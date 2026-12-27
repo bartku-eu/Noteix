@@ -136,3 +136,7 @@ Doprecyzowanie stylu: linia `Hairline` pod belką za kartami, obramowanie aktywn
 ## Build 261227003 (RC) — 2026-12-27
 
 Nowa ikona/logo Noteix („N”) z paczki `icons/` wszędzie w aplikacji: `Assets/Noteix.png` (512 px), `Assets/Noteix.ico` (7 rozmiarów), root `icon.png`/`favicon.ico`; pasek tytułowy, menu, strona startowa, ustawienia, dialogi, About i ikona EXE. Odświeżone wszystkie zrzuty dokumentacji. Testy Release: 258/259. Build: `artifacts/build-261227003/`.
+
+## Build 261227004 (RC) — 2026-12-27
+
+Wklęsłe dolne narożniki aktywnej karty z obramowaniem `Hairline` po łuku (4 DIP, jak górne rogi) oraz wspólna powierzchnia karty, „wąsów” i paska narzędzi z aktywną zawartością (`TabActiveSurface`/`HomeSurface`/tło edytora). Zaktualizowane zrzuty i dokumentacja. Testy Release: 259/260 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227004/`.

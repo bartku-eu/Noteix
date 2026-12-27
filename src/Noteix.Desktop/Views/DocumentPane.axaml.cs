@@ -67,6 +67,8 @@ public partial class DocumentPane : UserControl
 
     public event Action<TextEncoding>? ReopenRequested;
     public event Action? PreferencesChanged;
+    public event Action? SurfaceChanged;
+    public Avalonia.Media.IBrush? EditorSurfaceBrush => TextEditor.Background;
     public AppPalette Palette { get; private set; }
     public double HorizontalScrollSpeed { get; set; } = 3;
     public int ZoomPercent => zoom;
@@ -184,6 +186,7 @@ public partial class DocumentPane : UserControl
         TextEditor.Foreground = new Avalonia.Media.SolidColorBrush(customOceanDark
             ? ThemeCatalog.EditorText(Palette, dark)
             : Avalonia.Media.Color.Parse(textMate.TryGetThemeColor("editor.foreground", out var foreground) ? foreground : dark ? "#D4D4D4" : "#202020"));
+        SurfaceChanged?.Invoke();
         TextEditor.TextArea.IndentationStrategy = Buffer?.Path is { } file && Path.GetExtension(file).Equals(".cs", StringComparison.OrdinalIgnoreCase)
          ? new AvaloniaEdit.Indentation.CSharp.CSharpIndentationStrategy(TextEditor.Options)
          : new AvaloniaEdit.Indentation.DefaultIndentationStrategy();

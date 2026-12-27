@@ -212,3 +212,9 @@ Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalo
 - Tooltip ma styl z palety aktywnego okna: tło `CardSurface`, tekst `Ink`, obramowanie `Hairline`, padding 8×4, promień 7 i czcionkę 11; zasoby `ToolTip*` są ustawiane w `ThemeCatalog.Apply` dla wszystkich okien.
 - Testy Release: 258/259 (wyjątek ReadOnly na Linux/root).
 
+## Wklęsłe dolne narożniki kart i wspólna powierzchnia karty z edytorem — build 261227004
+
+- Aktywna karta ma wklęsłe dolne narożniki (promień 4 DIP, jak górne rogi, tylko do wewnątrz). `LeftTabFlareEdge`/`RightTabFlareEdge` rysują łuk `Hairline` po granicy „wąsów” i łączą pionowe krawędzie karty z separatorem belki.
+- `TabActiveSurface` jest wyliczany dynamicznie z aktywnej zawartości: `HomeSurface` dla strony startowej albo rzeczywisty kolor tła aktywnego edytora (z `DocumentPane.EditorSurfaceBrush`). Karta, jej wypełnienie „wąsów” i pasek narzędzi używają tej samej powierzchni, więc karta nie różni się kolorem od wnętrza/edytora.
+- Testy Release: 259/260 (wyjątek ReadOnly na Linux/root).
+

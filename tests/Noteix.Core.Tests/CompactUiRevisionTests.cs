@@ -396,10 +396,54 @@ public sealed class CompactUiRevisionTests
         Assert.All(flares, flare => Assert.True(flare.IsVisible));
         Assert.All(flares, flare => Assert.Equal(5, flare.Width));
         Assert.All(flares, flare => Assert.Equal(4, flare.Height));
-        var tabSurface = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color;
-        Assert.All(flares, flare => Assert.Equal(tabSurface, ((SolidColorBrush)flare.Fill!).Color));
+        var edges = new[] { f.Window.FindControl<ShapePath>("LeftTabFlareEdge")!, f.Window.FindControl<ShapePath>("RightTabFlareEdge")! };
+        Assert.All(edges, edge => Assert.True(edge.IsVisible));
+        Assert.All(edges, edge => Assert.Equal(5, edge.Width));
+        Assert.All(edges, edge => Assert.Equal(4, edge.Height));
+        Assert.All(edges, edge => Assert.Equal(hairline, ((SolidColorBrush)edge.Stroke!).Color));
+        Assert.All(edges, edge => Assert.Equal(1, edge.StrokeThickness));
+        Assert.Equal(flares[0].Margin, edges[0].Margin);
+        Assert.Equal(flares[1].Margin, edges[1].Margin);
+        // Bottom corners are concave arcs (the same 4 DIP radius as the top corners) outlined by
+        // the same hairline as the tab sides; the fill and tool bar share the editor surface.
+        var active = ((SolidColorBrush)presenter.Background!).Color;
+        Assert.All(flares, flare => Assert.Equal(active, ((SolidColorBrush)flare.Fill!).Color));
+        Assert.Equal(((SolidColorBrush)f.Left.Editor.Background!).Color, active);
         var bar = Assert.IsType<Border>(f.Window.FindControl<WrapPanel>("EditorTools")!.Parent!.Parent);
-        Assert.Equal(((SolidColorBrush)presenter.Background!).Color, ((SolidColorBrush)bar.Background!).Color);
+        Assert.Equal(active, ((SolidColorBrush)bar.Background!).Color);
+    }
+
+    [AvaloniaFact] public void SelectedTabSurfaceMatchesActiveWorkspaceContent()
+    {
+        using (var f = new Fixture())
+        {
+            f.Pump();
+            var home = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
+            var homePresenter = home.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
+            var homeBackground = ((ISolidColorBrush)f.Window.Background!).Color;
+            Assert.Equal(homeBackground, ((ISolidColorBrush)homePresenter.Background!).Color);
+            f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+            var doc = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
+            var docPresenter = doc.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
+            Assert.Equal(((ISolidColorBrush)f.Left.Editor.Background!).Color, ((ISolidColorBrush)docPresenter.Background!).Color);
+            // A new home tab takes the home surface again.
+            f.VM.AddWorkspaceCommand.Execute(null); f.Pump();
+            var back = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
+            var backPresenter = back.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
+            Assert.Equal(homeBackground, ((ISolidColorBrush)backPresenter.Background!).Color);
+        }
+        using (var f = new Fixture(new() { Theme = AppTheme.Dark }))
+        {
+            f.Pump();
+            var home = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
+            var homePresenter = home.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
+            var homeBackground = ((ISolidColorBrush)f.Window.Background!).Color;
+            Assert.Equal(homeBackground, ((ISolidColorBrush)homePresenter.Background!).Color);
+            f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
+            var doc = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single(i => i.IsSelected);
+            var docPresenter = doc.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
+            Assert.Equal(((ISolidColorBrush)f.Left.Editor.Background!).Color, ((ISolidColorBrush)docPresenter.Background!).Color);
+        }
     }
 
     [AvaloniaFact] public void TabsSitNextToEachOtherWithoutAGap()

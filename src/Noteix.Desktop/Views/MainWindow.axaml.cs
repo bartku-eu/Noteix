@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -31,7 +32,7 @@ public partial class MainWindow : Window
         WorkspaceList.AddHandler(PointerReleasedEvent, WorkspacePointerReleased, RoutingStrategies.Tunnel);
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
-        LayoutUpdated += (_, _) => UpdateTabFlares();
+        LayoutUpdated += (_, _) => { UpdateActiveTabSurface(); UpdateTabFlares(); };
         InitializeSplitIntegration();
         SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);
         Classes.Set("compact", Width < 1120);
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
         foreach (var dialog in OwnedWindows) ThemeCatalog.Apply(dialog, settings.Palette);
         if (Application.Current is { } app) app.RequestedThemeVariant = settings.Theme switch { AppTheme.Light => ThemeVariant.Light, AppTheme.Dark => ThemeVariant.Dark, _ => ThemeVariant.Default };
         DocumentView.ConfigurePalette(settings.Palette); RightDocumentView.ConfigurePalette(settings.Palette);
+        UpdateActiveTabSurface();
     }
     private void Minimize(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize(object? sender, RoutedEventArgs e)
@@ -133,12 +135,29 @@ public partial class MainWindow : Window
     // 4 DIP concavity: the same radius as the tab's top corners, so both ends of the tab read alike.
     private static readonly Avalonia.Media.Geometry LeftFlareGeometry = Avalonia.Media.Geometry.Parse("M4,0 A4,4 0 0 1 0,4 L4,4 L5,4 L5,0 Z");
     private static readonly Avalonia.Media.Geometry RightFlareGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4 L1,4 L0,4 L0,0 Z");
+    private static readonly Avalonia.Media.Geometry LeftFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M4,0 A4,4 0 0 1 0,4");
+    private static readonly Avalonia.Media.Geometry RightFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4");
+    private Color? activeTabSurfaceColor;
+    private void UpdateActiveTabSurface()
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var workspace = vm.SelectedWorkspace;
+        Color? color = null;
+        if (workspace is { HasDocument: true } && ActiveView.EditorSurfaceBrush is ISolidColorBrush editorBrush) color = editorBrush.Color;
+        if (color is null && this.TryFindResource("HomeSurface", ActualThemeVariant, out var homeBrush) && homeBrush is ISolidColorBrush home) color = home.Color;
+        if (color is null || activeTabSurfaceColor == color) return;
+        activeTabSurfaceColor = color;
+        // The selected tab, its flares and the tool bar share the active editor/content surface so the
+        // tab reads as part of the workspace instead of a slightly different tinted card.
+        Resources["TabActiveSurface"] = new Avalonia.Media.SolidColorBrush(color.Value);
+    }
     private void UpdateTabFlares()
     {
         var item = WorkspaceList?.GetRealizedContainers()?.OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
         if (item is null)
         {
-            if (LeftTabFlare.IsVisible || RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = false;
+            if (LeftTabFlare.IsVisible || RightTabFlare.IsVisible || LeftTabFlareEdge.IsVisible || RightTabFlareEdge.IsVisible)
+                LeftTabFlare.IsVisible = RightTabFlare.IsVisible = LeftTabFlareEdge.IsVisible = RightTabFlareEdge.IsVisible = false;
             return;
         }
         var topLeft = item.TranslatePoint(default, TitleBarPanel) ?? default;
@@ -149,7 +168,12 @@ public partial class MainWindow : Window
         if (!ReferenceEquals(RightTabFlare.Data, RightFlareGeometry)) RightTabFlare.Data = RightFlareGeometry;
         if (LeftTabFlare.Margin != leftMargin) LeftTabFlare.Margin = leftMargin;
         if (RightTabFlare.Margin != rightMargin) RightTabFlare.Margin = rightMargin;
+        if (!ReferenceEquals(LeftTabFlareEdge.Data, LeftFlareEdgeGeometry)) LeftTabFlareEdge.Data = LeftFlareEdgeGeometry;
+        if (!ReferenceEquals(RightTabFlareEdge.Data, RightFlareEdgeGeometry)) RightTabFlareEdge.Data = RightFlareEdgeGeometry;
+        if (LeftTabFlareEdge.Margin != leftMargin) LeftTabFlareEdge.Margin = leftMargin;
+        if (RightTabFlareEdge.Margin != rightMargin) RightTabFlareEdge.Margin = rightMargin;
         if (!LeftTabFlare.IsVisible || !RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = true;
+        if (!LeftTabFlareEdge.IsVisible || !RightTabFlareEdge.IsVisible) LeftTabFlareEdge.IsVisible = RightTabFlareEdge.IsVisible = true;
     }
 
     private HomeWorkspaceViewModel? tabDragWorkspace;
