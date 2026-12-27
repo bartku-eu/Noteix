@@ -148,3 +148,7 @@ Spójne motywy: `TabSurface` jest wspólną powierzchnią belki, kart, paska nar
 ## Build 261227006 (RC) — 2026-12-27
 
 Stała szerokość kart 200 DIP z przycinaniem tytułu i przewijaniem aktywnej karty; ramka menu rysowana overlayem nad przycinaną treścią (prawa i dolna krawędź + prawy dolny łuk) oraz nagłówek menu na dynamicznym `TabSurface`; sesje: checksum z surowego `Data`, starsze kopie bez `Orientation` czytelne, uszkodzone kopie trafiają do `archive/unreadable` po jednorazowym zgłoszeniu. Testy Release: 262/263 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227006/`.
+
+## Build 261227007 (RC) — 2026-12-27
+
+Ujednolicono powierzchnię menu: nagłówek, panel i lista pozycji używają `TabSurface` (brak odcięcia nagłówek/body i brak wrażenia przezroczystości); ramka overlay nadal widoczna. Testy Release: 262/263. Build: `artifacts/build-261227007/`.

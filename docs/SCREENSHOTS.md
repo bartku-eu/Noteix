@@ -1,6 +1,6 @@
 # Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261227006**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261227007**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
 
 Aplikacja nie używa akrylu, blur, mica ani glass; belka i wszystkie powierzchnie są w pełni nieprzezroczyste. Belka ma kolor paska narzędzi (`TabSurface`), jest oddzielona cienką linią `Hairline`, a aktywna karta ma obramowanie górne i boczne. Menu główne zaczyna się w lewym górnym narożniku okna i nachodzi na belkę.
 

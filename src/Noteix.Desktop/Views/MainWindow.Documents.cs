@@ -267,7 +267,7 @@ public partial class MainWindow
             Width = 434,
             CornerRadius = new CornerRadius(0),
             BorderThickness = new Thickness(0),
-            Background = (Avalonia.Media.IBrush)resources["CardSurface"]!,
+            Background = (Avalonia.Media.IBrush)resources["TabSurface"]!,
             BorderBrush = (Avalonia.Media.IBrush)resources["WindowFrame"]!,
             Foreground = (Avalonia.Media.IBrush)resources["Ink"]!
         };

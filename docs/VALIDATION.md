@@ -1,3 +1,7 @@
+# Aktualizacja Build 261227007 (RC) — 2026-12-27
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261227007/` (framework-dependent, bez ZIP). Zmiana: całe menu aplikacji (nagłówek, panel, lista) używa jednej nieprzezroczystej powierzchni `TabSurface`, więc górna część nie odcina się kolorem od reszty menu ani od belki. Ramka overlay pozostaje widoczna. Testy Release: 262 z 263 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227006 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227006/` (framework-dependent, bez ZIP). Zmiany: stała szerokość kart 200 DIP z przycinaniem tytułu; naprawiona ramka menu (overlay nad przycinaną treścią — prawa/dolna krawędź i prawy dolny łuk) i nagłówek na dynamicznym `TabSurface`; naprawione fałszywe „nieczytelne kopie sesji” (checksum z surowych danych, starsze kopie bez `Orientation` czytelne, uszkodzone archiwizowane po jednym zgłoszeniu). Testy Release: 262 z 263 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

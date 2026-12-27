@@ -232,3 +232,8 @@ Usunięto `ExperimentalAcrylicBorder`, `TransparencyLevelHint` oraz `ThemeCatalo
 - Sesje: `SessionStore.Read` weryfikuje SHA-256 surowego `Data` (z fallbackiem dla starszego zapisu), więc dodanie opcjonalnych pól nie unieważnia starych kopii. Trwale nieczytelne pliki są przenoszone do `archive/unreadable` po pierwszym zgłoszeniu, dzięki czemu baner nie wraca przy każdym otwarciu.
 - Testy Release: 262/263 (wyjątek ReadOnly na Linux/root).
 
+## Jednolita powierzchnia menu — build 261227007
+
+Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóch różnych tokenów — nagłówek używał `TabSurface`, a ciało menu `CardSurface`. Teraz `Border.appMenuPanel`, `ContextMenu.appMenuFlyout` i nagłówek `Grid.appMenuHeader` używają tego samego `TabSurface`, więc cały panel jest jednym kolorem, a oddziela go tylko ramka `Border.appMenuFrame`.
+- Testy Release: 262/263 (wyjątek ReadOnly na Linux/root).
+

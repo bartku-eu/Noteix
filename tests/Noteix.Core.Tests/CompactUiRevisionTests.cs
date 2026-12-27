@@ -252,7 +252,8 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(new CornerRadius(7, 0, 12, 0), panel!.CornerRadius);
         Assert.True(panel.ClipToBounds);
         Assert.Equal(new Thickness(0), panel.BorderThickness);
-        Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["CardSurface"]!).Color, ((SolidColorBrush)panel.Background!).Color);
+        Assert.Equal(((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color, ((SolidColorBrush)panel.Background!).Color);
+        Assert.Equal(((SolidColorBrush)menu.Background!).Color, ((SolidColorBrush)panel.Background!).Color);
         var menuFrame = (Border?)typeof(MainWindow).GetField("appMenuFrame", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
         Assert.NotNull(menuFrame);
         Assert.Equal(new CornerRadius(7, 0, 12, 0), menuFrame!.CornerRadius);
@@ -831,7 +832,8 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(card, ((ISolidColorBrush)presenter.Background!).Color);
         var ink = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["Ink"]!).Color;
         Assert.Equal(ink, ((SolidColorBrush)app.Foreground!).Color);
-        Assert.Equal(card, ((SolidColorBrush)f.Window.BuildEditorMenu().Background!).Color);
+        var menuSurface = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["TabSurface"]!).Color;
+        Assert.Equal(menuSurface, ((SolidColorBrush)f.Window.BuildEditorMenu().Background!).Color);
         app.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
         Assert.DoesNotContain("open", app.Classes);
     }
