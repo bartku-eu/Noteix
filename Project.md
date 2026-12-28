@@ -10,7 +10,7 @@
 - **One-sentence purpose:** Szybki edytor tekstu z kartami, dwoma panelami, porównywaniem i obsługą folderów projektów.
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
 - **Target users:** Użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%) potrzebujący szybkiego edytora tekstu.
-- **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (baciany).
+- **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (bartku-eu).
 - **Starting phase / Build ID:** RC / Build `261227011` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
 - **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (nowy zestaw „N”; źródła w `icons/`, odświeżone 2026-12-27).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.

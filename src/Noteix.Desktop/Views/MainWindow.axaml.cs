@@ -238,7 +238,7 @@ public partial class MainWindow : Window
         var close = new Button { Content = "Zamknij", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
         close.Click += (_, _) => dialog.Close();
         var repository = new Button { Content = "Repozytorium na GitHub", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
-        repository.Click += async (_, _) => await dialog.Launcher.LaunchUriAsync(new Uri("https://github.com/baciany/Noteix"));
+        repository.Click += async (_, _) => await dialog.Launcher.LaunchUriAsync(new Uri("https://github.com/bartku-eu/Noteix"));
         SetDialogBody(dialog, new StackPanel
         {
             Margin = new Thickness(24),
