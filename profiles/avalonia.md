@@ -1,11 +1,11 @@
-# Avalonia Desktop Profile — Noteix
+# Avalonia Desktop Profile
 
 ## 1. Scope
 
 Use this profile when `Project.md` selects Avalonia.
 
-- Targets: Windows x64 (primary: Windows 11 desktop and Surface Go 2 at 150% scaling). Linux x64 is optional and deferred until after RTM.
-- UI: Avalonia 11.3.22 on `net10.0` (Noteix owner-approved baseline).
+- Targets: Windows x64 (primary), Linux x64 (optional).
+- UI: Avalonia 11.3.x on `net10.0`.
 - Tests: xUnit.
 - UI verification: Avalonia.Headless with Skia rendering.
 

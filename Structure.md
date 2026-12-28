@@ -15,7 +15,7 @@ Every application repository contains the rule documents, the project
 specification, the build state and the source tree.
 
 ```text
-Noteix/
+ApplicationName/
 ├── AGENTS.md
 ├── Project.md
 ├── Release.md
@@ -57,8 +57,8 @@ Rules:
 ```text
 ApplicationName/
 ├── src/
-│   ├── Noteix.Desktop/
-│       ├── Noteix.Desktop.csproj
+│   └── ApplicationName/
+│       ├── ApplicationName.csproj
 │       ├── App.axaml
 │       ├── App.axaml.cs
 │       ├── Program.cs
@@ -71,9 +71,13 @@ ApplicationName/
 │       ├── Resources/
 │       └── Assets/
 ├── tests/
-│   ├── Noteix.Core.Tests/
-│   └── Noteix.UiTests/              # headless screenshot harness
-├── assets/                             # optional; Noteix currently stores Avalonia assets under src/Noteix.Desktop/Assets
+│   ├── ApplicationName.Tests/
+│   └── ApplicationName.UiTests/       # headless screenshot harness
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   ├── fonts/
+│   └── audio/                          # only if used
 ├── tools/
 │   └── Build.ps1                       # only if a wrapper is needed
 ├── docs/

@@ -55,7 +55,7 @@ Record the result in the stage report when it affects the plan.
 |---|---|
 | .NET SDK | .NET 10 (10.0.4xx) |
 | Target framework | `net10.0` |
-| UI framework | Avalonia 11.3.22 (Noteix project-approved baseline) |
+| UI framework | Avalonia 11.3.x |
 | Unit tests | xUnit |
 | UI verification | Avalonia.Headless + Skia |
 | Packaging | `dotnet publish` (`win-x64`, `linux-x64`) |

@@ -1,13 +1,5 @@
 # Design.md — Shared Design System and Platform Profiles
 
-## Noteix-specific design tokens
-
-- Accent: `#1765FF` (Light) / `#74AAFF` (Dark); surface palette from `ThemeCatalog`.
-- Light/Dark/System themes; five palettes: Klasyczna, Grafit, Głębia oceanu, Śliwkowy zmierzch, Piaskowa.
-- Compact custom-framed desktop UI: title bar 36 DIP, window controls 44×36 DIP, tabs 33 DIP, compact 30 DIP toolbar.
-- Primary verification target: Windows 11 desktop and Surface Go 2 tablet at 150% display scaling.
-- Existing compact dimensions and title-bar exceptions are documented in `Project.md` section 5.6.
-
 ## 1. Purpose and principles
 
 All applications should feel like members of one product family while

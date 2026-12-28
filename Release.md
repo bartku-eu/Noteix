@@ -1,13 +1,5 @@
 # Release.md — Development Phases, Build IDs and Releases
 
-## Noteix release decisions
-
-- Current phase: RC. No `0.x` product SemVer is displayed before RTM; builds are identified by phase and date-based Build ID from tracked `build-state.json` (phase `RC`).
-- Primary target: Windows 11 x64 desktop and Surface Go 2 tablet at 150% display scaling. Linux builds, packages and tests are deferred until after RTM (possibly as an update).
-- Standard iterative test builds are Windows x64, Release, framework-dependent publish folders in `artifacts/build-<BuildID>/`; `tools/build.sh` keeps the newest three complete build folders and removes older ones. Build logs and manifests stay in `/tmp/opencode/noteix-build-logs/`, not in `artifacts/`.
-- `Releases/` is not created or updated automatically for ordinary builds. An approved milestone package may be prepared there only after explicit owner approval; existing packages must never be overwritten.
-- Prerequisite: .NET 10 Runtime x64. Windows execution and Surface Go 2 150% scaling verification require the owner's Windows device.
-
 ## 1. Purpose
 
 This document defines the application lifecycle, build identity,

@@ -1,13 +1,5 @@
 # Github.md — Repository, Checkpoint and Publication Rules
 
-## Noteix repository settings
-
-- Remote: `https://github.com/baciany/Noteix.git` (private).
-- Branch: `main`.
-- The owner requested Windows 11 / Surface Go 2 focus. Standard iterative test builds live in ignored `artifacts/build-<BuildID>/`; do not create GitHub Releases automatically.
-- `Releases/` is not used for ordinary builds; milestone packages require explicit owner approval and must never be overwritten.
-- Owner communication is in Polish; report unverified native checks honestly.
-
 ## 1. Repository ownership and visibility
 
 - Every application has its own GitHub repository.
