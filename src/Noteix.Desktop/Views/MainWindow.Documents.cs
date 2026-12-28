@@ -330,10 +330,10 @@ public partial class MainWindow
         var iconBrush = (Avalonia.Media.IBrush)resources["IconInk"]!;
         // The header matches the title bar strip (36 DIP, TabSurface), so its app button is at the
         // same position and has the same hover/pressed look as the title bar button behind the menu.
-        var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 36 };
+        var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 48 };
         var brand = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        brand.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 17, Height = 17 });
-        var brandLabel = new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 11, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        brand.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 22, Height = 22 });
+        var brandLabel = new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 14, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         brand.Children.Add(brandLabel);
         var appButton = new Button { Classes = { "appMenu" }, Content = brand };
         ToolTip.SetTip(appButton, "Menu Noteix"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Menu Noteix");
@@ -400,9 +400,9 @@ public partial class MainWindow
             PlacementTarget = owner,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
             PlacementConstraintAdjustment = PopupPositionerConstraintAdjustment.None,
-            HorizontalOffset = 0,
+            HorizontalOffset = -(owner.TranslatePoint(default, this)?.X ?? 0),
             // Start at the window's top-left corner and cover the title bar; the header repeats the app button.
-            VerticalOffset = -Math.Max(1, owner.Bounds.Height),
+            VerticalOffset = -Math.Max(1, (owner.TranslatePoint(default, this)?.Y ?? 0) + owner.Bounds.Height),
             Child = root
         };
 
@@ -410,7 +410,7 @@ public partial class MainWindow
         {
             var height = Math.Max(140, Bounds.Height);
             popup.MaxHeight = height; panel.MaxHeight = height; root.MaxHeight = height;
-            menu.MaxHeight = Math.Max(100, height - 36);
+            menu.MaxHeight = Math.Max(100, height - 48);
         }
         void OnWindowSizeChanged(object? _, SizeChangedEventArgs args) { if (popup.IsOpen) Fit(); }
 

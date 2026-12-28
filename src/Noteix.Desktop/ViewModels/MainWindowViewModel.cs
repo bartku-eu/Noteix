@@ -9,6 +9,7 @@ namespace Noteix.Desktop.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
     public ObservableCollection<HomeWorkspaceViewModel> Workspaces { get; } = [new()];
+    public ObservableCollection<HomeWorkspaceViewModel> LooseWorkspaces { get; } = [];
     public ObservableCollection<RecentPath> RecentFiles { get; } = [];
     public ObservableCollection<RecentPath> RecentFolders { get; } = [];
     [ObservableProperty] private HomeWorkspaceViewModel? selectedWorkspace;
@@ -21,10 +22,12 @@ public partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel()
     {
         SelectedWorkspace = Workspaces[0];
+        LooseWorkspaces.Add(Workspaces[0]);
         RecentFiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(NoRecentFiles));
         RecentFolders.CollectionChanged += (_, _) => OnPropertyChanged(nameof(NoRecentFolders));
     }
-    [RelayCommand] private void AddWorkspace() { var workspace = new HomeWorkspaceViewModel(); Workspaces.Add(workspace); SelectedWorkspace = workspace; }
+    [RelayCommand] private void AddWorkspace() { var workspace = new HomeWorkspaceViewModel(); Workspaces.Add(workspace); LooseWorkspaces.Add(workspace); SelectedWorkspace = workspace; }
+    public void SwitchToLoose() { if (LooseWorkspaces.LastOrDefault() is { } loose) SelectedWorkspace = loose; else AddWorkspace(); }
     public void OpenDocument(DocumentBuffer buffer)
     {
         if (SelectedWorkspace is { } current && (current.IsFolder || current.IsSplit)) { SelectedWorkspace.Navigate(buffer); return; }
@@ -40,6 +43,7 @@ public partial class MainWindowViewModel : ViewModelBase
         FolderFiles.ValidatePath(path, path);
         var workspace = SelectedWorkspace?.IsHome == true ? SelectedWorkspace : new HomeWorkspaceViewModel();
         await workspace.InitializeFolderAsync(path, Documents);
+        LooseWorkspaces.Remove(workspace);
         if (!Workspaces.Contains(workspace)) Workspaces.Add(workspace);
         SelectedWorkspace = workspace;
     }
@@ -51,7 +55,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (workspace is null) return;
         var index = Workspaces.IndexOf(workspace); if (index < 0) return;
         var buffers = workspace.AllBuffers.ToArray(); var wasSelected = SelectedWorkspace == workspace;
-        Workspaces.RemoveAt(index); workspace.Dispose();
+        Workspaces.RemoveAt(index); LooseWorkspaces.Remove(workspace); workspace.Dispose();
         foreach (var buffer in buffers) if (!AllBuffers.Contains(buffer)) Documents.Release(buffer);
         if (Workspaces.Count == 0) AddWorkspace();
         else if (wasSelected) SelectedWorkspace = Workspaces[Math.Min(index, Workspaces.Count - 1)];
@@ -65,6 +69,7 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
 {
     public EditorPanel LeftPanel { get; } = new();
     public EditorPanel RightPanel { get; } = new();
+    public ObservableCollection<DocumentBuffer> OpenTabs { get; } = [];
     public EditorPanel ActivePanel => RightActive ? RightPanel : LeftPanel;
     [ObservableProperty] private bool isSplit;
     [ObservableProperty] private SplitOrientation splitOrientation = SplitOrientation.Vertical;
@@ -80,6 +85,11 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
         set { if (IsSplit && value.Value > 0 && !rightWidth.Equals(value)) { rightWidth = value; OnPropertyChanged(); } }
     }
     public DocumentBuffer? Buffer { get => ActivePanel.Buffer; set => ActivePanel.Buffer = value; }
+    public DocumentBuffer? ActiveTab
+    {
+        get => Buffer;
+        set { if (value is not null && !ReferenceEquals(value, Buffer)) Navigate(value, false); }
+    }
     private bool retainedSplit;
     private readonly HashSet<DocumentBuffer> observed = [];
     private void RebindBuffers()
@@ -95,14 +105,14 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName == nameof(EditorPanel.Buffer))
         {
-            if ((IsFolder || retainedSplit) && ((EditorPanel)sender!).Buffer is { } document) retained.Add(document);
+            if ((IsFolder || retainedSplit) && ((EditorPanel)sender!).Buffer is { } document) { retained.Add(document); if (!OpenTabs.Contains(document)) OpenTabs.Add(document); }
             RebindBuffers(); OnPropertyChanged(nameof(Buffer)); NotifyView();
         }
         HistoryChanged();
     }
     private void NotifyView()
     {
-        OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(IsHome)); OnPropertyChanged(nameof(HasDocument));
+        OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(IsHome)); OnPropertyChanged(nameof(HasDocument)); OnPropertyChanged(nameof(ActiveTab));
         OnPropertyChanged(nameof(ShowEmptyFolder)); OnPropertyChanged(nameof(ShowDocumentHeader)); UpdateIndicators();
     }
     partial void OnRightActiveChanged(bool value) { OnPropertyChanged(nameof(ActivePanel)); OnPropertyChanged(nameof(Buffer)); NotifyView(); HistoryChanged(); }
@@ -139,7 +149,7 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
         get => HasSidebar ? sidebarWidth : new(0);
         set { if (HasSidebar && value.Value > 0) { sidebarWidth = value; OnPropertyChanged(); } }
     }
-    public bool ShowDocumentHeader => (IsFolder || IsSplit) && HasDocument;
+    public bool ShowDocumentHeader => IsSplit && HasDocument;
     public bool HasDocument => Buffer is not null;
     public bool ShowEmptyFolder => IsFolder && Buffer is null;
     public bool IsHome => !IsFolder && !IsSplit && Buffer is null;
@@ -147,7 +157,7 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     public string FolderTitle => FolderPath is null ? "" : new DirectoryInfo(FolderPath).Name;
     public string Title => (IsFolder ? FolderTitle : Buffer?.Title.TrimEnd(' ', '•') ?? (IsSplit ? "Dwa panele" : "Strona startowa")) + (AllBuffers.Any(b => b.IsModified) ? " •" : "");
     public IEnumerable<DocumentBuffer> AllBuffers => retained.Concat(new[] { LeftPanel.Buffer, RightPanel.Buffer }.OfType<DocumentBuffer>()).Distinct();
-    public void Retain(DocumentBuffer document) { retained.Add(document); RebindBuffers(); OnPropertyChanged(nameof(Title)); }
+    public void Retain(DocumentBuffer document) { retained.Add(document); if ((IsFolder || retainedSplit) && !OpenTabs.Contains(document)) OpenTabs.Add(document); RebindBuffers(); OnPropertyChanged(nameof(Title)); }
     public bool CanBack => ActivePanel.CanBack;
     public bool CanForward => ActivePanel.CanForward;
     public async Task InitializeFolderAsync(string path, DocumentRegistry documents)
@@ -194,9 +204,9 @@ public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
     private void HistoryChanged() { OnPropertyChanged(nameof(CanBack)); OnPropertyChanged(nameof(CanForward)); }
     public void Forget(DocumentBuffer document)
     {
-        retained.Remove(document); LeftPanel.Forget(document); RightPanel.Forget(document); observed.Remove(document); document.PropertyChanged -= BufferChanged;
+        retained.Remove(document); OpenTabs.Remove(document); LeftPanel.Forget(document); RightPanel.Forget(document); observed.Remove(document); document.PropertyChanged -= BufferChanged;
         if (Buffer == document) Buffer = null;
-        HistoryChanged(); OnPropertyChanged(nameof(Title)); UpdateIndicators();
+        HistoryChanged(); NotifyView();
     }
     public void Dispose()
     {

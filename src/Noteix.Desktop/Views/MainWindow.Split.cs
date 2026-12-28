@@ -62,8 +62,6 @@ public partial class MainWindow
         UnifiedStatus.Content = workspace?.RightActive == true ? rightStatus : leftStatus;
         LeftHeader.BorderBrush = workspace?.RightActive != true ? Brushes.DodgerBlue : Brushes.Transparent;
         RightHeader.BorderBrush = workspace?.RightActive == true ? Brushes.DodgerBlue : Brushes.Transparent;
-        SyncScrollButton.Opacity = workspace?.SynchronizeScrolling == true ? 1 : 0.45;
-        ToolTip.SetTip(SyncScrollButton, workspace?.SynchronizeScrolling == true ? "Synchronizacja przewijania włączona" : "Synchronizacja przewijania wyłączona");
     }
     private void ApplySplitOrientation(HomeWorkspaceViewModel? workspace)
     {

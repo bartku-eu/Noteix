@@ -1,3 +1,7 @@
+# Aktualizacja Build 261228001 (RC) — 2026-12-28
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261228001/` (framework-dependent, bez ZIP). Zmiany: nowa belka okna i wyszukiwarka po prawej (`Ctrl+K`), kwadratowe karty nad edytorem, model folder=projekt z kartami plików projektu, przełącznikiem projektów i trybem „Bez projektu” bez sidebara. Testy Release: 267 z 268 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261227011 (RC) — 2026-12-27
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261227011/` (framework-dependent, bez ZIP). Zmiany: dopracowane ikony #7, #13, #15, #16, #38 i #39 z arkusza ikon. Testy Release: 263 z 264 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

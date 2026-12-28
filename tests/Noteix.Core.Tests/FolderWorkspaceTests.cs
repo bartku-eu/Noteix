@@ -50,11 +50,17 @@ public sealed class FolderWorkspaceTests
         workspace.NavigateHistory(1); Assert.Equal(f.Second, workspace.Buffer!.Path);
     }
     [AvaloniaFact]
-    public async Task HiddenDirtyBufferBlocksFolderClose()
+    public async Task ClosingActiveFolderTabProtectsDirtyBuffer()
     {
         using var f = new Fixture(); await f.Window.OpenFolderPathAsync(f.Root); await f.Window.OpenPathAsync(f.First);
         var workspace = f.VM.SelectedWorkspace!; workspace.Buffer!.Document.Text = "hidden dirty";
         await f.Window.OpenPathAsync(f.Second);
+        // First Ctrl+W closes the clean active tab and activates the dirty one.
+        f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.W, Avalonia.Input.RawInputModifiers.Control);
+        f.Window.KeyReleaseQwerty(Avalonia.Input.PhysicalKey.W, Avalonia.Input.RawInputModifiers.Control);
+        await Task.Delay(20);
+        Assert.Empty(f.Window.OwnedWindows); Assert.Equal(f.First, workspace.Buffer!.Path); Assert.Single(workspace.OpenTabs);
+        // Second Ctrl+W asks before discarding the dirty buffer.
         f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.W, Avalonia.Input.RawInputModifiers.Control);
         f.Window.KeyReleaseQwerty(Avalonia.Input.PhysicalKey.W, Avalonia.Input.RawInputModifiers.Control);
         var dialog = Assert.Single(f.Window.OwnedWindows);

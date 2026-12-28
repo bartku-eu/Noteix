@@ -168,3 +168,7 @@ Alternatywne nagłówki sekcji menu (mały jasny tekst + linia `Hairline` do pra
 ## Build 261227011 (RC) — 2026-12-27
 
 Dopracowanie ikon #7 (Save As), #13 (nożyczki), #15/#16 (strzałki), #38 (HTML) i #39 (CSS) — usunięto haczyki i poprawiono czytelność. Testy Release: 263/264. Build: `artifacts/build-261227011/`.
+
+## Build 261228001 (RC) — 2026-12-28
+
+Nowy design: belka okna z akcjami i wyszukiwarką po prawej (`Ctrl+K`), kwadratowe karty nad edytorem, sidebar projektu z przełącznikiem projektów, karty plików projektu (w tym pliki spoza projektu i nowe karty), tryb „Bez projektu” bez sidebara. Testy Release: 267/268. Build: `artifacts/build-261228001/`.

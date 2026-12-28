@@ -1,5 +1,14 @@
 # Changelog
 
+## Build 261228001 (RC) — 2026-12-28
+
+Nowy design i model pracy:
+- **Belka okna:** logo/Noteix, akcje plikowe (folder, zapisz, zapisz jako, zapisz wszystkie), cofnij/ponów, wyszukiwarka jako ikona po prawej stronie rozwijająca panel wyszukiwania po prawej (`Ctrl+K`) oraz kontrolki okna. Usunięto osobną belkę narzędzi; ikony mają większe odstępy i równe pole 38 DIP.
+- **Karty:** kwadratowe, pełna wysokość 40 DIP, bez marginesów nad i między kartami, stała szerokość 200 DIP, aktywne podkreślenie `AccentInk`; pasek kart nad edytorem z czytelnymi ikonami podziału pionowego/poziomego i porównywania (⇄).
+- **Projekty i karty:** folder = projekt. Sidebar z przełącznikiem `PROJEKT: …`, drzewem i akcjami projektu. Pliki projektu oraz pliki spoza projektu otwierają się w kartach projektu; można dodać nową niezapisaną kartę (`+`, `Ctrl+T`). Przełączanie projektu zmienia widoczne karty i drzewo. Pojedynczy plik działa w trybie „Bez projektu” bez sidebara, ale z paskiem kart.
+
+Testy Release: 267/268 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261228001/`.
+
 ## Build 261227011 (RC) — 2026-12-27
 
 Poprawki ikon wskazanych w arkuszu: #7 „Zapisz jako” ma wyraźniejszą, większą strzałkę obok zmniejszonej dyskietki; #13 nożyczki mają proste, czyste ostrza bez haczyków; #15/#16 strzałki poprzedni/następny to czyste chevrony bez haczyków na końcach; #38 HTML (`< >`) i #39 CSS (`#`) uproszczone do czytelnych, równych linii. Testy Release: 263/264 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261227011/`.

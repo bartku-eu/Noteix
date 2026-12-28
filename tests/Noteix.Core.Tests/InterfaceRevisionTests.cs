@@ -19,9 +19,8 @@ public sealed class InterfaceRevisionTests
             window.Width = width; window.UpdateLayout();
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Assert.Equal(!labels, window.Classes.Contains("compact"));
-            var tools = window.FindControl<WrapPanel>("EditorTools")!;
-            Assert.Equal(9, tools.Children.Count);
-            Assert.DoesNotContain(tools.Children.OfType<Button>(), b => b.Tag as string == "Nowy plik");
+            var topButtons = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
+            Assert.True(topButtons.Length >= 8);
             Assert.NotNull(window.FindControl<ContentControl>("UnifiedStatus")!.Content);
             var pane = window.FindControl<DocumentPane>("DocumentView")!;
             ((MainWindowViewModel)window.DataContext!).OpenDocument(new Noteix.Editor.DocumentBuffer());

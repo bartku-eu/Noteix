@@ -250,3 +250,10 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Ustawienia → Wygląd → „Ikony nad edytorem”: tryb domyślny (ikona i tekst, na małym oknie tylko ikona; klasa `compact`) albo „Zawsze tylko ikony” (`ToolbarIconsOnly`, klasa `icons-only`).
 - Testy Release: 263/264 (wyjątek ReadOnly na Linux/root).
 
+## Nowa belka, kwadratowe karty i projekty — build 261228001
+
+- Belka 48 DIP: logo, akcje plikowe, cofnij/ponów, wyszukiwarka jako ikona po prawej rozwijająca panel wyszukiwania po prawej (`Ctrl+K`), kontrolki okna.
+- Karty kwadratowe 200 × 40 DIP, stykające się krawędziami, bez pustych marginesów; aktywna karta z 3 DIP podkreślenia `AccentInk`; pasek kart nad edytorem z ikonami podziału i porównywania.
+- Model folder=projekt: `OpenTabs`/`ActiveTab` w projekcie, `LooseWorkspaces` dla plików bez projektu, przełącznik projektów w sidebarze, otwieranie plików spoza projektu i nowych kart w projekcie; pojedynczy plik bez sidebara.
+- Testy Release: 267/268 (wyjątek ReadOnly na Linux/root).
+

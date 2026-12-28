@@ -53,7 +53,7 @@ public sealed class SplitWorkspaceTests
         f.Window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.Control); f.Window.KeyReleaseQwerty(PhysicalKey.F, RawInputModifiers.Control);
         Assert.True(f.Right.FindControl<Border>("SearchBar")!.IsVisible); Assert.False(f.Left.FindControl<Border>("SearchBar")!.IsVisible);
         f.Right.Editor.Document.Insert(0, "/* edit */");
-        f.Window.FindControl<WrapPanel>("EditorTools")!.Children.OfType<Button>().Single(b => b.Tag as string == "Cofnij").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Window.FindControl<Button>("TopUndoButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal("body {}", f.Right.Editor.Text);
         f.Right.Editor.Document.Insert(0, "/* saved */");
         f.Window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control); f.Window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.Control);

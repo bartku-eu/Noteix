@@ -74,9 +74,11 @@ public partial class MainWindow : Window
             if (e.Key == Key.F && shift) { OpenProjectSearch(sender, e); e.Handled = true; return; }
             switch (e.Key)
             {
+                case Key.K: ShowTopSearch(); e.Handled = true; return;
+                case Key.T: AddTab(sender, e); e.Handled = true; return;
                 case Key.N: NewDocument(sender, e); e.Handled = true; return;
                 case Key.O: if (shift) OpenFolder(sender, e); else OpenDocument(sender, e); e.Handled = true; return;
-                case Key.W: if (ViewModel.SelectedWorkspace is { } workspace) _ = FileAction(() => CloseWorkspaceAsync(workspace)); e.Handled = true; return;
+                case Key.W: if (ViewModel.SelectedWorkspace is { } workspace) _ = FileAction(() => workspace.IsFolder && workspace.Buffer is { } buffer ? CloseFolderBufferAsync(workspace, buffer) : CloseWorkspaceAsync(workspace)); e.Handled = true; return;
                 case Key.S: _ = FileAction(async () => { if (ViewModel.SelectedWorkspace?.Buffer is { } buffer) await SaveAsync(buffer, shift); }); e.Handled = true; return;
             }
             if (ViewModel.SelectedWorkspace?.Buffer is not null)
@@ -92,8 +94,19 @@ public partial class MainWindow : Window
         }
         if (e.Key != Key.Tab || !e.KeyModifiers.HasFlag(KeyModifiers.Control) || DataContext is not MainWindowViewModel vm) return;
         var direction = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1;
-        var index = vm.SelectedWorkspace is null ? 0 : vm.Workspaces.IndexOf(vm.SelectedWorkspace);
-        vm.SelectedWorkspace = vm.Workspaces[(index + direction + vm.Workspaces.Count) % vm.Workspaces.Count];
+        if (vm.SelectedWorkspace is { IsFolder: true } folder)
+        {
+            if (folder.OpenTabs.Count > 1)
+            {
+                var tabIndex = folder.OpenTabs.IndexOf(folder.Buffer!);
+                folder.ActiveTab = folder.OpenTabs[(tabIndex + direction + folder.OpenTabs.Count) % folder.OpenTabs.Count];
+            }
+        }
+        else if (vm.LooseWorkspaces.Count > 1)
+        {
+            var index = vm.SelectedWorkspace is null ? 0 : vm.LooseWorkspaces.IndexOf(vm.SelectedWorkspace);
+            vm.SelectedWorkspace = vm.LooseWorkspaces[(Math.Max(0, index) + direction + vm.LooseWorkspaces.Count) % vm.LooseWorkspaces.Count];
+        }
         e.Handled = true;
     }
     private void FitToScreen()
@@ -140,31 +153,12 @@ public partial class MainWindow : Window
     private static readonly Avalonia.Media.Geometry RightFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4");
     private void UpdateTabFlares()
     {
-        var item = WorkspaceList?.GetRealizedContainers()?.OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
-        if (item is null)
-        {
-            if (LeftTabFlare.IsVisible || RightTabFlare.IsVisible || LeftTabFlareEdge.IsVisible || RightTabFlareEdge.IsVisible)
-                LeftTabFlare.IsVisible = RightTabFlare.IsVisible = LeftTabFlareEdge.IsVisible = RightTabFlareEdge.IsVisible = false;
-            return;
-        }
-        var topLeft = item.TranslatePoint(default, TitleBarPanel) ?? default;
-        var bottom = topLeft.Y + item.Bounds.Height;
-        var leftMargin = new Thickness(topLeft.X - 4, bottom - 4, 0, 0);
-        var rightMargin = new Thickness(topLeft.X + item.Bounds.Width - 1, bottom - 4, 0, 0);
-        if (!ReferenceEquals(LeftTabFlare.Data, LeftFlareGeometry)) LeftTabFlare.Data = LeftFlareGeometry;
-        if (!ReferenceEquals(RightTabFlare.Data, RightFlareGeometry)) RightTabFlare.Data = RightFlareGeometry;
-        if (LeftTabFlare.Margin != leftMargin) LeftTabFlare.Margin = leftMargin;
-        if (RightTabFlare.Margin != rightMargin) RightTabFlare.Margin = rightMargin;
-        if (!ReferenceEquals(LeftTabFlareEdge.Data, LeftFlareEdgeGeometry)) LeftTabFlareEdge.Data = LeftFlareEdgeGeometry;
-        if (!ReferenceEquals(RightTabFlareEdge.Data, RightFlareEdgeGeometry)) RightTabFlareEdge.Data = RightFlareEdgeGeometry;
-        if (LeftTabFlareEdge.Margin != leftMargin) LeftTabFlareEdge.Margin = leftMargin;
-        if (RightTabFlareEdge.Margin != rightMargin) RightTabFlareEdge.Margin = rightMargin;
-        if (!LeftTabFlare.IsVisible || !RightTabFlare.IsVisible) LeftTabFlare.IsVisible = RightTabFlare.IsVisible = true;
-        if (!LeftTabFlareEdge.IsVisible || !RightTabFlareEdge.IsVisible) LeftTabFlareEdge.IsVisible = RightTabFlareEdge.IsVisible = true;
-        if (!ReferenceEquals(item.DataContext, lastActiveTab)) { lastActiveTab = item.DataContext as HomeWorkspaceViewModel; EnsureActiveTabVisible(); }
+        var list = FolderTabsList?.IsVisible == true ? FolderTabsList : WorkspaceList;
+        var item = list?.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
+        if (item is not null && !ReferenceEquals(item.DataContext, lastActiveTab)) { lastActiveTab = item.DataContext; EnsureActiveTabVisible(); }
     }
 
-    private HomeWorkspaceViewModel? lastActiveTab;
+    private object? lastActiveTab;
     private void WorkspacePointerWheel(object? sender, PointerWheelEventArgs e)
     {
         if (WorkspaceList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
@@ -176,15 +170,17 @@ public partial class MainWindow : Window
     }
     private void EnsureActiveTabVisible()
     {
-        if (WorkspaceList?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
+        var list = FolderTabsList?.IsVisible == true ? FolderTabsList : WorkspaceList;
+        if (list?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
         if (scroll.Viewport.Width <= 0 || scroll.Extent.Width <= scroll.Viewport.Width) return;
-        var item = WorkspaceList.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
+        var item = list.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
         if (item is null) return;
         var left = item.TranslatePoint(default, scroll)?.X ?? 0;
         var right = left + item.Bounds.Width;
         var offset = scroll.Offset.X;
         if (left < 0) offset += left; else if (right > scroll.Viewport.Width) offset += right - scroll.Viewport.Width;
-        scroll.Offset = scroll.Offset.WithX(Math.Clamp(offset, 0, Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width)));
+        var target = Math.Clamp(offset, 0, Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width));
+        if (Math.Abs(target - scroll.Offset.X) > 0.01) scroll.Offset = scroll.Offset.WithX(target);
     }
     private HomeWorkspaceViewModel? tabDragWorkspace;
     private Point tabDragStart;

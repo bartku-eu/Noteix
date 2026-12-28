@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261227011</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
+  Status: <strong>RC</strong> · Build <strong>261228001</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Screenshots
 
-Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261227011** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261228001** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Home | Tabbed editor |
 | :---: | :---: |
@@ -38,12 +38,12 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261227011** 
 
 ## Features
 
-- **Interface:** custom opaque window bar, consistent card and editor surfaces, fixed 200 DIP active tabs, main menu with File / View / Documents / Editor sections.
+- **Interface:** 48 DIP top bar with file actions, undo/redo, right-side expandable search (`Ctrl+K`) and window controls; square 200 DIP tabs touching edge to edge above the editor; folder = project sidebar with project switcher, project file tabs, external files and a “No project” single-file mode.
 - **Themes:** 5 colour palettes (Classic, Graphite, Ocean Deep, Plum Dusk, Sand), each in light and dark variants; “Icons above editor” setting.
 - **Editing and files:** new documents, open, save and Save As, drag-and-drop onto the window, undo/redo, comments, duplicate/move lines, auto-indent and bracket highlighting.
 - **Encodings and saving:** UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1250; preserves CRLF, LF, CR and mixed line endings; atomic save and protection against overwriting external changes.
 - **TextMate highlighting:** C#/CSX, XAML/AXAML, XML, Razor/Blazor, HTML, CSS/SCSS, JavaScript/TypeScript, JSX/TSX, JSON/JSONC, YAML, Markdown, INI and SQL.
-- **Folders and projects:** open any folder as a workspace, filtered file tree with type icons, context-menu file operations, Back/Forward history, project-wide search (`Ctrl+Shift+F`).
+- **Folders and projects:** open any folder as a project, filtered file tree with type icons, project tabs and project switching, external files in project tabs, context-menu file operations, Back/Forward history, project-wide search (`Ctrl+Shift+F`).
 - **Panes and comparison:** two independent editor panes, optional scroll sync, side-by-side document comparison with change markers and `F7` / `Shift+F7` navigation, minimap.
 - **Sessions and recovery:** restores tabs, folders, panes and cursors after restart, periodic recovery copies for unsaved text, file-change monitoring.
 
@@ -73,7 +73,7 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261227011** 
 | UI | Avalonia 11.3.22, AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm |
 | Highlighting | TextMateSharp |
 | Platform | Windows 11 x64 desktop + Surface Go 2 (150%); Linux planned after RTM |
-| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261227011` |
+| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261228001` |
 
 ## Getting started
 
@@ -83,7 +83,7 @@ Requires the .NET 10 SDK. Run from source with `dotnet run --project src/Noteix.
 dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC
 ```
 
-Tests: **263/264** pass on Linux; the only exception is `ReadOnlyFileIsNotModified` (root ignores the attribute). Full Windows 11 / Surface Go 2 / 150% verification remains with the owner. Session data lives in `%LOCALAPPDATA%/Noteix/sessions` (atomic writes, SHA-256, `.bak`; copies are unencrypted, 64 MB limit).
+Tests: **267/268** pass on Linux; the only exception is `ReadOnlyFileIsNotModified` (root ignores the attribute). Full Windows 11 / Surface Go 2 / 150% verification remains with the owner. Session data lives in `%LOCALAPPDATA%/Noteix/sessions` (atomic writes, SHA-256, `.bak`; copies are unencrypted, 64 MB limit).
 
 ## Limitations
 

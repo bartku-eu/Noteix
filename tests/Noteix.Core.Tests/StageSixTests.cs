@@ -167,13 +167,14 @@ public sealed class StageSixTests
     [AvaloniaFact] public async Task NavigationIconsAndFooterAreCentered()
     {
         using var f = new Fixture(); await f.Window.OpenPathAsync(f.File("file.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var back = f.Window.FindControl<Button>("PreviousFileButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(back.Content); Assert.True(path.Width >= 12); Assert.NotNull(path.Stroke); Assert.True(path.StrokeThickness >= 1.5);
+        var undo = f.Window.FindControl<Button>("TopUndoButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(undo.Content); Assert.True(path.Width >= 16); Assert.NotNull(path.Stroke); Assert.True(path.StrokeThickness >= 1.5);
         var language = f.Left.FindControl<TextBlock>("LanguageStatus")!; var encoding = f.Left.FindControl<Button>("EncodingButton")!;
         var a = language.TranslatePoint(new Point(0, language.Bounds.Height / 2), f.Window)!.Value.Y; var b = encoding.TranslatePoint(new Point(0, encoding.Bounds.Height / 2), f.Window)!.Value.Y;
         Assert.InRange(Math.Abs(a - b), 0, 1);
-        foreach (var button in f.Window.FindControl<WrapPanel>("EditorTools")!.Children.OfType<Button>())
+        foreach (var button in f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")))
         {
-            var content = Assert.IsType<StackPanel>(button.Content); var center = content.TranslatePoint(new Point(0, content.Bounds.Height / 2), button)!.Value.Y;
+            var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+            var center = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value.Y;
             Assert.InRange(Math.Abs(center - button.Bounds.Height / 2), 0, 1);
         }
     }

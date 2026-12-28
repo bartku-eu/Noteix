@@ -62,6 +62,8 @@ public static class ThemeCatalog
             var accent = Color.Parse(colors[8]);
             resources["IconInk"] = new SolidColorBrush(Blend(Color.Parse(colors[1]), accent, dark ? 0.62 : 0.58));
             resources["TitleSurface"] = resources["TabSurface"];
+            var tabSurface = Color.Parse(colors[4]);
+            resources["StripSurface"] = new SolidColorBrush(dark ? Blend(tabSurface, Avalonia.Media.Colors.Black, 0.18) : Blend(tabSurface, Color.Parse(colors[8]), 0.06));
             // One coherent blue workspace: title bar, tabs, toolbar, home and editor share TabSurface.
             resources["HomeSurface"] = resources["TabSurface"];
             resources["SelectionSurface"] = new SolidColorBrush(Blend(card, accent, dark ? 0.30 : 0.14));
