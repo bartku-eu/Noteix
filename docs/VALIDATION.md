@@ -1,3 +1,7 @@
+# Aktualizacja Build 261229002 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229002/` (framework-dependent, bez ZIP). Zmiany: ikony akcji w głównej belce mają wspólne pole 20 × 20 DIP (14 DIP marginesu góra/dół), a przyciski paska kart dostały osobny styl `tabbar` 32 × 32 DIP z ikoną 16 × 16 DIP (12 DIP marginesu); „Zapisz jako” mieści akcent w tym samym polu co dyskietka, a zawartość karty jest wyrównana do pełnej wysokości 40 DIP. Testy Release: 270 z 271 (42/42 Editor i 228/229 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261229001 (RC) — 2026-12-29
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261229001/` (framework-dependent, bez ZIP). Zmiany: karta i jej prawa ramka mają wspólną krawędź (padding przeniesiony do szablonu karty), `+` znajduje się bezpośrednio za ostatnią kartą lub widocznym fragmentem przewijanej listy, „Zapisz jako” ma dyskietkę identyczną jak „Zapisz” z akcentowym znacznikiem, Cofnij/Ponów używają klasycznych `<`/`>`, a przyciski podziału mają czytelniejsze ramki, większe odstępy, separator i podświetlenie aktywnego trybu. Testy Release: 269 z 270 (42/42 Editor i 227/228 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

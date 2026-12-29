@@ -1,5 +1,12 @@
 # Changelog
 
+## Build 261229002 (RC) — 2026-12-29
+
+- **Główna belka:** ikony akcji powiększone do wspólnego pola 20 × 20 DIP i wyśrodkowane w przyciskach 38 DIP — 14 DIP marginesu od góry i dołu belki 48 DIP. „Zapisz jako” używa dyskietki 20 DIP identycznej jak „Zapisz”, a akcentowy znacznik mieści się w tym samym polu bez ujemnego marginesu.
+- **Pasek kart:** osobny styl `tabbar` 32 × 32 DIP z ikoną 16 × 16 DIP (`+`, podział, porównywanie) oraz ikoną pliku 16 × 16 DIP na karcie — równe 12 DIP marginesu góra/dół w pasku 40 DIP. Zawartość karty jest wyrównana do pełnej wysokości, a krzyżyk wyśrodkowany bez ujemnego marginesu.
+
+Testy Release: 270/271 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229002/`.
+
 ## Build 261229001 (RC) — 2026-12-29
 
 - **Karty:** padding treści przeniesiono z `ListBoxItem` do szablonu karty; tło aktywnej karty i 3-DIP podkreślenie kończą się dokładnie na prawej ramce, bez wystającego paska. Nowy `TabHeaderPanel` układa `+` bezpośrednio za ostatnią kartą, a przy przepełnieniu za widocznym fragmentem przewijanej listy.

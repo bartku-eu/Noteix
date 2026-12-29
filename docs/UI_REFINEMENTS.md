@@ -264,3 +264,9 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Belka: „Zapisz jako” ma dyskietkę o identycznej geometrii i rozmiarze jak „Zapisz” oraz mały akcentowy znacznik w prawym dolnym rogu; Cofnij/Ponów to klasyczne chevrony `<` i `>`.
 - Podział: ikony podziału pionowego i poziomego to zaokrąglone ramki z wyraźną linią podziału; większe odstępy, separator przed porównywaniem i aktywny stan `split-active` (`SelectionSurface` + `AccentInk`).
 - Testy Release: 269/270 (42/42 Editor, 227/228 Core; wyjątek ReadOnly na Linux/root).
+
+## Wyrównanie ikon belek i paska kart — build 261229002
+
+- Główna belka 48 DIP: wszystkie ikony akcji mają pole 20 × 20 DIP i wspólny środek (14 DIP marginesu góra/dół); logo 22 DIP i kontrolki okna pozostają na tej samej linii środkowej. „Zapisz jako” ma dyskietkę 20 DIP jak „Zapisz” i znacznik akcentu w całości wewnątrz pola.
+- Pasek kart 40 DIP: nowy styl `Button.chrome.tabbar` (32 × 32 DIP, padding 6) i ikony 16 × 16 DIP dla `+`, podziału, porównywania i pliku na karcie — 12 DIP marginesu góra/dół. Szablony kart są wyrównane do góry pełnej wysokości 40 DIP, a krzyżyk jest wyśrodkowany bez ujemnego marginesu.
+- Testy Release: 270/271 (42/42 Editor, 228/229 Core; wyjątek ReadOnly na Linux/root).

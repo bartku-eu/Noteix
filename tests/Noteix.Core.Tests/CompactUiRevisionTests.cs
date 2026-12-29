@@ -96,7 +96,7 @@ public sealed class CompactUiRevisionTests
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
         var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
-        Assert.True(buttons.Length >= 8);
+        Assert.True(buttons.Length >= 7);
         Assert.All(buttons, button => Assert.Equal(38, button.Bounds.Height));
         var icons = buttons.SelectMany(b => b.GetVisualDescendants().OfType<ShapePath>()).Where(p => p.Width >= 14).ToArray();
         Assert.NotEmpty(icons);
@@ -230,8 +230,8 @@ public sealed class CompactUiRevisionTests
     [AvaloniaFact] public void ToolBarIconsShareOneCentreLine()
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
-        Assert.True(buttons.Length >= 8);
+        var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar") || b.Classes.Contains("tabbar")).ToArray();
+        Assert.True(buttons.Length >= 11);
         foreach (var button in buttons)
         {
             var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
@@ -470,6 +470,56 @@ public sealed class CompactUiRevisionTests
         }
     }
 
+    [AvaloniaFact]
+    public void BarGlyphsHaveConsistentOpticalMarginsAndSaveAsStaysInSlot()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
+
+        var topButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
+        foreach (var button in topButtons)
+        {
+            var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
+            Assert.InRange(icon.Bounds.Width, 19.5, 20.5);
+            Assert.InRange(icon.Bounds.Height, 19.5, 20.5);
+            var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
+            var bottom = top + icon.Bounds.Height;
+            Assert.InRange(Math.Abs(top - (48 - bottom)), 0, 1);
+            Assert.InRange(top, 13.5, 14.5);
+        }
+
+        var tabButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tabbar")).ToArray();
+        Assert.Equal(4, tabButtons.Length);
+        foreach (var button in tabButtons)
+        {
+            var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
+            Assert.InRange(icon.Bounds.Width, 15.5, 16.5);
+            Assert.InRange(icon.Bounds.Height, 15.5, 16.5);
+            var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
+            var bottom = top + icon.Bounds.Height;
+            Assert.InRange(Math.Abs((top - 48) - (88 - bottom)), 0, 1);
+            Assert.InRange(top - 48, 11.5, 12.5);
+        }
+
+        var item = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
+        var tabIcon = item.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
+        Assert.InRange(tabIcon.Bounds.Width, 15.5, 16.5);
+        Assert.InRange(tabIcon.Bounds.Height, 15.5, 16.5);
+        var iconTop = tabIcon.TranslatePoint(default, item)!.Value.Y;
+        Assert.True(Math.Abs(iconTop - (item.Bounds.Height - iconTop - tabIcon.Bounds.Height)) <= 1, $"item={item.Bounds} icon={tabIcon.Bounds} top={iconTop}");
+
+        var save = f.Window.FindControl<Button>("TopSaveButton")!;
+        var saveAs = f.Window.FindControl<Button>("TopSaveAsButton")!;
+        var savePath = Assert.IsType<ShapePath>(save.Content);
+        var grid = Assert.IsType<Grid>(saveAs.Content);
+        var saveAsPath = grid.Children.OfType<ShapePath>().First();
+        Assert.Equal(savePath.Data!.Bounds, saveAsPath.Data!.Bounds);
+        Assert.Equal(new Thickness(0), Assert.IsType<Border>(grid.Children.OfType<Border>().Single()).Margin);
+        var badge = grid.Children.OfType<Border>().Single();
+        var badgeOrigin = badge.TranslatePoint(default, grid)!.Value;
+        Assert.True(badgeOrigin.X >= -0.1 && badgeOrigin.Y >= -0.1);
+        Assert.True(badgeOrigin.X + badge.Bounds.Width <= 20.1 && badgeOrigin.Y + badge.Bounds.Height <= 20.1);
+    }
+
     [AvaloniaFact] public void TabsSitNextToEachOtherWithoutAGap()
     {
         using var f = new Fixture();
@@ -544,8 +594,8 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(25, close.Bounds.Width);
         Assert.Equal(25, close.Bounds.Height);
         var topLeft = close.TranslatePoint(default, item)!.Value;
-        Assert.InRange(topLeft.Y, 4, 6);
-        Assert.InRange(item.Bounds.Height - topLeft.Y - close.Bounds.Height, 4, 10);
+        Assert.True(Math.Abs(topLeft.Y + close.Bounds.Height / 2 - item.Bounds.Height / 2) <= 1, $"item={item.Bounds} close={close.Bounds} topLeft={topLeft}");
+        Assert.True(Math.Abs(topLeft.Y - (item.Bounds.Height - topLeft.Y - close.Bounds.Height)) <= 1, $"item={item.Bounds} close={close.Bounds} topLeft={topLeft}");
         Assert.Equal(4, item.Bounds.Width - topLeft.X - close.Bounds.Width, 1);
         Assert.Equal(1.3, glyph.StrokeThickness);
         var presenter = close.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");

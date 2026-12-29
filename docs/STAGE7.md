@@ -176,3 +176,7 @@ Nowy design: belka okna z akcjami i wyszukiwarką po prawej (`Ctrl+K`), kwadrato
 ## Build 261229001 (RC) — 2026-12-29
 
 Dopracowanie kart i belki: tło karty kończy się równo z prawą ramką, `+` stoi bezpośrednio za ostatnią kartą (także przy przewijaniu), „Zapisz jako” ma dyskietkę jak „Zapisz” z akcentem, Cofnij/Ponów mają klasyczne `<`/`>`, a przyciski podziału są czytelniejsze i pokazują aktywny tryb. Testy Release: 269/270. Build: `artifacts/build-261229001/`.
+
+## Build 261229002 (RC) — 2026-12-29
+
+Wyrównanie ikon głównej belki i paska kart: wspólne pola 20 DIP (belka) i 16 DIP (pasek kart), równe marginesy góra/dół, znacznik „Zapisz jako” wewnątrz pola dyskietki, wyśrodkowany krzyżyk i zawartość karty na pełnej wysokości. Testy Release: 270/271. Build: `artifacts/build-261229002/`.

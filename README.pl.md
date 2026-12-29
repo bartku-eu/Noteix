@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261229001</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
+  Status: <strong>RC</strong> · Build <strong>261229002</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261229001**. Pełna galeria: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261229002**. Pełna galeria: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Strona startowa | Edytor z kartami |
 | :---: | :---: |
@@ -73,7 +73,7 @@ Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261229001**. P
 | UI | Avalonia 11.3.22, AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm |
 | Kolorowanie | TextMateSharp |
 | Platforma | Windows 11 x64 desktop + Surface Go 2 (150%); Linux planowany po RTM |
-| Build | `YYMMDDNNN` Build ID w `build-state.json`; obecnie `RC · Build 261229001` |
+| Build | `YYMMDDNNN` Build ID w `build-state.json`; obecnie `RC · Build 261229002` |
 
 ## Uruchomienie
 
@@ -83,7 +83,7 @@ Wymagany .NET 10 SDK. Uruchomienie ze źródeł: `dotnet run --project src/Notei
 dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC
 ```
 
-Testy: **269/270** przechodzi na Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (root ignoruje atrybut). Pełna weryfikacja Windows 11 / Surface Go 2 / 150% pozostaje po stronie użytkownika. Dane sesji: `%LOCALAPPDATA%/Noteix/sessions` (zapis atomowy, SHA-256, `.bak`; kopie nie są szyfrowane, limit 64 MB).
+Testy: **270/271** przechodzi na Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (root ignoruje atrybut). Pełna weryfikacja Windows 11 / Surface Go 2 / 150% pozostaje po stronie użytkownika. Dane sesji: `%LOCALAPPDATA%/Noteix/sessions` (zapis atomowy, SHA-256, `.bak`; kopie nie są szyfrowane, limit 64 MB).
 
 ## Ograniczenia
 
