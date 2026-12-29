@@ -1,3 +1,7 @@
+# Aktualizacja Build 261229006 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229006/` (framework-dependent, bez ZIP). Zmiany: logo w głównej belce po najechaniu zamienia się w ikonę hamburgera (wskazując menu), a przycisk logo w otwartym menu po najechaniu pokazuje strzałkę wstecz (zamknięcie menu); ikony na akcentowym tle hover używają `CardSurface` dla czytelnego kontrastu. Testy Release: 272 z 273 (42/42 Editor i 230/231 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261229004 (RC) — 2026-12-29
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261229004/` (framework-dependent, bez ZIP). Zmiany: w głównej belce zostało tylko logo (44 × 40 DIP), nazwa „Noteix” jest tooltipem; przyciski Cofnij/Ponów przeniesiono na początek sekcji akcji przed folderem i plikami, więc ikony są bliżej lewej krawędzi. Nagłówek menu powtarza kompaktowe logo. Testy Release: 271 z 272 (42/42 Editor i 229/230 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

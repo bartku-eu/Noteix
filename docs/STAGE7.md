@@ -188,3 +188,7 @@ Ujednolicenie rozmiaru ikon do 14 DIP: główna belka (akcje, lupa, kontrolki ok
 ## Build 261229004 (RC) — 2026-12-29
 
 Belka z samym logo (tooltip „Noteix”), Cofnij/Ponów jako pierwsze przyciski sekcji akcji, kompaktowy nagłówek menu z samym logo. Testy Release: 271/272. Build: `artifacts/build-261229004/`.
+
+## Build 261229006 (RC) — 2026-12-29
+
+Interakcja logo: hover w belce pokazuje hamburgera, hover w otwartym menu pokazuje strzałkę wstecz; czytelny kontrast na akcentowym tle. Testy Release: 272/273. Build: `artifacts/build-261229006/`.

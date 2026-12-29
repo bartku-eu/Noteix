@@ -66,6 +66,13 @@
   <Style Selector="Button.appMenu.open /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource CardSurface}"/></Style>
   <Style Selector="Button.appMenu.open TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
   <Style Selector="Button.appMenu:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AppMenuPressed}"/></Style>
+  <Style Selector="Button.appMenu Path.brandBurger"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.appMenu Path.brandBack"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.appMenu:pointerover Image.brandLogo"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.appMenu:pointerover Path.brandBurger"><Setter Property="IsVisible" Value="True"/></Style>
+  <Style Selector="Button.appMenu.open:pointerover Image.brandLogo"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.appMenu.open:pointerover Path.brandBurger"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="Button.appMenu.open:pointerover Path.brandBack"><Setter Property="IsVisible" Value="True"/></Style>
   <Style Selector="Button.appMenu:pressed TextBlock"><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/></Style>
   <!-- The application menu is hosted in the window's overlay layer, so the window's own frame is its
        left edge; a left border here would double the native line. -->
@@ -139,7 +146,11 @@
     <Border Name="TitleBarSeparator" Height="1" VerticalAlignment="Bottom" Background="{DynamicResource Hairline}" IsHitTestVisible="False"/>
     <Grid ColumnDefinitions="Auto,Auto,*,Auto">
      <Button Name="AppMenuButton" Classes="appMenu" Click="ShowEditorMenu" ToolTip.Tip="Noteix" AutomationProperties.Name="Noteix">
-      <Image Source="/Assets/Noteix.png" Width="22" Height="22"/>
+      <Grid Width="22" Height="22">
+       <Image Classes="brandLogo" Source="/Assets/Noteix.png" Width="22" Height="22"/>
+       <Path Classes="brandBurger" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource CardSurface}" StrokeThickness="1.8" Data="M 2.5,4 H 15.5 M 2.5,9 H 15.5 M 2.5,14 H 15.5"/>
+       <Path Classes="brandBack" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource CardSurface}" StrokeThickness="1.8" Data="M 8,3 L 2,9 L 8,15 M 2.5,9 H 16"/>
+      </Grid>
      </Button>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="8,0,0,0">
       <Button Name="TopUndoButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Cofnij" ToolTip.Tip="Cofnij (Ctrl+Z)" AutomationProperties.Name="Cofnij"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.8" Data="M 14.5,5 L 6.5,12 L 14.5,19"/></Button>

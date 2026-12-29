@@ -283,3 +283,10 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Przycisk menu w belce to teraz kwadratowe logo 22 DIP w polu 44 × 40 DIP; nazwa „Noteix” jest dostępna w tooltipie i nazwie dostępności. Ikony akcji zaczynają się ok. 60 DIP od lewej krawędzi zamiast ok. 124 DIP.
 - Kolejność sekcji akcji: **Cofnij, Ponów**, separator, **Otwórz folder, Zapisz, Zapisz jako, Zapisz wszystkie**. Nagłówek menu powtarza logo-only button z tym samym tooltipem.
 - Testy Release: 271/272 (42/42 Editor, 229/230 Core; wyjątek ReadOnly na Linux/root).
+
+## Logo → hamburger / wstecz — build 261229006
+
+- Zamknięta belka: logo Noteix po najechaniu kursorem zmienia się w hamburgera (3 linie) na akcentowym tle przycisku; po zjechaniu wraca logo.
+- Otwarte menu: przycisk logo w nagłówku menu po najechaniu pokazuje strzałkę wstecz (kliknięcie zamyka menu); po zjechaniu wraca logo.
+- Obie ikony hover mają kolor `CardSurface`, zapewniając kontrast na `AppMenuHover` w jasnym i ciemnym motywie.
+- Testy Release: 272/273 (42/42 Editor, 230/231 Core; wyjątek ReadOnly na Linux/root).

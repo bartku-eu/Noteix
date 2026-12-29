@@ -1,5 +1,12 @@
 # Changelog
 
+## Build 261229006 (RC) — 2026-12-29
+
+- **Logo jako menu:** domyślnie widać logo Noteix; po najechaniu w zamkniętej belce zamienia się w hamburgera, a po otwarciu menu przycisk logo w nagłówku menu po najechaniu pokazuje strzałkę wstecz (zamknięcie menu).
+- **Kontrast hover:** hamburger i strzałka wstecz używają koloru `CardSurface` na akcentowym tle `AppMenuHover`, dzięki czemu są czytelne w jasnym i ciemnym motywie.
+
+Testy Release: 272/273 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229006/`.
+
 ## Build 261229004 (RC) — 2026-12-29
 
 - **Główna belka:** usunięto napis „Noteix” — został sam znak logo w kompaktowym przycisku 44 × 40 DIP; nazwa „Noteix” pojawia się jako tooltip po najechaniu na logo. Pozostałe ikony przesunęły się bliżej lewej krawędzi.

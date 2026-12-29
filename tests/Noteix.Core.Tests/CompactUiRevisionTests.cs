@@ -82,6 +82,43 @@ public sealed class CompactUiRevisionTests
             Assert.True(button.TranslatePoint(new Point(button.Bounds.Width, 0), f.Window)!.Value.X <= 360);
     }
 
+    [AvaloniaFact]
+    public void BrandLogoSwapsToHamburgerOnHoverAndToBackArrowInsideOpenMenu()
+    {
+        using var f = new Fixture(); f.Pump();
+        var button = f.Window.FindControl<Button>("AppMenuButton")!;
+        var logo = button.GetVisualDescendants().OfType<Image>().Single();
+        var burger = button.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBurger"));
+        var back = button.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBack"));
+        Assert.True(logo.IsVisible);
+        Assert.False(burger.IsVisible);
+        Assert.False(back.IsVisible);
+        ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", true); f.Pump();
+        Assert.False(logo.IsVisible);
+        Assert.True(burger.IsVisible);
+        Assert.False(back.IsVisible);
+        ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false); f.Pump();
+        Assert.True(logo.IsVisible);
+        Assert.False(burger.IsVisible);
+
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
+        var header = Assert.IsType<Grid>(Assert.IsType<Grid>(panel!.Child).Children[0]);
+        var headerButton = Assert.IsType<Button>(header.Children[0]);
+        var headerLogo = headerButton.GetVisualDescendants().OfType<Image>().Single();
+        var headerBack = headerButton.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBack"));
+        Assert.True(headerLogo.IsVisible);
+        Assert.False(headerBack.IsVisible);
+        var centre = headerButton.TranslatePoint(new Point(headerButton.Bounds.Width / 2, headerButton.Bounds.Height / 2), f.Window)!.Value;
+        f.Window.MouseMove(centre); f.Pump();
+        Assert.False(headerLogo.IsVisible);
+        Assert.True(headerBack.IsVisible);
+        f.Window.MouseMove(new Point(300, 300)); f.Pump();
+        Assert.True(headerLogo.IsVisible);
+        Assert.False(headerBack.IsVisible);
+        OpenMenuOf(f.Window)?.Close(); f.Pump();
+    }
+
     [AvaloniaFact] public void ApplicationButtonPaintsOnlyOnHoverAndWhenOpen()
     {
         using var f = new Fixture(); f.Pump();

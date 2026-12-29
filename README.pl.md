@@ -83,7 +83,7 @@ Wymagany .NET 10 SDK. Uruchomienie ze źródeł: `dotnet run --project src/Notei
 dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC
 ```
 
-Testy: **271/272** przechodzi na Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (root ignoruje atrybut). Pełna weryfikacja Windows 11 / Surface Go 2 / 150% pozostaje po stronie użytkownika. Dane sesji: `%LOCALAPPDATA%/Noteix/sessions` (zapis atomowy, SHA-256, `.bak`; kopie nie są szyfrowane, limit 64 MB).
+Testy: **272/273** przechodzi na Linux; jedyny wyjątek to `ReadOnlyFileIsNotModified` (root ignoruje atrybut). Pełna weryfikacja Windows 11 / Surface Go 2 / 150% pozostaje po stronie użytkownika. Dane sesji: `%LOCALAPPDATA%/Noteix/sessions` (zapis atomowy, SHA-256, `.bak`; kopie nie są szyfrowane, limit 64 MB).
 
 ## Ograniczenia
 
