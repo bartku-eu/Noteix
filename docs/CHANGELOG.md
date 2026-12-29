@@ -1,5 +1,13 @@
 # Changelog
 
+## Build 261229001 (RC) — 2026-12-29
+
+- **Karty:** padding treści przeniesiono z `ListBoxItem` do szablonu karty; tło aktywnej karty i 3-DIP podkreślenie kończą się dokładnie na prawej ramce, bez wystającego paska. Nowy `TabHeaderPanel` układa `+` bezpośrednio za ostatnią kartą, a przy przepełnieniu za widocznym fragmentem przewijanej listy.
+- **Belka:** „Zapisz jako” używa tej samej dyskietki co „Zapisz”, z małym akcentowym znacznikiem w prawym dolnym rogu; Cofnij/Ponów mają klasyczne, symetryczne `<` i `>`.
+- **Podział dokumentów:** czytelniejsze ikony ramki z linią podziału pionowego/poziomego, większe odstępy, separator przed porównywaniem oraz podświetlenie aktywnego trybu (`SelectionSurface` + `AccentInk`).
+
+Testy Release: 269/270 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229001/`.
+
 ## Build 261228001 (RC) — 2026-12-28
 
 Nowy design i model pracy:

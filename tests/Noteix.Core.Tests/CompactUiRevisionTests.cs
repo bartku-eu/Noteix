@@ -98,7 +98,7 @@ public sealed class CompactUiRevisionTests
         var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
         Assert.True(buttons.Length >= 8);
         Assert.All(buttons, button => Assert.Equal(38, button.Bounds.Height));
-        var icons = buttons.SelectMany(b => b.GetVisualDescendants().OfType<ShapePath>()).ToArray();
+        var icons = buttons.SelectMany(b => b.GetVisualDescendants().OfType<ShapePath>()).Where(p => p.Width >= 14).ToArray();
         Assert.NotEmpty(icons);
         Assert.All(icons, icon => Assert.InRange(icon.Width, 14, 20));
     }
@@ -234,7 +234,7 @@ public sealed class CompactUiRevisionTests
         Assert.True(buttons.Length >= 8);
         foreach (var button in buttons)
         {
-            var icon = button.GetVisualDescendants().OfType<ShapePath>().Single();
+            var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
             var centre = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value;
             Assert.InRange(Math.Abs(centre.Y - button.Bounds.Height / 2), 0, 1.5);
             Assert.InRange(Math.Abs(centre.X - button.Bounds.Width / 2), 0, 1.5);

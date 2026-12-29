@@ -1,3 +1,7 @@
+# Aktualizacja Build 261229001 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229001/` (framework-dependent, bez ZIP). Zmiany: karta i jej prawa ramka mają wspólną krawędź (padding przeniesiony do szablonu karty), `+` znajduje się bezpośrednio za ostatnią kartą lub widocznym fragmentem przewijanej listy, „Zapisz jako” ma dyskietkę identyczną jak „Zapisz” z akcentowym znacznikiem, Cofnij/Ponów używają klasycznych `<`/`>`, a przyciski podziału mają czytelniejsze ramki, większe odstępy, separator i podświetlenie aktywnego trybu. Testy Release: 269 z 270 (42/42 Editor i 227/228 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261228001 (RC) — 2026-12-28
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261228001/` (framework-dependent, bez ZIP). Zmiany: nowa belka okna i wyszukiwarka po prawej (`Ctrl+K`), kwadratowe karty nad edytorem, model folder=projekt z kartami plików projektu, przełącznikiem projektów i trybem „Bez projektu” bez sidebara. Testy Release: 267 z 268 (wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

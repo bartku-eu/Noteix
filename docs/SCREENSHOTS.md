@@ -1,6 +1,6 @@
 # Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261228001**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261229001**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
 
 Aplikacja nie używa akrylu, blur, mica ani glass; powierzchnie są w pełni nieprzezroczyste. Nowa belka okna zawiera akcje plikowe i wyszukiwarkę po prawej; karty są kwadratowe i stykają się krawędziami, a sidebar projektu ma przełącznik projektów. Menu główne zaczyna się w lewym górnym narożniku okna i nachodzi na belkę.
 
@@ -52,6 +52,6 @@ Krzyżyk karty: hover powiększa glif i pogrubia kreskę, bez tła.
 
 ![Krzyżyk karty w stanie hover](screenshots/12-tab-close-hover.png)
 
-Karty stykają się bez szczeliny; hover nie odsłania paska belki.
+Karty stykają się bez szczeliny, a tło i prawa ramka karty kończą się w tym samym miejscu; przycisk `+` stoi bezpośrednio za ostatnią kartą, a hover nie odsłania paska belki.
 
 ![Sąsiednie karty bez szczeliny](screenshots/13-adjacent-tabs.png)

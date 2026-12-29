@@ -11,7 +11,7 @@
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
 - **Target users:** Użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%) potrzebujący szybkiego edytora tekstu.
 - **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (bartku-eu).
-- **Starting phase / Build ID:** RC / Build `261228001` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
+- **Starting phase / Build ID:** RC / Build `261229001` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
 - **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (nowy zestaw „N”; źródła w `icons/`, odświeżone 2026-12-27).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.
 
@@ -141,7 +141,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | `icons/` | paczka źródłowa nowych ikon Noteix: source 2048, PNG 16–1024, ICO pojedyncze i zbiorczy |
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
-| `artifacts/build-261228001/` | standardowy build RC (ignorowany w Git) |
+| `artifacts/build-261229001/` | standardowy build RC (ignorowany w Git) |
 | `build-state.json` | stan licznika Build ID (trackowany w Git) |
 
 ## 12. Development stages
@@ -149,14 +149,14 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | RC Build 261228001, dokumentacja, zrzuty | 267/268 testów, walidacja Windows/Surface Go 2 |
+| 7 | RC | Kandydat produkcyjny | RC Build 261229001, dokumentacja, zrzuty | 269/270 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria
 
 ### Application-wide
 - [ ] Build Release bez błędów/ostrzeżeń
-- [ ] Testy 267/268 (wyjątek ReadOnly na Linux/root; na Windows komplet)
+- [ ] Testy 269/270 (wyjątek ReadOnly na Linux/root; na Windows komplet)
 - [ ] Zrzuty headless bez clippingu i z poprawnymi motywami
 
 ### Functional

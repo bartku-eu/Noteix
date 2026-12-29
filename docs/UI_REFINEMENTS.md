@@ -257,3 +257,10 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Model folder=projekt: `OpenTabs`/`ActiveTab` w projekcie, `LooseWorkspaces` dla plików bez projektu, przełącznik projektów w sidebarze, otwieranie plików spoza projektu i nowych kart w projekcie; pojedynczy plik bez sidebara.
 - Testy Release: 267/268 (wyjątek ReadOnly na Linux/root).
 
+## Ramka karty, `+` przy kartach, ikony belki i podział — build 261229001
+
+- Karty: `ListBoxItem` nie ma już poziomego paddingu; `Padding="10,0,3,0"` jest w wewnętrznym `Border` karty razem z prawą ramką `Hairline`. Tło zaznaczenia, podkreślenie `AccentInk` i ramka kończą się na tej samej krawędzi 200 DIP.
+- Pasek kart: `TabHeaderPanel` układa listę kart i przycisk `+`; przy małej liczbie kart `+` stoi bezpośrednio za ostatnią kartą, a przy przepełnieniu za widocznym obszarem listy, która nadal przewija się poziomo.
+- Belka: „Zapisz jako” ma dyskietkę o identycznej geometrii i rozmiarze jak „Zapisz” oraz mały akcentowy znacznik w prawym dolnym rogu; Cofnij/Ponów to klasyczne chevrony `<` i `>`.
+- Podział: ikony podziału pionowego i poziomego to zaokrąglone ramki z wyraźną linią podziału; większe odstępy, separator przed porównywaniem i aktywny stan `split-active` (`SelectionSurface` + `AccentInk`).
+- Testy Release: 269/270 (42/42 Editor, 227/228 Core; wyjątek ReadOnly na Linux/root).

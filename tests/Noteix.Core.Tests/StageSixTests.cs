@@ -173,7 +173,7 @@ public sealed class StageSixTests
         Assert.InRange(Math.Abs(a - b), 0, 1);
         foreach (var button in f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")))
         {
-            var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+            var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First(p => p.Width >= 14);
             var center = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value.Y;
             Assert.InRange(Math.Abs(center - button.Bounds.Height / 2), 0, 1);
         }

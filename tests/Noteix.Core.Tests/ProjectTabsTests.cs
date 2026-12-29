@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Noteix.Core;
 using Noteix.Desktop.ViewModels;
+using Noteix.Editor;
 using Noteix.Desktop.Views;
 namespace Noteix.Core.Tests;
 
@@ -111,5 +112,52 @@ public sealed class ProjectTabsTests
         f.Window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
         f.Window.KeyReleaseQwerty(PhysicalKey.K, RawInputModifiers.Control); f.Pump();
         Assert.True(panel.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task TabCardBorderEndsAtTheTabRightEdgeAndPlusFollowsLastTab()
+    {
+        using var f = new Fixture();
+        await f.Window.OpenPathAsync(f.F("luźny.txt"));
+        await f.Window.OpenPathAsync(Path.Combine(f.DirA, "a1.txt")); f.Pump();
+        var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
+        var items = list.GetRealizedContainers().OfType<ListBoxItem>().OrderBy(i => i.TranslatePoint(default, f.Window)!.Value.X).ToArray();
+        Assert.Equal(2, items.Length);
+        var card = items[0].GetVisualDescendants().OfType<Border>().First(b => b.BorderThickness == new Thickness(0, 0, 1, 0) && b.Bounds.Height >= 39);
+        Assert.Equal(200, items[0].Bounds.Width, 1);
+        Assert.Equal(items[0].Bounds.Width, card.Bounds.Width, 1);
+        Assert.Equal(new Thickness(10, 0, 3, 0), card.Padding);
+        var lastRight = items[1].TranslatePoint(new Point(items[1].Bounds.Width, 0), f.Window)!.Value.X;
+        var plus = f.Window.FindControl<Button>("AddTabButton")!;
+        var plusLeft = plus.TranslatePoint(default, f.Window)!.Value.X;
+        Assert.InRange(plusLeft - lastRight, -1, 1);
+
+        for (var i = 0; i < 8; i++) f.VM.OpenDocument(new DocumentBuffer());
+        f.Window.Width = 900; f.Pump();
+        var activeList = f.Window.FindControl<ListBox>("WorkspaceList")!;
+        var listRight = activeList.TranslatePoint(new Point(activeList.Bounds.Width, 0), f.Window)!.Value.X;
+        plusLeft = plus.TranslatePoint(default, f.Window)!.Value.X;
+        Assert.InRange(plusLeft - listRight, -1, 1);
+        Assert.True(plusLeft + plus.Bounds.Width <= f.Window.ClientSize.Width);
+        var split = f.Window.FindControl<Button>("SplitVerticalButton")!;
+        var splitLeft = split.TranslatePoint(default, f.Window)!.Value.X;
+        Assert.True(plusLeft + plus.Bounds.Width <= splitLeft);
+    }
+
+    [AvaloniaFact]
+    public void SplitButtonsExposeDistinctIconsAndActiveState()
+    {
+        using var f = new Fixture(); f.Window.Width = 1280; f.Pump();
+        var vertical = f.Window.FindControl<Button>("SplitVerticalButton")!;
+        var horizontal = f.Window.FindControl<Button>("SplitHorizontalButton")!;
+        var v = Assert.IsType<Avalonia.Controls.Shapes.Path>(vertical.Content);
+        var h = Assert.IsType<Avalonia.Controls.Shapes.Path>(horizontal.Content);
+        Assert.NotEqual(v.Data, h.Data);
+        vertical.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.Contains("split-active", vertical.Classes);
+        Assert.DoesNotContain("split-active", horizontal.Classes);
+        horizontal.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.Contains("split-active", horizontal.Classes);
+        Assert.DoesNotContain("split-active", vertical.Classes);
     }
 }

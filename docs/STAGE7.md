@@ -172,3 +172,7 @@ Dopracowanie ikon #7 (Save As), #13 (nożyczki), #15/#16 (strzałki), #38 (HTML)
 ## Build 261228001 (RC) — 2026-12-28
 
 Nowy design: belka okna z akcjami i wyszukiwarką po prawej (`Ctrl+K`), kwadratowe karty nad edytorem, sidebar projektu z przełącznikiem projektów, karty plików projektu (w tym pliki spoza projektu i nowe karty), tryb „Bez projektu” bez sidebara. Testy Release: 267/268. Build: `artifacts/build-261228001/`.
+
+## Build 261229001 (RC) — 2026-12-29
+
+Dopracowanie kart i belki: tło karty kończy się równo z prawą ramką, `+` stoi bezpośrednio za ostatnią kartą (także przy przewijaniu), „Zapisz jako” ma dyskietkę jak „Zapisz” z akcentem, Cofnij/Ponów mają klasyczne `<`/`>`, a przyciski podziału są czytelniejsze i pokazują aktywny tryb. Testy Release: 269/270. Build: `artifacts/build-261229001/`.

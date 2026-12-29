@@ -60,6 +60,8 @@ public partial class MainWindow
         var workspace = splitWorkspace;
         ApplySplitOrientation(workspace);
         UnifiedStatus.Content = workspace?.RightActive == true ? rightStatus : leftStatus;
+        SplitVerticalButton.Classes.Set("split-active", workspace is { IsSplit: true, SplitOrientation: SplitOrientation.Vertical });
+        SplitHorizontalButton.Classes.Set("split-active", workspace is { IsSplit: true, SplitOrientation: SplitOrientation.Horizontal });
         LeftHeader.BorderBrush = workspace?.RightActive != true ? Brushes.DodgerBlue : Brushes.Transparent;
         RightHeader.BorderBrush = workspace?.RightActive == true ? Brushes.DodgerBlue : Brushes.Transparent;
     }
