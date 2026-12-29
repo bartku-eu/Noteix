@@ -277,3 +277,9 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Kontrolki okna powiększono delikatnie z 12 do 14 DIP, a lewe ikony i lupę zmniejszono z 20 do 14 DIP. Margines ikon w belce 48 DIP wynosi 17 DIP góra/dół, a w pasku kart 40 DIP — 13 DIP góra/dół.
 - Pasek porównywania ma wektorowe strzałki poprzedniej/następnej różnicy i krzyżyk 14 DIP; ikony menu i dialogów również mają 14 DIP.
 - Testy Release: 270/271 (42/42 Editor, 228/229 Core; wyjątek ReadOnly na Linux/root).
+
+## Logo bez nazwy, Cofnij/Ponów na początku akcji — build 261229004
+
+- Przycisk menu w belce to teraz kwadratowe logo 22 DIP w polu 44 × 40 DIP; nazwa „Noteix” jest dostępna w tooltipie i nazwie dostępności. Ikony akcji zaczynają się ok. 60 DIP od lewej krawędzi zamiast ok. 124 DIP.
+- Kolejność sekcji akcji: **Cofnij, Ponów**, separator, **Otwórz folder, Zapisz, Zapisz jako, Zapisz wszystkie**. Nagłówek menu powtarza logo-only button z tym samym tooltipem.
+- Testy Release: 271/272 (42/42 Editor, 229/230 Core; wyjątek ReadOnly na Linux/root).

@@ -184,3 +184,7 @@ Wyrównanie ikon głównej belki i paska kart: wspólne pola 20 DIP (belka) i 16
 ## Build 261229003 (RC) — 2026-12-29
 
 Ujednolicenie rozmiaru ikon do 14 DIP: główna belka (akcje, lupa, kontrolki okna), pasek kart i porównywanie, w tym wektorowe strzałki/krzyżyk paska porównywania oraz ikony menu i dialogów. Testy Release: 270/271. Build: `artifacts/build-261229003/`.
+
+## Build 261229004 (RC) — 2026-12-29
+
+Belka z samym logo (tooltip „Noteix”), Cofnij/Ponów jako pierwsze przyciski sekcji akcji, kompaktowy nagłówek menu z samym logo. Testy Release: 271/272. Build: `artifacts/build-261229004/`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## Build 261229004 (RC) — 2026-12-29
+
+- **Główna belka:** usunięto napis „Noteix” — został sam znak logo w kompaktowym przycisku 44 × 40 DIP; nazwa „Noteix” pojawia się jako tooltip po najechaniu na logo. Pozostałe ikony przesunęły się bliżej lewej krawędzi.
+- **Kolejność akcji:** Cofnij/Ponów są teraz pierwszymi przyciskami w sekcji akcji (przed separatorem i akcjami plikowymi: folder, zapisz, zapisz jako, zapisz wszystkie).
+- **Menu:** nagłówek menu również używa samego logo z tooltipem „Noteix”, zachowując zgodność z przyciskiem belki.
+
+Testy Release: 271/272 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229004/`.
+
 ## Build 261229003 (RC) — 2026-12-29
 
 - **Spójny rozmiar ikon:** wszystkie ikony akcji w głównej belce, lupa, kontrolki minimalizuj/maksymalizuj/zamknij, przyciski paska kart, ikona pliku na karcie oraz ikony porównywania mają wspólne pole 14 × 14 DIP.

@@ -1,3 +1,7 @@
+# Aktualizacja Build 261229004 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229004/` (framework-dependent, bez ZIP). Zmiany: w głównej belce zostało tylko logo (44 × 40 DIP), nazwa „Noteix” jest tooltipem; przyciski Cofnij/Ponów przeniesiono na początek sekcji akcji przed folderem i plikami, więc ikony są bliżej lewej krawędzi. Nagłówek menu powtarza kompaktowe logo. Testy Release: 271 z 272 (42/42 Editor i 229/230 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261229003 (RC) — 2026-12-29
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261229003/` (framework-dependent, bez ZIP). Zmiany: wszystkie ikony akcji w głównej belce, lupa, kontrolki okna, przyciski paska kart oraz ikony porównywania mają spójny rozmiar 14 × 14 DIP; kontrolki okna powiększono delikatnie z 12 do 14 DIP, a pasek porównywania dostał wektorowe strzałki i krzyżyk 14 DIP. Testy Release: 270 z 271 (42/42 Editor i 228/229 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

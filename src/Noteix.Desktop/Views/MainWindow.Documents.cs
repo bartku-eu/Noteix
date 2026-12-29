@@ -331,18 +331,9 @@ public partial class MainWindow
         // The header matches the title bar strip (36 DIP, TabSurface), so its app button is at the
         // same position and has the same hover/pressed look as the title bar button behind the menu.
         var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 48 };
-        var brand = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        brand.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 22, Height = 22 });
-        var brandLabel = new TextBlock { Text = "Noteix", FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 14, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        brand.Children.Add(brandLabel);
+        var brand = new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 22, Height = 22, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         var appButton = new Button { Classes = { "appMenu" }, Content = brand };
-        ToolTip.SetTip(appButton, "Menu Noteix"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Menu Noteix");
-        // The header lives in the overlay layer, where the window's descendant style for the hover label
-        // does not reach; paint the same accent hover directly so both brand buttons look identical.
-        var brandInk = (Avalonia.Media.IBrush)resources["Ink"]!;
-        var brandHoverInk = (Avalonia.Media.IBrush)resources["CardSurface"]!;
-        appButton.PointerEntered += (_, _) => brandLabel.Foreground = brandHoverInk;
-        appButton.PointerExited += (_, _) => brandLabel.Foreground = brandInk;
+        ToolTip.SetTip(appButton, "Noteix"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Noteix");
         appButton.Click += (_, _) => CloseAppMenu();
         Button Quick(string glyph, string tip, Action action)
         {
