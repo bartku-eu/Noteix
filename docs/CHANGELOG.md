@@ -1,5 +1,12 @@
 # Changelog
 
+## Build 261229009 (RC) — 2026-12-29
+
+- **Hover logo:** w zamkniętej belce hamburger jest samą niebieską ikoną bez wypełnienia tła, obramowania i efektu pressed.
+- **Zamknięcie menu:** w nagłówku otwartego menu strzałkę wstecz zastąpił klikalny przycisk **X + „Zamknij menu”** — zarówno krzyżyk, jak i napis są częścią jednego obszaru kliknięcia. Hover nie zmienia tła; dodaje tylko delikatny cień ikonie i tekstowi.
+
+Testy Release: 272/273 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229009/`.
+
 ## Build 261229006 (RC) — 2026-12-29
 
 - **Logo jako menu:** domyślnie widać logo Noteix; po najechaniu w zamkniętej belce zamienia się w hamburgera, a po otwarciu menu przycisk logo w nagłówku menu po najechaniu pokazuje strzałkę wstecz (zamknięcie menu).

@@ -83,20 +83,20 @@ public sealed class CompactUiRevisionTests
     }
 
     [AvaloniaFact]
-    public void BrandLogoSwapsToHamburgerOnHoverAndToBackArrowInsideOpenMenu()
+    public void BrandLogoSwapsToHamburgerOnHoverAndOpenMenuShowsClickableCloseAction()
     {
         using var f = new Fixture(); f.Pump();
         var button = f.Window.FindControl<Button>("AppMenuButton")!;
         var logo = button.GetVisualDescendants().OfType<Image>().Single();
         var burger = button.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBurger"));
-        var back = button.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBack"));
         Assert.True(logo.IsVisible);
         Assert.False(burger.IsVisible);
-        Assert.False(back.IsVisible);
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", true); f.Pump();
         Assert.False(logo.IsVisible);
         Assert.True(burger.IsVisible);
-        Assert.False(back.IsVisible);
+        var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
+        var accent = ((SolidColorBrush)light["AccentInk"]!).Color;
+        Assert.Equal(accent, ((SolidColorBrush)burger.Stroke!).Color);
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false); f.Pump();
         Assert.True(logo.IsVisible);
         Assert.False(burger.IsVisible);
@@ -105,18 +105,28 @@ public sealed class CompactUiRevisionTests
         var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
         var header = Assert.IsType<Grid>(Assert.IsType<Grid>(panel!.Child).Children[0]);
         var headerButton = Assert.IsType<Button>(header.Children[0]);
-        var headerLogo = headerButton.GetVisualDescendants().OfType<Image>().Single();
-        var headerBack = headerButton.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBack"));
-        Assert.True(headerLogo.IsVisible);
-        Assert.False(headerBack.IsVisible);
+        Assert.Contains("appMenuClose", headerButton.Classes);
+        Assert.Equal("Zamknij menu", ToolTip.GetTip(headerButton) as string);
+        var glyph = headerButton.GetVisualDescendants().OfType<ShapePath>().Single();
+        var label = headerButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Zamknij menu");
+        Assert.Equal(accent, ((SolidColorBrush)glyph.Stroke!).Color);
+        Assert.Equal(accent, ((SolidColorBrush)label.Foreground!).Color);
+        Assert.True(glyph.Bounds.Width > 0 && label.Bounds.Width > 0);
+        var presenter = headerButton.GetVisualDescendants().OfType<ContentPresenter>().First();
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
         var centre = headerButton.TranslatePoint(new Point(headerButton.Bounds.Width / 2, headerButton.Bounds.Height / 2), f.Window)!.Value;
         f.Window.MouseMove(centre); f.Pump();
-        Assert.False(headerLogo.IsVisible);
-        Assert.True(headerBack.IsVisible);
+        Assert.True(headerButton.IsPointerOver);
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
+        Assert.NotNull(glyph.Effect);
+        Assert.NotNull(label.Effect);
+        Assert.IsType<Avalonia.Media.DropShadowEffect>(glyph.Effect);
+        Assert.IsType<Avalonia.Media.DropShadowEffect>(label.Effect);
         f.Window.MouseMove(new Point(300, 300)); f.Pump();
-        Assert.True(headerLogo.IsVisible);
-        Assert.False(headerBack.IsVisible);
-        OpenMenuOf(f.Window)?.Close(); f.Pump();
+        Assert.Null(glyph.Effect);
+        Assert.Null(label.Effect);
+        headerButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.Null(OpenMenuOf(f.Window));
     }
 
     [AvaloniaFact] public void ApplicationButtonPaintsOnlyOnHoverAndWhenOpen()
@@ -126,13 +136,16 @@ public sealed class CompactUiRevisionTests
         var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
         var presenter = button.GetVisualDescendants().OfType<ContentPresenter>().First();
         Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
-        // Hovering the logo reveals the rounded accent fill; the name is only a tooltip.
+        // Hovering only swaps the logo to a blue hamburger; there is no hover fill.
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", true);
         f.Pump();
-        var hover = ((SolidColorBrush)light["AppMenuHover"]!).Color;
-        Assert.Equal(hover, ((ISolidColorBrush)presenter.Background!).Color);
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
         Assert.Empty(button.GetVisualDescendants().OfType<TextBlock>());
         Assert.Equal("Noteix", ToolTip.GetTip(button) as string);
+        var accent = ((SolidColorBrush)light["AccentInk"]!).Color;
+        var burger = button.GetVisualDescendants().OfType<ShapePath>().Single(p => p.Classes.Contains("brandBurger"));
+        Assert.True(burger.IsVisible);
+        Assert.Equal(accent, ((SolidColorBrush)burger.Stroke!).Color);
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false);
         f.Pump();
         Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
@@ -350,7 +363,8 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(new Thickness(14, 0, 8, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
     }
 
-    [AvaloniaFact] public void MenuHeaderRepeatsTheTitleBarBrandButtonExactly()
+    [AvaloniaFact]
+    public void MenuHeaderCloseControlAddsOnlyASoftShadowOnHover()
     {
         using var f = new Fixture(); f.Pump();
         var titleButton = f.Window.FindControl<Button>("AppMenuButton")!;
@@ -364,29 +378,22 @@ public sealed class CompactUiRevisionTests
         var tabSurface = ((SolidColorBrush)light["TabSurface"]!).Color;
         Assert.Equal(tabSurface, ((SolidColorBrush)header.Background!).Color);
         var headerButton = Assert.IsType<Button>(header.Children[0]);
-        Assert.Contains("appMenu", headerButton.Classes);
-        Assert.Equal(44, headerButton.Width);
+        Assert.Contains("appMenuClose", headerButton.Classes);
         Assert.Equal(40, headerButton.Bounds.Height);
-        Assert.Equal(titleButton.Bounds.Size, headerButton.Bounds.Size);
-        Assert.Equal(titleButton.TranslatePoint(default, f.Window), headerButton.TranslatePoint(default, f.Window));
-        Assert.Equal(titleButton.Padding, headerButton.Padding);
-        Assert.Equal(titleButton.Margin, headerButton.Margin);
-        Assert.Equal(titleButton.CornerRadius, headerButton.CornerRadius);
-        Assert.Equal(22, headerButton.GetVisualDescendants().OfType<Image>().Single().Width);
-        Assert.Empty(headerButton.GetVisualDescendants().OfType<TextBlock>());
-        Assert.Equal("Noteix", ToolTip.GetTip(headerButton) as string);
-        Assert.Equal(ToolTip.GetTip(titleButton) as string, ToolTip.GetTip(headerButton) as string);
-        // Hover paints the same accent fill as the title bar button, not SoftHover/Ink.
-        var headerPresenter = headerButton.GetVisualDescendants().OfType<ContentPresenter>().First();
-        var hover = ((SolidColorBrush)light["AppMenuHover"]!).Color;
+        Assert.Equal(new Thickness(0), headerButton.BorderThickness);
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)headerButton.Background!).Color);
+        Assert.Single(headerButton.GetVisualDescendants().OfType<ShapePath>());
+        Assert.Equal("Zamknij menu", Assert.Single(headerButton.GetVisualDescendants().OfType<TextBlock>()).Text);
+        var presenter = headerButton.GetVisualDescendants().OfType<ContentPresenter>().First();
         var centre = headerButton.TranslatePoint(new Point(headerButton.Bounds.Width / 2, headerButton.Bounds.Height / 2), f.Window)!.Value;
         f.Window.MouseMove(centre); f.Pump();
         Assert.True(headerButton.IsPointerOver);
-        Assert.Equal(hover, ((ISolidColorBrush)headerPresenter.Background!).Color);
-        // The header button never takes the open state while the menu is open; it is a close button.
-        Assert.DoesNotContain("open", headerButton.Classes);
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)presenter.Background!).Color);
+        Assert.NotNull(headerButton.GetVisualDescendants().OfType<ShapePath>().Single().Effect);
+        Assert.NotNull(headerButton.GetVisualDescendants().OfType<TextBlock>().Single().Effect);
         f.Window.MouseMove(new Point(300, 300)); f.Pump();
-        // The header brand is a close toggle and can be opened again immediately.
+        Assert.Null(headerButton.GetVisualDescendants().OfType<ShapePath>().Single().Effect);
+        Assert.Null(headerButton.GetVisualDescendants().OfType<TextBlock>().Single().Effect);
         headerButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
         Assert.Null(OpenMenuOf(f.Window));
         titleButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();

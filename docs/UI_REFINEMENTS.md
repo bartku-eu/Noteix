@@ -290,3 +290,9 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Otwarte menu: przycisk logo w nagłówku menu po najechaniu pokazuje strzałkę wstecz (kliknięcie zamyka menu); po zjechaniu wraca logo.
 - Obie ikony hover mają kolor `CardSurface`, zapewniając kontrast na `AppMenuHover` w jasnym i ciemnym motywie.
 - Testy Release: 272/273 (42/42 Editor, 230/231 Core; wyjątek ReadOnly na Linux/root).
+
+## Hover logo bez tła i X „Zamknij menu” — build 261229009
+
+- Zamknięta belka: hover logo pokazuje wyłącznie niebieski hamburger (`AccentInk`) na przezroczystym tle; brak akcentowego wypełnienia, obramowania i efektu pressed.
+- Otwarte menu: w nagłówku jest przycisk `X` + „Zamknij menu” (jeden `Button`, więc X i napis są klikalne); tło pozostaje przezroczyste również na hover, a jedynym efektem jest lekki cień (`DropShadowEffect`) na ikonie i tekście.
+- Testy Release: 272/273 (42/42 Editor, 230/231 Core; wyjątek ReadOnly na Linux/root).

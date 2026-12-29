@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261229004</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
+  Status: <strong>RC</strong> · Build <strong>261229009</strong> · Windows 11 x64 (desktop + Surface Go 2 przy 150%)
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261229004**. Pełna galeria: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261229009**. Pełna galeria: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Strona startowa | Edytor z kartami |
 | :---: | :---: |
@@ -73,7 +73,7 @@ Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261229004**. P
 | UI | Avalonia 11.3.22, AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm |
 | Kolorowanie | TextMateSharp |
 | Platforma | Windows 11 x64 desktop + Surface Go 2 (150%); Linux planowany po RTM |
-| Build | `YYMMDDNNN` Build ID w `build-state.json`; obecnie `RC · Build 261229004` |
+| Build | `YYMMDDNNN` Build ID w `build-state.json`; obecnie `RC · Build 261229009` |
 
 ## Uruchomienie
 

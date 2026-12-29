@@ -61,18 +61,20 @@
   <Style Selector="ContextMenu.appMenuFlyout MenuItem.menuSection"><Setter Property="IsEnabled" Value="False"/><Setter Property="Focusable" Value="False"/><Setter Property="IsHitTestVisible" Value="False"/><Setter Property="Foreground" Value="{DynamicResource MutedInk}"/><Setter Property="FontSize" Value="9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="MinHeight" Value="24"/><Setter Property="Height" Value="24"/><Setter Property="Padding" Value="10,0"/></Style>
   <Style Selector="ContextMenu.appMenuFlyout MenuItem.menuSection /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="Transparent"/><Setter Property="Margin" Value="2,4,2,0"/><Setter Property="Padding" Value="10,0"/></Style>
   <Style Selector="Button.appMenu"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Width" Value="44"/><Setter Property="MinWidth" Value="44"/><Setter Property="Height" Value="40"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="6,0,2,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
-  <Style Selector="Button.appMenu:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AppMenuHover}"/></Style>
+  <Style Selector="Button.appMenu:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button.appMenu:pointerover TextBlock"><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/></Style>
   <Style Selector="Button.appMenu.open /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource CardSurface}"/></Style>
   <Style Selector="Button.appMenu.open TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
-  <Style Selector="Button.appMenu:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AppMenuPressed}"/></Style>
+  <Style Selector="Button.appMenu:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.appMenuClose"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Height" Value="40"/><Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="8,0,10,0"/><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.appMenuClose:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.appMenuClose:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button.appMenu Path.brandBurger"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Button.appMenu Path.brandBack"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Button.appMenu:pointerover Image.brandLogo"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Button.appMenu:pointerover Path.brandBurger"><Setter Property="IsVisible" Value="True"/></Style>
   <Style Selector="Button.appMenu.open:pointerover Image.brandLogo"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Button.appMenu.open:pointerover Path.brandBurger"><Setter Property="IsVisible" Value="False"/></Style>
-  <Style Selector="Button.appMenu.open:pointerover Path.brandBack"><Setter Property="IsVisible" Value="True"/></Style>
   <Style Selector="Button.appMenu:pressed TextBlock"><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/></Style>
   <!-- The application menu is hosted in the window's overlay layer, so the window's own frame is its
        left edge; a left border here would double the native line. -->
@@ -148,8 +150,7 @@
      <Button Name="AppMenuButton" Classes="appMenu" Click="ShowEditorMenu" ToolTip.Tip="Noteix" AutomationProperties.Name="Noteix">
       <Grid Width="22" Height="22">
        <Image Classes="brandLogo" Source="/Assets/Noteix.png" Width="22" Height="22"/>
-       <Path Classes="brandBurger" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource CardSurface}" StrokeThickness="1.8" Data="M 2.5,4 H 15.5 M 2.5,9 H 15.5 M 2.5,14 H 15.5"/>
-       <Path Classes="brandBack" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource CardSurface}" StrokeThickness="1.8" Data="M 8,3 L 2,9 L 8,15 M 2.5,9 H 16"/>
+       <Path Classes="brandBurger" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" StrokeThickness="1.8" Data="M 2.5,4 H 15.5 M 2.5,9 H 15.5 M 2.5,14 H 15.5"/>
       </Grid>
      </Button>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="8,0,0,0">

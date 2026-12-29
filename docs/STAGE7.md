@@ -192,3 +192,7 @@ Belka z samym logo (tooltip „Noteix”), Cofnij/Ponów jako pierwsze przyciski
 ## Build 261229006 (RC) — 2026-12-29
 
 Interakcja logo: hover w belce pokazuje hamburgera, hover w otwartym menu pokazuje strzałkę wstecz; czytelny kontrast na akcentowym tle. Testy Release: 272/273. Build: `artifacts/build-261229006/`.
+
+## Build 261229009 (RC) — 2026-12-29
+
+Hover logo: sam niebieski hamburger bez tła i obramowania. Otwarte menu: klikalny przycisk X + „Zamknij menu” z lekkim cieniem na ikonie i tekście zamiast tła hover. Testy Release: 272/273. Build: `artifacts/build-261229009/`.

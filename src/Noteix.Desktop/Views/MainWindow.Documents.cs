@@ -328,26 +328,42 @@ public partial class MainWindow
     {
         var resources = (ResourceDictionary)Resources.ThemeDictionaries[ActualThemeVariant]!;
         var iconBrush = (Avalonia.Media.IBrush)resources["IconInk"]!;
-        // The header matches the title bar strip (36 DIP, TabSurface), so its app button is at the
-        // same position and has the same hover/pressed look as the title bar button behind the menu.
+        // The menu header uses a plain text close action: the X and the label share one hit area,
+        // with no hover fill; hovering only adds a soft shadow to the glyph and the text.
         var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 48 };
-        var logo = new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 22, Height = 22, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        var brandIconBrush = (Avalonia.Media.IBrush)resources["CardSurface"]!;
-        var back = new Avalonia.Controls.Shapes.Path
+        var accentBrush = (Avalonia.Media.IBrush)resources["AccentInk"]!;
+        var closeGlyph = new Avalonia.Controls.Shapes.Path
         {
-            Classes = { "brandBack" },
-            Data = Avalonia.Media.Geometry.Parse("M 8,3 L 2,9 L 8,15 M 2.5,9 H 16"),
-            Width = 18, Height = 18, Stretch = Avalonia.Media.Stretch.Uniform,
-            Stroke = brandIconBrush, StrokeThickness = 1.8,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            IsVisible = false
+            Classes = { "menuCloseGlyph" },
+            Data = Avalonia.Media.Geometry.Parse("M 2,2 Q 7,7 12,12 M 12,2 Q 7,7 2,12"),
+            Width = 14, Height = 14, Stretch = Avalonia.Media.Stretch.Uniform,
+            Stroke = accentBrush, StrokeThickness = 1.8,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
-        var brand = new Grid { Width = 22, Height = 22, Children = { logo, back } };
-        var appButton = new Button { Classes = { "appMenu" }, Content = brand };
-        ToolTip.SetTip(appButton, "Noteix"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Noteix");
-        appButton.PointerEntered += (_, _) => { logo.IsVisible = false; back.IsVisible = true; };
-        appButton.PointerExited += (_, _) => { logo.IsVisible = true; back.IsVisible = false; };
+        var closeLabel = new TextBlock
+        {
+            Classes = { "menuCloseLabel" },
+            Text = "Zamknij menu",
+            Foreground = accentBrush,
+            FontSize = 12,
+            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+        };
+        var closeContent = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Children = { closeGlyph, closeLabel }
+        };
+        var appButton = new Button { Classes = { "appMenuClose" }, Content = closeContent };
+        ToolTip.SetTip(appButton, "Zamknij menu"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Zamknij menu");
+        appButton.PointerEntered += (_, _) =>
+        {
+            closeGlyph.Effect = new Avalonia.Media.DropShadowEffect { OffsetX = 0, OffsetY = 1, BlurRadius = 3, Color = Avalonia.Media.Color.Parse("#55000000") };
+            closeLabel.Effect = new Avalonia.Media.DropShadowEffect { OffsetX = 0, OffsetY = 1, BlurRadius = 3, Color = Avalonia.Media.Color.Parse("#55000000") };
+        };
+        appButton.PointerExited += (_, _) => { closeGlyph.Effect = null; closeLabel.Effect = null; };
         appButton.Click += (_, _) => CloseAppMenu();
         Button Quick(string glyph, string tip, Action action)
         {
