@@ -296,3 +296,8 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Zamknięta belka: hover logo pokazuje wyłącznie niebieski hamburger (`AccentInk`) na przezroczystym tle; brak akcentowego wypełnienia, obramowania i efektu pressed.
 - Otwarte menu: w nagłówku jest przycisk `X` + „Zamknij menu” (jeden `Button`, więc X i napis są klikalne); tło pozostaje przezroczyste również na hover, a jedynym efektem jest lekki cień (`DropShadowEffect`) na ikonie i tekście.
 - Testy Release: 272/273 (42/42 Editor, 230/231 Core; wyjątek ReadOnly na Linux/root).
+
+## Wyrównanie hamburgera — build 261229010
+
+- Hamburger (hover logo) używa pola 18 × 14 DIP zamiast 18 × 18 DIP; dzięki temu geometria jest wyśrodkowana w belce i marginesy góra/dół wynoszą po 16 DIP (wcześniej 14/18).
+- Testy Release: 272/273 (42/42 Editor, 230/231 Core; wyjątek ReadOnly na Linux/root).

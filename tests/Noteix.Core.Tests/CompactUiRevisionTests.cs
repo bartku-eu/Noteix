@@ -97,6 +97,9 @@ public sealed class CompactUiRevisionTests
         var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
         var accent = ((SolidColorBrush)light["AccentInk"]!).Color;
         Assert.Equal(accent, ((SolidColorBrush)burger.Stroke!).Color);
+        Assert.Equal(14, burger.Bounds.Height);
+        var burgerCentre = burger.TranslatePoint(new Point(burger.Bounds.Width / 2, burger.Bounds.Height / 2), f.Window)!.Value.Y;
+        Assert.InRange(burgerCentre, 23.5, 24.5);
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false); f.Pump();
         Assert.True(logo.IsVisible);
         Assert.False(burger.IsVisible);

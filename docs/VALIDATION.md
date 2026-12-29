@@ -1,3 +1,7 @@
+# Aktualizacja Build 261229010 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229010/` (framework-dependent, bez ZIP). Poprawka: hamburger w miejscu logo ma teraz równe marginesy góra/dół (16 DIP każdy) dzięki polu 18 × 14 DIP zamiast 18 × 18 DIP. Testy Release: 272 z 273 (42/42 Editor i 230/231 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261229009 (RC) — 2026-12-29
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261229009/` (framework-dependent, bez ZIP). Zmiany: hover logo w belce to sam niebieski hamburger bez tła i obramowania; w otwartym menu zamiast strzałki wstecz jest klikalny przycisk X + „Zamknij menu” (wspólny obszar kliknięcia), bez zmiany tła na hover, z delikatnym cieniem na ikonie i tekście. Testy Release: 272 z 273 (42/42 Editor i 230/231 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

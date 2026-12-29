@@ -196,3 +196,7 @@ Interakcja logo: hover w belce pokazuje hamburgera, hover w otwartym menu pokazu
 ## Build 261229009 (RC) — 2026-12-29
 
 Hover logo: sam niebieski hamburger bez tła i obramowania. Otwarte menu: klikalny przycisk X + „Zamknij menu” z lekkim cieniem na ikonie i tekście zamiast tła hover. Testy Release: 272/273. Build: `artifacts/build-261229009/`.
+
+## Build 261229010 (RC) — 2026-12-29
+
+Wyrównanie hamburgera: pole 18 × 14 DIP, równe marginesy 16/16 DIP w belce. Testy Release: 272/273. Build: `artifacts/build-261229010/`.

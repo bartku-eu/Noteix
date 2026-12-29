@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 261229010 (RC) — 2026-12-29
+
+- **Wyrównanie hamburgera:** ikona hamburgera w miejscu logo ma pole 18 × 14 DIP i równe marginesy 16 DIP od góry i dołu belki 48 DIP.
+
+Testy Release: 272/273 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229010/`.
+
 ## Build 261229009 (RC) — 2026-12-29
 
 - **Hover logo:** w zamkniętej belce hamburger jest samą niebieską ikoną bez wypełnienia tła, obramowania i efektu pressed.
