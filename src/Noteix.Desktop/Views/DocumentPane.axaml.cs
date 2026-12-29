@@ -110,7 +110,7 @@ public partial class DocumentPane : UserControl
         markupColorizer = new XamlMarkupColorizer(() => Buffer?.Path, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         AddHandler(PointerWheelChangedEvent, WheelChanged, RoutingStrategies.Tunnel);
-        LayoutUpdated += (_, _) => { UpdateOverviewBackdrop(); UpdateSearchBackdrop(); };
+        LayoutUpdated += (_, _) => { UpdateOverviewBackdrop(); UpdateSearchBackdrop(); StyleGutterSeparator(); };
         FloatingOverview.SizeChanged += (_, _) => UpdateOverviewBackdrop();
         TextEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => { MinimapBackdrop.InvalidateVisual(); SearchBackdrop.InvalidateVisual(); };
         TextEditor.TextChanged += (_, _) => { MinimapBackdrop.InvalidateVisual(); SearchBackdrop.InvalidateVisual(); };
@@ -131,6 +131,17 @@ public partial class DocumentPane : UserControl
             if (e.Key == Key.Escape && SearchBar.IsVisible) { HideSearch(this, e); e.Handled = true; }
         };
     }
+    private void StyleGutterSeparator()
+    {
+        foreach (var line in TextEditor.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Line>())
+        {
+            line.StrokeThickness = 0;
+            line.Margin = new Thickness(0);
+            line.Stroke = Avalonia.Media.Brushes.Transparent;
+            if (line.IsVisible) line.IsVisible = false;
+        }
+    }
+
     private void BindBuffer()
     {
         if (bound is not null)

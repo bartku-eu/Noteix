@@ -11,7 +11,7 @@
 - **Problem being solved:** Lekki edytor z własnym chrome, kartami i obsługą kodowania/linii bez ciężkiego IDE.
 - **Target users:** Użytkownicy Windows 11 (desktop oraz tablet Surface Go 2 przy skalowaniu 150%) potrzebujący szybkiego edytora tekstu.
 - **Owner's intended use:** Narzędzie autorskie Bartosza Kuźduba (bartku-eu).
-- **Starting phase / Build ID:** RC / Build `261229010` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
+- **Starting phase / Build ID:** RC / Build `261229019` (identyfikator z `build-state.json`; brak produktowego SemVer przed RTM)
 - **Branding/logo supplied:** `src/Noteix.Desktop/Assets/Noteix.png` i `Noteix.ico` (nowy zestaw „N”; źródła w `icons/`, odświeżone 2026-12-27).
 - **Reference applications/products:** Visual Studio Code (inspiracja kartami i panelem), Notepad++.
 
@@ -86,7 +86,8 @@ Skróty klawiszowe (Ctrl+T/W/S/O/N/F/H/G, Ctrl+Shift+F, Ctrl+Alt+S, Ctrl+/, Ctrl
 - **Title bar 36 DIP** zamiast standardowych 40 DIP (kompaktowy układ).
 - **Przyciski okna 44 × 36 DIP** z glifem 10 px zamiast 32×32 / 16 px (kompaktowe).
 - **Kontrolki 30–36 DIP** zamiast standardowych 36 (toolbar 30, tabs 33, tab close 25).
-- **Radii: tiles 10, tabs 4, buttons 7, menu 12/7** zamiast 10/6/4.
+- **Radii: tiles 10, tabs 0, buttons 7, menu 12/7** zamiast 10/6/4.
+- **Karty dokumentów:** 180 × 36 DIP, promień 0, poziome przewijanie ze strzałkami przy nadmiarze kart.
 - **Ikony 12–13 DIP** w pasku narzędzi zamiast 16.
 - **Typografia 11–32 DIP** zamiast 22/16/14/13/12/11.
 - **Pakiet developerski:** od rc.23 zgodny ze standardem — EXE w root, bez wrapper `App/`, skrót `.lnk` zachowany jako konwencja projektowa.
@@ -141,7 +142,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | `icons/` | paczka źródłowa nowych ikon Noteix: source 2048, PNG 16–1024, ICO pojedyncze i zbiorczy |
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
-| `artifacts/build-261229010/` | standardowy build RC (ignorowany w Git) |
+| `artifacts/build-261229019/` | standardowy build RC (ignorowany w Git) |
 | `build-state.json` | stan licznika Build ID (trackowany w Git) |
 
 ## 12. Development stages
@@ -149,14 +150,14 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | RC Build 261229010, dokumentacja, zrzuty | 272/273 testów, walidacja Windows/Surface Go 2 |
+| 7 | RC | Kandydat produkcyjny | RC Build 261229019, dokumentacja, zrzuty | 281/282 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria
 
 ### Application-wide
 - [ ] Build Release bez błędów/ostrzeżeń
-- [ ] Testy 272/273 (wyjątek ReadOnly na Linux/root; na Windows komplet)
+- [ ] Testy 281/282 (wyjątek ReadOnly na Linux/root; na Windows komplet)
 - [ ] Zrzuty headless bez clippingu i z poprawnymi motywami
 
 ### Functional

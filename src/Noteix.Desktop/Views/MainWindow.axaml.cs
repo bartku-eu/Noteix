@@ -31,11 +31,21 @@ public partial class MainWindow : Window
         WorkspaceList.AddHandler(PointerMovedEvent, WorkspacePointerMoved, RoutingStrategies.Tunnel);
         WorkspaceList.AddHandler(PointerReleasedEvent, WorkspacePointerReleased, RoutingStrategies.Tunnel);
         WorkspaceList.AddHandler(PointerWheelChangedEvent, WorkspacePointerWheel, RoutingStrategies.Tunnel);
+        FolderTabsList.AddHandler(PointerWheelChangedEvent, WorkspacePointerWheel, RoutingStrategies.Tunnel);
+        foreach (var list in new[] { WorkspaceList, FolderTabsList })
+        {
+            list.AddHandler(PointerPressedEvent, TabPanPointerPressed, RoutingStrategies.Tunnel);
+            list.AddHandler(PointerMovedEvent, TabPanPointerMoved, RoutingStrategies.Tunnel);
+            list.AddHandler(PointerReleasedEvent, TabPanPointerReleased, RoutingStrategies.Tunnel);
+            list.AddHandler(PointerCaptureLostEvent, (_, _) => EndTabPan(), RoutingStrategies.Tunnel);
+            list.SizeChanged += (_, _) => { UpdateTabScrollControls(); ScheduleEnsureActiveTabVisible(); };
+        }
+        TabStripBorder.SizeChanged += (_, _) => { UpdateTabScrollControls(); ScheduleEnsureActiveTabVisible(); };
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
-        LayoutUpdated += (_, _) => UpdateTabFlares();
+        LayoutUpdated += (_, _) => { UpdateTabFlares(); UpdateTabScrollControls(); };
         InitializeSplitIntegration();
-        SizeChanged += (_, _) => Classes.Set("compact", Bounds.Width < 1120);
+        SizeChanged += (_, _) => { Classes.Set("compact", Bounds.Width < 1120); UpdateTabScrollControls(); ScheduleEnsureActiveTabVisible(); };
         Classes.Set("compact", Width < 1120);
         settings = settingsStore.Load();
         _ = new TransientScrollbars(this);
@@ -151,29 +161,103 @@ public partial class MainWindow : Window
     private static readonly Avalonia.Media.Geometry RightFlareGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4 L1,4 L0,4 L0,0 Z");
     private static readonly Avalonia.Media.Geometry LeftFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M4,0 A4,4 0 0 1 0,4");
     private static readonly Avalonia.Media.Geometry RightFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4");
+    private const double TabWidthDips = 180;
+    private const double TabScrollStep = 180;
+    private const double TabScrollControlsWidth = 70;
+
+    private ListBox ActiveTabList => FolderTabsList?.IsVisible == true ? FolderTabsList : WorkspaceList;
+
+    private static ScrollViewer? FindTabScrollViewer(ListBox? list) =>
+        list?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+
     private void UpdateTabFlares()
     {
-        var list = FolderTabsList?.IsVisible == true ? FolderTabsList : WorkspaceList;
+        var list = ActiveTabList;
         var item = list?.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
-        if (item is not null && !ReferenceEquals(item.DataContext, lastActiveTab)) { lastActiveTab = item.DataContext; EnsureActiveTabVisible(); }
+        if (item is not null && (!ReferenceEquals(item.DataContext, lastActiveTab) || !ReferenceEquals(list, lastActiveTabList)))
+        {
+            lastActiveTab = item.DataContext;
+            lastActiveTabList = list;
+            ScheduleEnsureActiveTabVisible();
+        }
     }
 
     private object? lastActiveTab;
+    private ListBox? lastActiveTabList;
+    private bool ensureTabVisibleQueued;
+
+    private void UpdateTabScrollControls()
+    {
+        if (TabScrollControls is null || TabHeaderHost is null || TabStripBorder is null || AddTabButton is null || ScrollTabsLeftButton is null || ScrollTabsRightButton is null) return;
+        var list = ActiveTabList;
+        var scroll = FindTabScrollViewer(list);
+        if (scroll is null || list is null || !list.IsVisible)
+        {
+            if (TabScrollControls.IsVisible) TabScrollControls.IsVisible = false;
+            return;
+        }
+        var arrowsVisible = TabScrollControls.IsVisible;
+        var addExtent = AddTabButton.Bounds.Width + AddTabButton.Margin.Left + AddTabButton.Margin.Right;
+        if (addExtent <= 0) addExtent = 38;
+        var availableWithoutArrows = TabHeaderHost.Bounds.Width + (arrowsVisible ? TabScrollControlsWidth : 0) - addExtent;
+        var overflow = availableWithoutArrows > 0 && scroll.Extent.Width > availableWithoutArrows + 0.5;
+        if (TabScrollControls.IsVisible != overflow)
+        {
+            TabScrollControls.IsVisible = overflow;
+            if (overflow) Dispatcher.UIThread.Post(UpdateTabScrollControls, DispatcherPriority.Loaded);
+        }
+        var max = Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
+        var leftEnabled = overflow && scroll.Offset.X > 0.5;
+        var rightEnabled = overflow && scroll.Offset.X < max - 0.5;
+        if (ScrollTabsLeftButton.IsEnabled != leftEnabled) ScrollTabsLeftButton.IsEnabled = leftEnabled;
+        if (ScrollTabsRightButton.IsEnabled != rightEnabled) ScrollTabsRightButton.IsEnabled = rightEnabled;
+    }
+
+    private void ScrollTabsLeft(object? sender, RoutedEventArgs e) => ScrollTabsBy(-TabScrollStep);
+    private void ScrollTabsRight(object? sender, RoutedEventArgs e) => ScrollTabsBy(TabScrollStep);
+
+    private void ScrollTabsBy(double delta)
+    {
+        var scroll = FindTabScrollViewer(ActiveTabList);
+        if (scroll is null) return;
+        var max = Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
+        var target = Math.Clamp(scroll.Offset.X + delta, 0, max);
+        if (Math.Abs(target - scroll.Offset.X) > 0.01) scroll.Offset = scroll.Offset.WithX(target);
+        UpdateTabScrollControls();
+    }
+
+    private void ScheduleEnsureActiveTabVisible()
+    {
+        if (ensureTabVisibleQueued) return;
+        ensureTabVisibleQueued = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            ensureTabVisibleQueued = false;
+            EnsureActiveTabVisible();
+            UpdateTabScrollControls();
+        }, DispatcherPriority.Loaded);
+    }
+
     private void WorkspacePointerWheel(object? sender, PointerWheelEventArgs e)
     {
-        if (WorkspaceList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
+        var scroll = FindTabScrollViewer(ActiveTabList);
+        if (scroll is null) return;
         var max = Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
         if (max <= 0) return;
         var delta = Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y) ? -e.Delta.X : e.Delta.Y;
-        scroll.Offset = scroll.Offset.WithX(Math.Clamp(scroll.Offset.X - delta * 48, 0, max));
+        if (Math.Abs(delta) < 0.001) return;
+        var target = Math.Clamp(scroll.Offset.X - delta * 48, 0, max);
+        if (Math.Abs(target - scroll.Offset.X) > 0.01) scroll.Offset = scroll.Offset.WithX(target);
+        UpdateTabScrollControls();
         e.Handled = true;
     }
+
     private void EnsureActiveTabVisible()
     {
-        var list = FolderTabsList?.IsVisible == true ? FolderTabsList : WorkspaceList;
-        if (list?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroll) return;
+        var list = ActiveTabList;
+        if (FindTabScrollViewer(list) is not { } scroll) return;
         if (scroll.Viewport.Width <= 0 || scroll.Extent.Width <= scroll.Viewport.Width) return;
-        var item = list.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
+        var item = list?.GetRealizedContainers().OfType<ListBoxItem>().FirstOrDefault(i => i.IsSelected && i.IsEffectivelyVisible);
         if (item is null) return;
         var left = item.TranslatePoint(default, scroll)?.X ?? 0;
         var right = left + item.Bounds.Width;
@@ -181,12 +265,70 @@ public partial class MainWindow : Window
         if (left < 0) offset += left; else if (right > scroll.Viewport.Width) offset += right - scroll.Viewport.Width;
         var target = Math.Clamp(offset, 0, Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width));
         if (Math.Abs(target - scroll.Offset.X) > 0.01) scroll.Offset = scroll.Offset.WithX(target);
+        UpdateTabScrollControls();
     }
+
+    private int tabPanPointerId = -1;
+    private ListBox? tabPanList;
+    private double tabPanStartX, tabPanStartOffset;
+    private bool tabPanning;
+
+    private void TabPanPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Pointer.Type is not (PointerType.Touch or PointerType.Pen)) return;
+        if (sender is not ListBox list) return;
+        var scroll = FindTabScrollViewer(list);
+        if (scroll is null || scroll.Extent.Width <= scroll.Viewport.Width) return;
+        tabPanPointerId = e.Pointer.Id;
+        tabPanList = list;
+        tabPanStartX = e.GetPosition(list).X;
+        tabPanStartOffset = scroll.Offset.X;
+        tabPanning = false;
+    }
+
+    private void TabPanPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (tabPanPointerId != e.Pointer.Id || tabPanList is not { } list || !ReferenceEquals(sender, list)) return;
+        var dx = e.GetPosition(list).X - tabPanStartX;
+        if (!tabPanning)
+        {
+            if (Math.Abs(dx) < 6) return;
+            tabPanning = true;
+            e.Pointer.Capture(list);
+        }
+        var scroll = FindTabScrollViewer(list);
+        if (scroll is null) return;
+        var max = Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
+        var target = Math.Clamp(tabPanStartOffset - dx, 0, max);
+        if (Math.Abs(target - scroll.Offset.X) > 0.01) scroll.Offset = scroll.Offset.WithX(target);
+        UpdateTabScrollControls();
+        e.Handled = true;
+    }
+
+    private void TabPanPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (tabPanPointerId != e.Pointer.Id) return;
+        if (tabPanning)
+        {
+            e.Pointer.Capture(null);
+            e.Handled = true;
+        }
+        EndTabPan();
+    }
+
+    private void EndTabPan()
+    {
+        tabPanPointerId = -1;
+        tabPanList = null;
+        tabPanning = false;
+    }
+
     private HomeWorkspaceViewModel? tabDragWorkspace;
     private Point tabDragStart;
     private bool tabDragging;
     private void WorkspacePointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (e.Pointer.Type != PointerType.Mouse) return;
         if (e.Source is not Control source) return;
         var item = source is ListBoxItem listItem ? listItem : source.GetVisualAncestors().OfType<ListBoxItem>().FirstOrDefault();
         if (item?.DataContext is not HomeWorkspaceViewModel workspace) return;

@@ -200,3 +200,35 @@ Hover logo: sam niebieski hamburger bez tła i obramowania. Otwarte menu: klikal
 ## Build 261229010 (RC) — 2026-12-29
 
 Wyrównanie hamburgera: pole 18 × 14 DIP, równe marginesy 16/16 DIP w belce. Testy Release: 272/273. Build: `artifacts/build-261229010/`.
+
+## Build 261229012 (RC) — 2026-12-29
+
+Karty dokumentów 180 × 36 DIP i pasek kart 36 DIP. Dodano strzałki przewijania ±180 DIP widoczne tylko przy nadmiarze kart, automatyczne dociąganie aktywnej karty po wyborze/dodaniu/zamknięciu/zmianie rozmiaru, obsługę rolki i gestu poziomego dla obu list kart. Testy Release: 279/280. Build: `artifacts/build-261229012/`.
+
+## Build 261229013 (RC) — 2026-12-29
+
+Poprawa gutteru edytora: większy odstęp numerów linii od kodu (10 DIP) i od lewej krawędzi (padding 18 DIP), ukryty mocny separator pionowy AvaloniaEdit. Testy Release: 280/281. Build: `artifacts/build-261229013/`.
+
+## Build 261229014 (RC) — 2026-12-29
+
+Korekta gutteru: 14 DIP odstępu numer→kod i 15 DIP poziomego paddingu edytora. Testy Release: 280/281. Build: `artifacts/build-261229014/`.
+
+## Build 261229015 (RC) — 2026-12-29
+
+Wyrównanie przycisku X „Zamknij menu” do pozycji logo/hamburgera (wspólny środek 28 × 24 DIP). Testy Release: 280/281. Build: `artifacts/build-261229015/`.
+
+## Build 261229016 (RC) — 2026-12-29
+
+Wyrównanie X „Zamknij menu” przez wspólny slot 44 × 22 DIP z logo/hamburgerem — poprawka dla skalowania 150% (Surface Go 2). Testy Release: 280/281. Build: `artifacts/build-261229016/`.
+
+## Build 261229017 (RC) — 2026-12-29
+
+Wyszukiwarka w belce: pole tekstowe bez własnej ramki i tła, jedna pigułka z lupą i widocznym krzyżykiem zamykania. Testy Release: 281/282. Build: `artifacts/build-261229017/`.
+
+## Build 261229018 (RC) — 2026-12-29
+
+Wyszukiwarka: po otwarciu pola znika zewnętrzna ikona lupy; Escape/krzyżyk przywraca ikonę. Testy Release: 281/282. Build: `artifacts/build-261229018/`.
+
+## Build 261229019 (RC) — 2026-12-29
+
+Wyszukiwarka w belce zwężona z 340 do 300 DIP. Testy Release: 281/282. Build: `artifacts/build-261229019/`.

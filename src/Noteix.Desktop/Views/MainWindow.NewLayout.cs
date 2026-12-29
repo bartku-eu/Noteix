@@ -17,6 +17,7 @@ public partial class MainWindow
     private void ShowTopSearch()
     {
         TopSearchPanel.IsVisible = true;
+        TopSearchButton.IsVisible = false;
         TopSearchBox.Focus();
         TopSearchBox.SelectAll();
     }
@@ -24,6 +25,7 @@ public partial class MainWindow
     private void HideTopSearch()
     {
         TopSearchPanel.IsVisible = false;
+        TopSearchButton.IsVisible = true;
         TopSearchBox.Text = "";
         ActiveView.Editor.Focus();
     }
@@ -64,6 +66,7 @@ public partial class MainWindow
             ViewModel.OpenDocument(new DocumentBuffer());
             Status.Text = "Nowy dokument • Ctrl+S, aby zapisać";
         }
+        ScheduleEnsureActiveTabVisible();
         ActiveView.Editor.Focus();
     }
     private void SplitVertical(object? sender, RoutedEventArgs e)
@@ -105,11 +108,13 @@ public partial class MainWindow
     {
         if (sender is ListBox { SelectedItem: HomeWorkspaceViewModel workspace } && DataContext is MainWindowViewModel vm && !workspace.IsFolder && !ReferenceEquals(vm.SelectedWorkspace, workspace))
             vm.SelectedWorkspace = workspace;
+        ScheduleEnsureActiveTabVisible();
     }
     private void FolderTabSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (sender is ListBox { SelectedItem: DocumentBuffer buffer } && ViewModel.SelectedWorkspace is { IsFolder: true } workspace && !ReferenceEquals(workspace.Buffer, buffer))
             workspace.ActiveTab = buffer;
+        ScheduleEnsureActiveTabVisible();
     }
     private async void CloseFolderTab(object? sender, RoutedEventArgs e)
     {
@@ -126,6 +131,7 @@ public partial class MainWindow
         if (!ViewModel.IsShared(buffer, workspace)) ViewModel.Documents.Release(buffer);
         if (wasActive && workspace.OpenTabs.Count > 0)
             workspace.ActiveTab = workspace.OpenTabs[Math.Clamp(index, 0, workspace.OpenTabs.Count - 1)];
+        ScheduleEnsureActiveTabVisible();
         await RefreshFolderViewsAsync();
     }
 }

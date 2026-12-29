@@ -177,6 +177,7 @@ public partial class MainWindow
         foreach (var buffer in workspace.AllBuffers.ToArray())
             if (!ViewModel.IsShared(buffer, workspace) && !await ProtectAsync(buffer)) return;
         ViewModel.CloseWorkspaceCommand.Execute(workspace);
+        ScheduleEnsureActiveTabVisible();
     }
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
@@ -349,13 +350,24 @@ public partial class MainWindow
             FontWeight = Avalonia.Media.FontWeight.SemiBold,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
-        var closeContent = new StackPanel
+        // Reuse the exact 44 × 22 header slot geometry of the title-bar logo button so the X
+        // shares its centre at fractional DPI (including 150% scaling) instead of relying on padding.
+        var iconSlot = new Grid
         {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 6,
+            Width = 22, Height = 22,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            Children = { closeGlyph, closeLabel }
+            Children = { closeGlyph }
         };
+        closeGlyph.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+        closeGlyph.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+        var closeContent = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("44,Auto"),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Children = { iconSlot, closeLabel }
+        };
+        Grid.SetColumn(closeLabel, 1);
         var appButton = new Button { Classes = { "appMenuClose" }, Content = closeContent };
         ToolTip.SetTip(appButton, "Zamknij menu"); Avalonia.Automation.AutomationProperties.SetName(appButton, "Zamknij menu");
         appButton.PointerEntered += (_, _) =>

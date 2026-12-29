@@ -1,5 +1,58 @@
 # Changelog
 
+## Build 261229019 (RC) — 2026-12-29
+
+- **Szerokość wyszukiwarki:** pigułka `TopSearchPanel` zwężona z 340 do **300 DIP**; pole nadal mieści pełny placeholder, lupę i krzyżyk, a prawa krawędź jest bliżej końca treści.
+
+Testy Release: 281/282 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229019/`.
+
+## Build 261229018 (RC) — 2026-12-29
+
+- **Jedna lupa podczas wyszukiwania:** otwarcie pola wyszukiwania (klik lupy lub `Ctrl+K`) ukrywa zewnętrzny przycisk lupy, zostawiając lupę w lewej części pigułki. `Escape` lub krzyżyk zamyka pole i przywraca ikonę lupy w belce.
+
+Testy Release: 281/282 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229018/`.
+
+## Build 261229017 (RC) — 2026-12-29
+
+- **Wyszukiwarka w belce:** usunięto wewnętrzną ramkę i wypełnienie `TextBox` (także w stanie hover i focus), więc pole tekstowe wtapia się w pigułkę `TopSearchPanel`; lupa, tekst i krzyżyk zamykania dzielą jedną ramkę.
+- **Czytelność:** krzyżyk zamykania ma `StrokeThickness=1.5`, a tekst pola ma 12 px i jest wyśrodkowany pionowo; dodano test pilnujący pojedynczej ramki i widocznego X.
+
+Testy Release: 281/282 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229017/`.
+
+## Build 261229016 (RC) — 2026-12-29
+
+- **X „Zamknij menu” pod 150%:** zamiast paddingu 15 DIP X jest umieszczony w tym samym slocie **44 × 22 DIP** co logo i hamburger w belce (slot 22 × 22 DIP wyśrodkowany w kolumnie 44 DIP), więc zaokrąglenia subpikseli przy 150% nie rozjeżdżają X względem logo.
+- **Test:** asercje sprawdzają identyczny slot i środek X, logo i hamburgera.
+
+Testy Release: 280/281 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229016/`.
+
+## Build 261229015 (RC) — 2026-12-29
+
+- **Wyrównanie X w menu:** przycisk X „Zamknij menu” ma teraz lewy padding 15 DIP zamiast 8 DIP, dzięki czemu ikona X leży dokładnie w tym samym miejscu co logo (wspólny środek 28 × 24 DIP) i pokrywa się z hamburgerem.
+
+Testy Release: 280/281 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229015/`.
+
+## Build 261229014 (RC) — 2026-12-29
+
+- **Gutter — korekta proporcji:** odstęp numeru linii od kodu zwiększono z 10 do **14 DIP**, a poziomy padding edytora zmniejszono z 18 do **15 DIP** (lewy margines trochę mniejszy, prawa strona numerów bardziej oddalona od kodu). Separator nadal ukryty.
+
+Testy Release: 280/281 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229014/`.
+
+## Build 261229013 (RC) — 2026-12-29
+
+- **Gutter numerów linii:** `LineNumberMargin` ma teraz 10 DIP odstępu po prawej, a `TextEditor` poziomy padding 18 DIP (wcześniej 14 DIP) — numeracja jest wyraźnie oddzielona od kodu.
+- **Separator:** domyślna, mocna linia pionowa AvaloniaEdit została ukryta (zerowa grubość, przezroczysty stroke, brak marginesu) — wygląd zbliżony do referencji, bez ciężkiej kreski.
+
+Testy Release: 280/281 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229013/`.
+
+## Build 261229012 (RC) — 2026-12-29
+
+- **Standard kart:** karty dokumentów mają teraz 180 × 36 DIP (lista, szablon karty i pasek kart mają dokładnie 36 DIP wysokości). Zachowano kwadratowy promień 0 DIP, podkreślenie `AccentInk`, zamykanie, tooltipy i zmianę kolejności kart.
+- **Przewijanie paska kart:** przy nadmiarze kart na końcu paska pojawiają się przyciski `◀` / `▶` (ukryte, gdy karty się mieszczą); przewijają o 180 DIP i są nieaktywne na krańcach zakresu. Aktywna karta jest automatycznie dociągana do widoku po wyborze, dodaniu, zamknięciu i zmianie rozmiaru okna.
+- **Rolka i gest poziomy:** uzupełniono obsługę `PointerWheel` dla obu list kart (w tym poziomego gestu i folderów) oraz przeciąganie poziome touch/pen, bez resetowania pozycji przewinięcia przy samym przewijaniu i bez naruszania drag & drop.
+
+Testy Release: 279/280 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229012/`.
+
 ## Build 261229010 (RC) — 2026-12-29
 
 - **Wyrównanie hamburgera:** ikona hamburgera w miejscu logo ma pole 18 × 14 DIP i równe marginesy 16 DIP od góry i dołu belki 48 DIP.

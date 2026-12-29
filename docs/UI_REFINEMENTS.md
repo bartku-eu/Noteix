@@ -301,3 +301,52 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 
 - Hamburger (hover logo) używa pola 18 × 14 DIP zamiast 18 × 18 DIP; dzięki temu geometria jest wyśrodkowana w belce i marginesy góra/dół wynoszą po 16 DIP (wcześniej 14/18).
 - Testy Release: 272/273 (42/42 Editor, 230/231 Core; wyjątek ReadOnly na Linux/root).
+
+## Standard kart 180 × 36 i przewijanie paska — build 261229012
+
+- Ujednolicono karty Noteix do 180 × 36 DIP: styl `ListBox.tabStrip ListBoxItem`, szablony `Border` w obu listach oraz wiersz paska kart mają 36 DIP wysokości.
+- Na końcu paska kart (przed akcjami podziału/porównywania) dodano przyciski `ScrollTabsLeftButton` i `ScrollTabsRightButton`: widoczne tylko przy overflow, przewijają o 180 DIP, nieaktywne na krańcach zakresu, z tooltipami i nazwami dostępności.
+- Przewijanie rolek obsługuje obie listy (`WorkspaceList` i `FolderTabsList`) wraz z poziomym `Delta.X`; dodano poziomy gest touch/pen i zachowanie aktywnej karty w widoku po wyborze, dodaniu, zamknięciu i zmianie rozmiaru okna.
+- Nowe testy `TabStripScrollTests` oraz aktualizacja istniejących testów wymiarów i marginesów. Testy Release: 279/280 (42/42 Editor, 237/238 Core; wyjątek ReadOnly na Linux/root).
+
+## Odstępy i separator gutteru — build 261229013
+
+- `LineNumberMargin` otrzymuje `Margin="0,0,10,0"`, dzięki czemu między numerem linii a kodem jest 10 DIP oddechu; `TextEditor.Padding` zwiększono z `14,10` na `18,10`.
+- Ukryto domyślny pionowy separator `Avalonia.Controls.Shapes.Line` z lewego marginesu AvaloniaEdit (grubość 0, przezroczysty stroke, brak marginesu); wygląd jasny i ciemny sprawdzony na zrzutach.
+- Dodano test `DocumentGutterTests` weryfikujący odstęp, padding i brak widocznego separatora.
+- Testy Release: 280/281 (42/42 Editor, 238/239 Core; wyjątek ReadOnly na Linux/root).
+
+## Gutter — większy odstęp od kodu, mniejszy lewy margines — build 261229014
+
+- `LineNumberMargin.Margin` zmieniony z `0,0,10,0` na `0,0,14,0`; `TextEditor.Padding` z `18,10` na `15,10`.
+- Efekt: lewy margines numerów mniejszy o 3 DIP, odstęp numer→kod większy o 4 DIP; separator pozostaje ukryty.
+- Testy Release: 280/281 (42/42 Editor, 238/239 Core; wyjątek ReadOnly na Linux/root).
+
+## Wyrównanie logo / hamburger / X — build 261229015
+
+- Sprawdzono układ logo: przycisk 44 × 40 DIP, logo 22 DIP i hamburger 18 × 14 DIP mają wspólny środek (28 × 24 DIP); hamburger ma równe marginesy góra/dół.
+- Przycisk X „Zamknij menu” w nagłówku menu dostał lewy padding 15 DIP (wcześniej 8 DIP), więc ikona X ma ten sam środek co logo i hamburger.
+- Testy Release: 280/281 (42/42 Editor, 238/239 Core; wyjątek ReadOnly na Linux/root).
+
+## X „Zamknij menu” odporny na 150% — build 261229016
+
+- Usunięto zależność pozycji X od paddingu 15 DIP; przycisk zamykania używa teraz tej samej geometrii co przycisk logo: kolumna 44 DIP i wyśrodkowany slot ikony 22 × 22 DIP.
+- X 14 DIP jest wyśrodkowany w slocie 22 × 22 DIP, wspólnym z logo 22 DIP i hamburgerem 18 × 14 DIP; przy 150% wszystkie trzy elementy mają ten sam środek.
+- Testy Release: 280/281 (42/42 Editor, 238/239 Core; wyjątek ReadOnly na Linux/root).
+
+## Spójna wyszukiwarka w belce — build 261229017
+
+- Globalny styl `TextBox` rysował wewnętrzną niebieską ramkę na `PART_BorderElement`; dla `TopSearchBox` nadpisano tło i obramowanie wewnętrzne we wszystkich stanach (`normal`, `pointerover`, `focus-within`), zostawiając tylko pigułkę `TopSearchPanel`.
+- Pole ma `FontSize=12`, `VerticalContentAlignment=Center`, a krzyżyk zamykania widoczny `StrokeThickness=1.5`; dodano test `TopSearchFieldUsesThePillAsItsOnlyFrame` oraz zrzut `docs/screenshots/15-top-search.png`.
+- Testy Release: 281/282 (42/42 Editor, 239/240 Core; wyjątek ReadOnly na Linux/root).
+
+## Ukrywanie zewnętrznej lupy podczas wyszukiwania — build 261229018
+
+- `ShowTopSearch()` ustawia `TopSearchPanel.IsVisible=true` i `TopSearchButton.IsVisible=false`; `HideTopSearch()` (Escape, krzyżyk) przywraca ikonę.
+- Testy `TopSearch*` sprawdzają ukrycie/odtworzenie przycisku dla kliknięcia i `Ctrl+K`.
+- Testy Release: 281/282 (42/42 Editor, 239/240 Core; wyjątek ReadOnly na Linux/root).
+
+## Węższa wyszukiwarka w belce — build 261229019
+
+- `TopSearchPanel.Width` zmienione z 340 na 300 DIP; przy 12 px i tej samej zawartości (lupa + pole + X) nie ma już nadmiarowego pustego miejsca.
+- Testy Release: 281/282 (42/42 Editor, 239/240 Core; wyjątek ReadOnly na Linux/root).

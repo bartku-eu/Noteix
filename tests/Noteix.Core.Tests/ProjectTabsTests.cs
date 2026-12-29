@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Noteix.Core;
 using Noteix.Desktop.ViewModels;
@@ -102,16 +103,42 @@ public sealed class ProjectTabsTests
     {
         using var f = new Fixture(); f.Window.Width = 1280; f.Pump();
         var panel = f.Window.FindControl<Border>("TopSearchPanel")!;
+        var button = f.Window.FindControl<Button>("TopSearchButton")!;
         Assert.False(panel.IsVisible);
-        f.Window.FindControl<Button>("TopSearchButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.True(button.IsVisible);
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
         Assert.True(panel.IsVisible);
+        Assert.False(button.IsVisible);
         var x = panel.TranslatePoint(default, f.Window)!.Value.X;
         Assert.True(x > f.Window.Bounds.Width / 2);
         f.Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None); f.Pump();
         Assert.False(panel.IsVisible);
+        Assert.True(button.IsVisible);
         f.Window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
         f.Window.KeyReleaseQwerty(PhysicalKey.K, RawInputModifiers.Control); f.Pump();
         Assert.True(panel.IsVisible);
+        Assert.False(button.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void TopSearchFieldUsesThePillAsItsOnlyFrame()
+    {
+        using var f = new Fixture(); f.Window.Width = 1280; f.Pump();
+        f.Window.FindControl<Button>("TopSearchButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        var panel = f.Window.FindControl<Border>("TopSearchPanel")!;
+        var box = f.Window.FindControl<TextBox>("TopSearchBox")!;
+        Assert.Equal(new Thickness(1), panel.BorderThickness);
+        var inner = box.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_BorderElement");
+        Assert.Equal(new Thickness(0), inner.BorderThickness);
+        Assert.Equal(Colors.Transparent, ((ISolidColorBrush)inner.Background!).Color);
+        var close = panel.GetVisualDescendants().OfType<Button>().Single();
+        var glyph = close.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+        Assert.True(glyph.StrokeThickness >= 1.5);
+        Assert.True(glyph.Bounds.Width > 0 && glyph.Bounds.Height > 0);
+        var panelLeft = panel.TranslatePoint(default, f.Window)!.Value.X;
+        var boxLeft = box.TranslatePoint(default, f.Window)!.Value.X;
+        var closeLeft = close.TranslatePoint(default, f.Window)!.Value.X;
+        Assert.True(boxLeft > panelLeft && closeLeft > boxLeft);
     }
 
     [AvaloniaFact]
@@ -123,8 +150,10 @@ public sealed class ProjectTabsTests
         var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
         var items = list.GetRealizedContainers().OfType<ListBoxItem>().OrderBy(i => i.TranslatePoint(default, f.Window)!.Value.X).ToArray();
         Assert.Equal(2, items.Length);
-        var card = items[0].GetVisualDescendants().OfType<Border>().First(b => b.BorderThickness == new Thickness(0, 0, 1, 0) && b.Bounds.Height >= 39);
-        Assert.Equal(200, items[0].Bounds.Width, 1);
+        var card = items[0].GetVisualDescendants().OfType<Border>().First(b => b.BorderThickness == new Thickness(0, 0, 1, 0) && b.Bounds.Height >= 35);
+        Assert.Equal(180, items[0].Bounds.Width, 1);
+        Assert.Equal(36, items[0].Bounds.Height, 1);
+        Assert.Equal(36, card.Bounds.Height, 1);
         Assert.Equal(items[0].Bounds.Width, card.Bounds.Width, 1);
         Assert.Equal(new Thickness(10, 0, 3, 0), card.Padding);
         var lastRight = items[1].TranslatePoint(new Point(items[1].Bounds.Width, 0), f.Window)!.Value.X;

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261229010</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
+  Status: <strong>RC</strong> · Build <strong>261229019</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Screenshots
 
-Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229010** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229019** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Home | Tabbed editor |
 | :---: | :---: |
@@ -36,9 +36,13 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229010** 
 | :---: | :---: |
 | ![Dark editor](docs/screenshots/09-dark-editor.png) | ![Dark menu](docs/screenshots/10-dark-menu.png) |
 
+| Tab scrolling | Top-bar search |
+| :---: | :---: |
+| ![Tab scrolling](docs/screenshots/14-tab-scroll.png) | ![Top-bar search](docs/screenshots/15-top-search.png) |
+
 ## Features
 
-- **Interface:** 48 DIP top bar with file actions, undo/redo, right-side expandable search (`Ctrl+K`) and window controls; square 200 DIP tabs touching edge to edge above the editor; folder = project sidebar with project switcher, project file tabs, external files and a “No project” single-file mode.
+- **Interface:** 48 DIP top bar with file actions, undo/redo, a right-side single-pill search field (`Ctrl+K`) and window controls; logo swaps to a hamburger on hover, and the open menu uses a clickable X + “Zamknij menu” in the same slot; square 180 × 36 DIP tabs touching edge to edge above the editor, with scroll arrows on overflow; folder = project sidebar with project switcher, project file tabs, external files and a “No project” single-file mode; syntax gutter with breathing room around line numbers.
 - **Themes:** 5 colour palettes (Classic, Graphite, Ocean Deep, Plum Dusk, Sand), each in light and dark variants; “Icons above editor” setting.
 - **Editing and files:** new documents, open, save and Save As, drag-and-drop onto the window, undo/redo, comments, duplicate/move lines, auto-indent and bracket highlighting.
 - **Encodings and saving:** UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1250; preserves CRLF, LF, CR and mixed line endings; atomic save and protection against overwriting external changes.
@@ -73,7 +77,7 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229010** 
 | UI | Avalonia 11.3.22, AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm |
 | Highlighting | TextMateSharp |
 | Platform | Windows 11 x64 desktop + Surface Go 2 (150%); Linux planned after RTM |
-| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261229010` |
+| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261229019` |
 
 ## Getting started
 
@@ -83,7 +87,7 @@ Requires the .NET 10 SDK. Run from source with `dotnet run --project src/Noteix.
 dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC
 ```
 
-Tests: **272/273** pass on Linux; the only exception is `ReadOnlyFileIsNotModified` (root ignores the attribute). Full Windows 11 / Surface Go 2 / 150% verification remains with the owner. Session data lives in `%LOCALAPPDATA%/Noteix/sessions` (atomic writes, SHA-256, `.bak`; copies are unencrypted, 64 MB limit).
+Tests: **281/282** pass on Linux; the only exception is `ReadOnlyFileIsNotModified` (root ignores the attribute). Full Windows 11 / Surface Go 2 / 150% verification remains with the owner. Session data lives in `%LOCALAPPDATA%/Noteix/sessions` (atomic writes, SHA-256, `.bak`; copies are unencrypted, 64 MB limit).
 
 ## Limitations
 

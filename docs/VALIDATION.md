@@ -1,3 +1,35 @@
+# Aktualizacja Build 261229019 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229019/` (framework-dependent, bez ZIP). Poprawka UI: pole wyszukiwania w belce zwężono z 340 do 300 DIP — nadal mieści pełny placeholder, lupę i krzyżyk zamykania, bez nadmiarowej pustej przestrzeni. Testy Release: 281 z 282 (42/42 Editor i 239/240 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229018 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229018/` (framework-dependent, bez ZIP). Poprawka UI: po otwarciu pola wyszukiwania w belce znika osobna ikona lupy po prawej (zostaje tylko lupa wewnątrz pigułki); Escape lub zamknięcie krzyżykiem ukrywa pole i przywraca ikonę lupy. Testy Release: 281 z 282 (42/42 Editor i 239/240 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229017 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229017/` (framework-dependent, bez ZIP). Poprawka UI: pole wyszukiwania w belce nie rysuje już własnej niebieskiej ramki TextBox (tło i obramowanie wewnętrzne są przezroczyste w stanach normalnym, hover i focus), więc jedyną ramką jest pigułka `TopSearchPanel`; krzyżyk zamykania ma widoczną grubość linii 1,5 DIP, a tekst ma 12 px. Testy Release: 281 z 282 (42/42 Editor i 239/240 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/` (dodano `15-top-search.png`). Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229016 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229016/` (framework-dependent, bez ZIP). Poprawka UI pod skalowanie 150%: ikona X „Zamknij menu” jest umieszczona w tym samym slocie 44 × 22 DIP co logo/hamburger (wspólny obszar i środek, bez zależności od paddingu 15 DIP), więc zaokrąglenia przy 150% nie przesuwają X względem logo. Testy Release: 280 z 281 (42/42 Editor i 238/239 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229015 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229015/` (framework-dependent, bez ZIP). Poprawka UI: przycisk X „Zamknij menu” w nagłówku otwartego menu jest wyrównany dokładnie do pozycji logo w belce (ten sam środek X = 28 DIP, ten sam środek Y = 24 DIP); logo, hamburger i X mają wspólny środek. Testy Release: 280 z 281 (42/42 Editor i 238/239 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229014 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229014/` (framework-dependent, bez ZIP). Poprawka UI: numeracja linii ma teraz 14 DIP odstępu od kodu (wcześniej 10 DIP), a lewy/poziomy padding edytora zmniejszono z 18 do 15 DIP — lewy margines jest minimalnie mniejszy, a kod ma więcej oddechu od numerów. Testy Release: 280 z 281 (42/42 Editor i 238/239 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229013 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229013/` (framework-dependent, bez ZIP). Poprawka UI: gutter edytora ma 18 DIP poziomego paddingu, 10 DIP odstępu między numerami linii a kodem i ukryty mocny pionowy separator AvaloniaEdit; numery linii są czytelne bez wrażenia ciasnoty. Testy Release: 280 z 281 (42/42 Editor i 238/239 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
+# Aktualizacja Build 261229012 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229012/` (framework-dependent, bez ZIP). Zmiany: karty dokumentów mają 180 × 36 DIP i pasek kart 36 DIP (zachowane kwadratowe 0 DIP, akcent, zamykanie i drag & drop); przy nadmiarze kart na końcu paska pojawiają się strzałki przewijania ±180 DIP, nieaktywne na krańcach i ukrywane po poszerzeniu okna. Dodano obsługę przewijania kółkiem (także poziomo) i gestem poziomym dla FolderTabsList oraz automatyczne dociąganie aktywnej karty po wyborze, dodaniu, zamknięciu i zmianie rozmiaru okna. Testy Release: 279 z 280 (42/42 Editor i 237/238 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261229010 (RC) — 2026-12-29
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261229010/` (framework-dependent, bez ZIP). Poprawka: hamburger w miejscu logo ma teraz równe marginesy góra/dół (16 DIP każdy) dzięki polu 18 × 14 DIP zamiast 18 × 18 DIP. Testy Release: 272 z 273 (42/42 Editor i 230/231 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

@@ -116,8 +116,11 @@ public sealed class CompactUiRevisionTests
         var accent = ((SolidColorBrush)light["AccentInk"]!).Color;
         Assert.Equal(accent, ((SolidColorBrush)burger.Stroke!).Color);
         Assert.Equal(14, burger.Bounds.Height);
-        var burgerCentre = burger.TranslatePoint(new Point(burger.Bounds.Width / 2, burger.Bounds.Height / 2), f.Window)!.Value.Y;
-        Assert.InRange(burgerCentre, 23.5, 24.5);
+        var burgerCentre = burger.TranslatePoint(new Point(burger.Bounds.Width / 2, burger.Bounds.Height / 2), f.Window)!.Value;
+        Assert.InRange(burgerCentre.Y, 23.5, 24.5);
+        var logoCentre = logo.TranslatePoint(new Point(logo.Bounds.Width / 2, logo.Bounds.Height / 2), f.Window)!.Value;
+        Assert.InRange(Math.Abs(burgerCentre.X - logoCentre.X), 0, 0.5);
+        Assert.InRange(Math.Abs(burgerCentre.Y - logoCentre.Y), 0, 0.5);
         ((Avalonia.Controls.IPseudoClasses)button.Classes).Set(":pointerover", false); f.Pump();
         Assert.True(logo.IsVisible);
         Assert.False(burger.IsVisible);
@@ -130,6 +133,17 @@ public sealed class CompactUiRevisionTests
         Assert.Equal("Zamknij menu", ToolTip.GetTip(headerButton) as string);
         var glyph = headerButton.GetVisualDescendants().OfType<ShapePath>().Single();
         var label = headerButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Zamknij menu");
+        var glyphCentre = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), f.Window)!.Value;
+        var titleLogo = button.GetVisualDescendants().OfType<Image>().Single();
+        var titleLogoCentre = titleLogo.TranslatePoint(new Point(titleLogo.Bounds.Width / 2, titleLogo.Bounds.Height / 2), f.Window)!.Value;
+        Assert.InRange(Math.Abs(glyphCentre.X - titleLogoCentre.X), 0, 0.5);
+        Assert.InRange(Math.Abs(glyphCentre.Y - titleLogoCentre.Y), 0, 0.5);
+        var iconSlot = glyph.GetVisualAncestors().OfType<Grid>().First(g => g.Width == 22 && g.Height == 22);
+        Assert.Equal(22, iconSlot.Bounds.Width, 1);
+        Assert.Equal(22, iconSlot.Bounds.Height, 1);
+        Assert.Equal(new Thickness(0), headerButton.Padding);
+        var closeGrid = Assert.IsType<Grid>(headerButton.Content);
+        Assert.Equal(44, closeGrid.ColumnDefinitions[0].Width.Value, 1);
         Assert.Equal(accent, ((SolidColorBrush)glyph.Stroke!).Color);
         Assert.Equal(accent, ((SolidColorBrush)label.Foreground!).Color);
         Assert.True(glyph.Bounds.Width > 0 && label.Bounds.Width > 0);
@@ -317,7 +331,7 @@ public sealed class CompactUiRevisionTests
     [AvaloniaFact] public void ToolBarIconsShareOneCentreLine()
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar") || b.Classes.Contains("tabbar")).ToArray();
+        var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => (b.Classes.Contains("topbar") || b.Classes.Contains("tabbar")) && b.IsEffectivelyVisible).ToArray();
         Assert.True(buttons.Length >= 11);
         foreach (var button in buttons)
         {
@@ -514,7 +528,7 @@ public sealed class CompactUiRevisionTests
         var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
         var item = list.GetRealizedContainers().OfType<ListBoxItem>().Single();
         Assert.Equal(new CornerRadius(0), item.CornerRadius);
-        Assert.Equal(40, item.Bounds.Height);
+        Assert.Equal(36, item.Bounds.Height);
         Assert.Equal(0, item.Margin.Right);
         Assert.Equal(0, item.TranslatePoint(default, list)!.Value.X);
         var presenter = item.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter" && c.Bounds.Width > 50);
@@ -563,7 +577,7 @@ public sealed class CompactUiRevisionTests
             Assert.InRange(top, 16.5, 17.5);
         }
 
-        var tabButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tabbar")).ToArray();
+        var tabButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tabbar") && b.IsEffectivelyVisible).ToArray();
         Assert.Equal(4, tabButtons.Length);
         foreach (var button in tabButtons)
         {
@@ -572,8 +586,8 @@ public sealed class CompactUiRevisionTests
             Assert.InRange(icon.Bounds.Height, 13.5, 14.5);
             var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
             var bottom = top + icon.Bounds.Height;
-            Assert.InRange(Math.Abs((top - 48) - (88 - bottom)), 0, 1);
-            Assert.InRange(top - 48, 12.5, 13.5);
+            Assert.InRange(Math.Abs((top - 48) - (84 - bottom)), 0, 1);
+            Assert.InRange(top - 48, 10.5, 11.5);
         }
 
         var item = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
@@ -638,7 +652,7 @@ public sealed class CompactUiRevisionTests
         var list = f.Window.FindControl<ListBox>("WorkspaceList")!;
         var items = list.GetRealizedContainers().OfType<ListBoxItem>().ToArray();
         Assert.Equal(2, items.Length);
-        Assert.All(items, item => Assert.Equal(200, item.Bounds.Width));
+        Assert.All(items, item => Assert.Equal(180, item.Bounds.Width));
         var shortBlock = items.SelectMany(i => i.GetVisualDescendants().OfType<TextBlock>()).First(t => t.Text == shortTitle);
         var longBlock = items.SelectMany(i => i.GetVisualDescendants().OfType<TextBlock>()).First(t => t.Text == longDisplay);
         Assert.Equal(shortBlock.Bounds.Width, longBlock.Bounds.Width, 1);
