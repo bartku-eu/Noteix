@@ -46,6 +46,24 @@ public sealed class CompactUiRevisionTests
         }
     }
 
+    [AvaloniaFact] public void HomeActionTilesUseTenDipRadiusAndKeepSizeAndPadding()
+    {
+        using var f = new Fixture(); f.Pump();
+        var tiles = f.Window.FindControl<ScrollViewer>("HomeView")!
+            .GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tile")).ToArray();
+        Assert.Equal(3, tiles.Length);
+        foreach (var tile in tiles)
+        {
+            Assert.Equal(new CornerRadius(10), tile.CornerRadius);
+            Assert.Equal(202, tile.Bounds.Width, 1);
+            Assert.Equal(138, tile.Bounds.Height, 1);
+            Assert.Equal(new Thickness(12, 20), tile.Padding);
+            Assert.Equal(new Thickness(6), tile.Margin);
+            var border = tile.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "TileBorder");
+            Assert.Equal(new CornerRadius(10), border.CornerRadius);
+        }
+    }
+
     [AvaloniaFact] public void TitleBarBrandIsCompact()
     {
         using var f = new Fixture(); f.Pump();

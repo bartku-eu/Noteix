@@ -86,7 +86,7 @@ Skróty klawiszowe (Ctrl+T/W/S/O/N/F/H/G, Ctrl+Shift+F, Ctrl+Alt+S, Ctrl+/, Ctrl
 - **Title bar 36 DIP** zamiast standardowych 40 DIP (kompaktowy układ).
 - **Przyciski okna 44 × 36 DIP** z glifem 10 px zamiast 32×32 / 16 px (kompaktowe).
 - **Kontrolki 30–36 DIP** zamiast standardowych 36 (toolbar 30, tabs 33, tab close 25).
-- **Radii: tiles 11, tabs 4, buttons 7, menu 12/7** zamiast 10/6/4.
+- **Radii: tiles 10, tabs 4, buttons 7, menu 12/7** zamiast 10/6/4.
 - **Ikony 12–13 DIP** w pasku narzędzi zamiast 16.
 - **Typografia 11–32 DIP** zamiast 22/16/14/13/12/11.
 - **Pakiet developerski:** od rc.23 zgodny ze standardem — EXE w root, bez wrapper `App/`, skrót `.lnk` zachowany jako konwencja projektowa.
