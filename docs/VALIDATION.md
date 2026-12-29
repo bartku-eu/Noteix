@@ -1,3 +1,7 @@
+# Aktualizacja Build 261229003 (RC) — 2026-12-29
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261229003/` (framework-dependent, bez ZIP). Zmiany: wszystkie ikony akcji w głównej belce, lupa, kontrolki okna, przyciski paska kart oraz ikony porównywania mają spójny rozmiar 14 × 14 DIP; kontrolki okna powiększono delikatnie z 12 do 14 DIP, a pasek porównywania dostał wektorowe strzałki i krzyżyk 14 DIP. Testy Release: 270 z 271 (42/42 Editor i 228/229 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261229002 (RC) — 2026-12-29
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261229002/` (framework-dependent, bez ZIP). Zmiany: ikony akcji w głównej belce mają wspólne pole 20 × 20 DIP (14 DIP marginesu góra/dół), a przyciski paska kart dostały osobny styl `tabbar` 32 × 32 DIP z ikoną 16 × 16 DIP (12 DIP marginesu); „Zapisz jako” mieści akcent w tym samym polu co dyskietka, a zawartość karty jest wyrównana do pełnej wysokości 40 DIP. Testy Release: 270 z 271 (42/42 Editor i 228/229 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `docs/screenshots/`. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

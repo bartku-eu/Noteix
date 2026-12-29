@@ -479,12 +479,12 @@ public sealed class CompactUiRevisionTests
         foreach (var button in topButtons)
         {
             var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
-            Assert.InRange(icon.Bounds.Width, 19.5, 20.5);
-            Assert.InRange(icon.Bounds.Height, 19.5, 20.5);
+            Assert.InRange(icon.Bounds.Width, 13.5, 14.5);
+            Assert.InRange(icon.Bounds.Height, 13.5, 14.5);
             var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
             var bottom = top + icon.Bounds.Height;
             Assert.InRange(Math.Abs(top - (48 - bottom)), 0, 1);
-            Assert.InRange(top, 13.5, 14.5);
+            Assert.InRange(top, 16.5, 17.5);
         }
 
         var tabButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tabbar")).ToArray();
@@ -492,18 +492,18 @@ public sealed class CompactUiRevisionTests
         foreach (var button in tabButtons)
         {
             var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
-            Assert.InRange(icon.Bounds.Width, 15.5, 16.5);
-            Assert.InRange(icon.Bounds.Height, 15.5, 16.5);
+            Assert.InRange(icon.Bounds.Width, 13.5, 14.5);
+            Assert.InRange(icon.Bounds.Height, 13.5, 14.5);
             var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
             var bottom = top + icon.Bounds.Height;
             Assert.InRange(Math.Abs((top - 48) - (88 - bottom)), 0, 1);
-            Assert.InRange(top - 48, 11.5, 12.5);
+            Assert.InRange(top - 48, 12.5, 13.5);
         }
 
         var item = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
         var tabIcon = item.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
-        Assert.InRange(tabIcon.Bounds.Width, 15.5, 16.5);
-        Assert.InRange(tabIcon.Bounds.Height, 15.5, 16.5);
+        Assert.InRange(tabIcon.Bounds.Width, 13.5, 14.5);
+        Assert.InRange(tabIcon.Bounds.Height, 13.5, 14.5);
         var iconTop = tabIcon.TranslatePoint(default, item)!.Value.Y;
         Assert.True(Math.Abs(iconTop - (item.Bounds.Height - iconTop - tabIcon.Bounds.Height)) <= 1, $"item={item.Bounds} icon={tabIcon.Bounds} top={iconTop}");
 
@@ -517,7 +517,21 @@ public sealed class CompactUiRevisionTests
         var badge = grid.Children.OfType<Border>().Single();
         var badgeOrigin = badge.TranslatePoint(default, grid)!.Value;
         Assert.True(badgeOrigin.X >= -0.1 && badgeOrigin.Y >= -0.1);
-        Assert.True(badgeOrigin.X + badge.Bounds.Width <= 20.1 && badgeOrigin.Y + badge.Bounds.Height <= 20.1);
+        Assert.True(badgeOrigin.X + badge.Bounds.Width <= 14.1 && badgeOrigin.Y + badge.Bounds.Height <= 14.1);
+
+        var compareItem = f.Window.BuildEditorMenu().Items.OfType<MenuItem>().Single(i => i.Header as string == "Porównaj dwa dokumenty…");
+        var compareMenuIcon = Assert.IsType<ShapePath>(compareItem.Icon);
+        Assert.Equal(14, compareMenuIcon.Width);
+        Assert.Equal(14, compareMenuIcon.Height);
+        f.Window.CompareDocuments(f.Buffer("left.txt", "a"), f.Buffer("right.txt", "b")); f.Pump();
+        var comparisonButtons = f.Window.FindControl<Border>("ComparisonBar")!.GetVisualDescendants().OfType<Button>().ToArray();
+        Assert.Equal(3, comparisonButtons.Length);
+        foreach (var button in comparisonButtons)
+        {
+            var glyph = Assert.Single(button.GetVisualDescendants().OfType<ShapePath>());
+            Assert.InRange(glyph.Bounds.Width, 13.5, 14.5);
+            Assert.InRange(glyph.Bounds.Height, 13.5, 14.5);
+        }
     }
 
     [AvaloniaFact] public void TabsSitNextToEachOtherWithoutAGap()
@@ -620,6 +634,8 @@ public sealed class CompactUiRevisionTests
             Assert.Equal(0, caption.TranslatePoint(default, f.Window)!.Value.Y);
             Assert.Equal(new CornerRadius(0), caption.CornerRadius);
             var glyph = caption.GetVisualDescendants().OfType<ShapePath>().Single();
+            Assert.InRange(glyph.Bounds.Width, 13.5, 14.5);
+            Assert.InRange(glyph.Bounds.Height, 13.5, 14.5);
             var centre = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), caption)!.Value;
             Assert.Equal(22, centre.X, 1);
             Assert.Equal(24, centre.Y, 1);

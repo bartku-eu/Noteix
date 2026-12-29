@@ -1,5 +1,13 @@
 # Changelog
 
+## Build 261229003 (RC) — 2026-12-29
+
+- **Spójny rozmiar ikon:** wszystkie ikony akcji w głównej belce, lupa, kontrolki minimalizuj/maksymalizuj/zamknij, przyciski paska kart, ikona pliku na karcie oraz ikony porównywania mają wspólne pole 14 × 14 DIP.
+- **Główna belka:** kontrolki okna powiększone delikatnie z 12 do 14 DIP, lupa i ikony z lewej strony zmniejszone z 20 do 14 DIP; „Zapisz jako” ma dyskietkę 14 DIP z proporcjonalnym znacznikiem akcentu.
+- **Pasek kart i porównywanie:** przyciski `+`, podziału, porównywania i ikona pliku mają 14 DIP; pasek porównywania używa wektorowych strzałek i krzyżyka 14 DIP zamiast znaków tekstowych, a ikony menu i dialogów mają 14 DIP.
+
+Testy Release: 270/271 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261229003/`.
+
 ## Build 261229002 (RC) — 2026-12-29
 
 - **Główna belka:** ikony akcji powiększone do wspólnego pola 20 × 20 DIP i wyśrodkowane w przyciskach 38 DIP — 14 DIP marginesu od góry i dołu belki 48 DIP. „Zapisz jako” używa dyskietki 20 DIP identycznej jak „Zapisz”, a akcentowy znacznik mieści się w tym samym polu bez ujemnego marginesu.

@@ -87,7 +87,7 @@ public sealed class StageFiveTests
         for (var i = 0; i < 100 && !f.VM.SelectedWorkspace!.ComparisonEnabled; i++) await Task.Delay(10);
         await f.Window.ComparisonWork; Assert.Same(a, f.Left.Buffer); Assert.Same(b, f.Right.Buffer); Assert.Equal(1, f.Left.DifferenceLineCount); Assert.True(a.IsModified);
         a.Document.UndoStack.Undo(); await f.Window.ComparisonWork; Assert.Equal("left", a.Document.Text);
-        f.Window.FindControl<Border>("ComparisonBar")!.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "×").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        f.Window.FindControl<Button>("StopComparisonButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.False(f.VM.SelectedWorkspace!.ComparisonEnabled); Assert.Equal(0, f.Left.DifferenceLineCount); Assert.Equal(0, f.Right.DifferenceLineCount);
     }
     [AvaloniaFact] public void CtrlWheelZoomsOnlyHoveredPanelWithoutScrolling()

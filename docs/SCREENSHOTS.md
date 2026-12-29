@@ -1,8 +1,8 @@
 # Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261229002**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261229003**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
 
-Aplikacja nie używa akrylu, blur, mica ani glass; powierzchnie są w pełni nieprzezroczyste. Nowa belka okna zawiera akcje plikowe i wyszukiwarkę po prawej; ikony akcji i paska kart mają wspólne pola 20 i 16 DIP oraz równe marginesy góra/dół, karty są kwadratowe i stykają się krawędziami, a sidebar projektu ma przełącznik projektów. Menu główne zaczyna się w lewym górnym narożniku okna i nachodzi na belkę.
+Aplikacja nie używa akrylu, blur, mica ani glass; powierzchnie są w pełni nieprzezroczyste. Nowa belka okna zawiera akcje plikowe i wyszukiwarkę po prawej; wszystkie ikony belek, paska kart i porównywania mają wspólne pole 14 DIP oraz równe marginesy góra/dół, karty są kwadratowe i stykają się krawędziami, a sidebar projektu ma przełącznik projektów. Menu główne zaczyna się w lewym górnym narożniku okna i nachodzi na belkę.
 
 ## Strona startowa
 

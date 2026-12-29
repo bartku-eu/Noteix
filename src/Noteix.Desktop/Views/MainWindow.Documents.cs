@@ -253,8 +253,8 @@ public partial class MainWindow
     {
         Classes = { "noteixIcon" },
         Data = Avalonia.Media.Geometry.Parse(glyph),
-        Width = 15,
-        Height = 15,
+        Width = 14,
+        Height = 14,
         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
     };
     /// <summary>Builds the tool bar menu; kept separate from opening it so the icons and labels stay testable.</summary>

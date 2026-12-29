@@ -180,3 +180,7 @@ Dopracowanie kart i belki: tło karty kończy się równo z prawą ramką, `+` s
 ## Build 261229002 (RC) — 2026-12-29
 
 Wyrównanie ikon głównej belki i paska kart: wspólne pola 20 DIP (belka) i 16 DIP (pasek kart), równe marginesy góra/dół, znacznik „Zapisz jako” wewnątrz pola dyskietki, wyśrodkowany krzyżyk i zawartość karty na pełnej wysokości. Testy Release: 270/271. Build: `artifacts/build-261229002/`.
+
+## Build 261229003 (RC) — 2026-12-29
+
+Ujednolicenie rozmiaru ikon do 14 DIP: główna belka (akcje, lupa, kontrolki okna), pasek kart i porównywanie, w tym wektorowe strzałki/krzyżyk paska porównywania oraz ikony menu i dialogów. Testy Release: 270/271. Build: `artifacts/build-261229003/`.

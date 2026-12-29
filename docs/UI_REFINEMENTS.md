@@ -270,3 +270,10 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Główna belka 48 DIP: wszystkie ikony akcji mają pole 20 × 20 DIP i wspólny środek (14 DIP marginesu góra/dół); logo 22 DIP i kontrolki okna pozostają na tej samej linii środkowej. „Zapisz jako” ma dyskietkę 20 DIP jak „Zapisz” i znacznik akcentu w całości wewnątrz pola.
 - Pasek kart 40 DIP: nowy styl `Button.chrome.tabbar` (32 × 32 DIP, padding 6) i ikony 16 × 16 DIP dla `+`, podziału, porównywania i pliku na karcie — 12 DIP marginesu góra/dół. Szablony kart są wyrównane do góry pełnej wysokości 40 DIP, a krzyżyk jest wyśrodkowany bez ujemnego marginesu.
 - Testy Release: 270/271 (42/42 Editor, 228/229 Core; wyjątek ReadOnly na Linux/root).
+
+## Spójny rozmiar ikon 14 DIP — build 261229003
+
+- Wszystkie funkcjonalne ikony belek i kart używają jednego pola 14 × 14 DIP: akcje w głównej belce (folder, zapis, zapisz jako, zapisz wszystkie, cofnij/ponów), lupa, kontrolki okna 48 DIP oraz `+`, podział, porównywanie i plik na karcie w pasku 40 DIP.
+- Kontrolki okna powiększono delikatnie z 12 do 14 DIP, a lewe ikony i lupę zmniejszono z 20 do 14 DIP. Margines ikon w belce 48 DIP wynosi 17 DIP góra/dół, a w pasku kart 40 DIP — 13 DIP góra/dół.
+- Pasek porównywania ma wektorowe strzałki poprzedniej/następnej różnicy i krzyżyk 14 DIP; ikony menu i dialogów również mają 14 DIP.
+- Testy Release: 270/271 (42/42 Editor, 228/229 Core; wyjątek ReadOnly na Linux/root).
