@@ -1,6 +1,6 @@
 # Zrzuty ekranu
 
-Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261230011**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
+Zrzuty wykonane przez `Avalonia.Headless` (renderer Skia) na wersji **RC · Build 261230013**, w rozdzielczości 1280 × 800 DIP; okna dialogowe w ich rzeczywistych rozmiarach.
 
 Aplikacja nie używa akrylu, blur, mica ani glass; powierzchnie są w pełni nieprzezroczyste. Belka okna ma 36 DIP wysokości i po lewej samo logo (nazwa „Noteix” w tooltipie; hover zamienia logo w niebieskiego hamburgera (bez tła i obramowania), a otwarte menu ma klikalny przycisk X „Zamknij menu” z delikatnym cieniem na hover). Na stronie głównej belka pokazuje `+ Nowy plik`, `Otwórz folder` i `Otwórz plik`; przy otwartym pliku lub folderze widoczne są Cofnij/Ponów (o 20% mniejsze, bez separatora), Otwórz folder, Zapisz, Zapisz jako i Zapisz wszystkie. Wszystkie ikony belki są wyrównane do wspólnej osi optycznej z równymi marginesami góra/dół; karty mają 180 × 36 DIP, są kwadratowe i stykają się krawędziami; przy nadmiarze kart pojawiają się strzałki przewijania, a sidebar projektu ma przełącznik projektów i menu `+` z `Nowy plik…` / `Nowy folder…`. Sidebar styka się z paskiem kart bez szczeliny, a chevron `>` ma po lewej odstęp równy odstępowi do ikony pliku/folderu i stonowany kolor `WindowFrame`, zbliżony do obramowań/separatorów (także w ciemnym motywie). Nagłówek „PROJEKT” jest przesunięty wyżej (pierwszy wiersz sidebaru ma 38 DIP). Menu projektu i `+` mają ikony oraz zaokrąglone podświetlenie pozycji. Gutter edytora ma większy odstęp między numerami linii a kodem (14 DIP) i pozbawiony jest mocnego pionowego separatora. Menu główne zaczyna się w lewym górnym narożniku okna i nachodzi na belkę.
 
@@ -42,7 +42,7 @@ W menu projektu dostępna jest akcja „Zamknij projekt” (po zamknięciu ostat
 
 ![Dialog O aplikacji](screenshots/07-about.png)
 
-Dialog „O aplikacji” to dwuczęściowa karta według `Design.md §5.7`: po lewej logo, nazwa, opis oraz osobne pola **Wersja** (`RC`) i **Build** (`261230011`); po prawej **Twórca BARTKU.EU**, aktywne linki **Strona internetowa** (`https://bartku.eu`) i **GitHub** (`https://github.bartku.eu`), nieaktywne sloty **Facebook** i **X** z dopiskiem `wkrótce` oraz copyright `© 2026 BARTKU.EU`. Poniżej 560 DIP panel układa się pionowo z separatorem poziomym. Dialog zamyka się krzyżykiem w pasku tytułu (bez dolnego przycisku).
+Dialog „O aplikacji” to dwuczęściowa karta według `Design.md §5.7`: po lewej logo, nazwa, opis oraz osobne pola **Wersja** (`RC`) i **Build** (`261230013`); po prawej **Twórca BARTKU.EU**, aktywne linki **Strona internetowa** (`https://bartku.eu`) i **GitHub** (`https://github.bartku.eu`), nieaktywne sloty **Facebook** i **X** z dopiskiem `wkrótce` oraz copyright `© 2026 BARTKU.EU`. Poniżej 560 DIP panel układa się pionowo z separatorem poziomym. Dialog zamyka się krzyżykiem w pasku tytułu (bez dolnego przycisku).
 
 ![Dialog O aplikacji — motyw ciemny](screenshots/24-about-dark.png)
 

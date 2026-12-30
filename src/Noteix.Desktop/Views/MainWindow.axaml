@@ -378,7 +378,7 @@
    </Grid>
    <GridSplitter Name="SidebarSplitter" Grid.Column="0" Width="6" Margin="0,0,-3,0" HorizontalAlignment="Right" Background="Transparent" IsVisible="{Binding SelectedWorkspace.HasSidebar}" ResizeDirection="Columns" ResizeBehavior="CurrentAndNext" ZIndex="5"/>
   </Grid>
-  <Border Grid.Row="3" Background="{DynamicResource TabSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="14,0,4,4">
+  <Border Grid.Row="3" Background="{DynamicResource TabSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="14,0,4,0">
    <Grid ColumnDefinitions="*"><ContentControl Name="UnifiedStatus" VerticalAlignment="Center" VerticalContentAlignment="Center" IsVisible="{Binding SelectedWorkspace.HasDocument}"/><TextBlock IsVisible="{Binding !SelectedWorkspace.HasDocument}" Name="Status" FontSize="11" Foreground="{DynamicResource MutedInk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Grid>
   </Border>
   <Button Name="MinimapButton" Grid.Row="3" Classes="chrome status minimapToggle" Click="ToggleMinimapFromStatus" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,2,4,0" IsVisible="{Binding SelectedWorkspace.HasDocument}" ToolTip.Tip="Pokaż minimapę" AutomationProperties.Name="Pokaż minimapę"><Path Width="11" Height="11" Stretch="Uniform" StrokeThickness="1.25" Data="M 2.5,4 H 17.5 Q 19.5,4 19.5,6 V 18 Q 19.5,20 17.5,20 H 2.5 Q 0.5,20 0.5,18 V 6 Q 0.5,4 2.5,4 Z M 13.5,4.4 V 19.6 M 15.5,7 H 17.5 M 15.5,10 H 17.5 M 15.5,13 H 17.5"/></Button>

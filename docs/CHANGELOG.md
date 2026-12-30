@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 261230013 (RC) — 2026-12-30
+
+- **Pasek statusu — wspólna linia:** usunięto dolny padding 4 DIP z paska statusu (`Padding="14,0,4,0"`), więc `Wiersz 1, kolumna 1`, `UTF-8`, `LF`, język i `100%` są wyrównane do tej samej linii co ikona minimapy (różnica środków ≤ 1 DIP); ikona pozostała na obniżonej pozycji `Margin="0,2,4,0"`.
+- **Zamykanie karty Home:** karta „Strona startowa” zamyka aplikację tylko wtedy, gdy jest jedyną otwartą kartą (`Workspaces.Count == 1`). Jeśli otwarty jest dokument lub projekt, zamknięcie Home usuwa tylko tę kartę i przełącza na pozostałą kartę.
+- **Testy:** dodano `ClosingHomeWithAnotherTabOnlyClosesHomeTab`; zaktualizowano testy pozycji ikony/paska statusu. Testy Release: 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230013/`. Odświeżono zrzuty.
+
 ## Build 261230011 (RC) — 2026-12-30
 
 - **Ikona minimapy niżej:** `MinimapButton` ma `VerticalAlignment=Center` i `Margin="0,2,4,0"` — ikona 11 DIP jest przesunięta o 2 DIP w dół względem poprzedniego wyrównania (środek ok. 2 DIP poniżej środka `ZoomButton`, bliżej dolnej linii paska statusu i tekstu `UTF-8`/`100%`).

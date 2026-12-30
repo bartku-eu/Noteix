@@ -435,3 +435,9 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - Zmieniono `MinimapButton.Margin` z `0,0,4,2` na `0,2,4,0` przy `VerticalAlignment=Center`; przycisk 24 × 18 DIP z ikoną 11 DIP przesunął się o 2 DIP w dół. Ikona leży teraz ok. 2 DIP poniżej środka `ZoomButton` i optycznie na linii tekstu paska statusu.
 - Zaktualizowano test `StatusBarMinimapButtonTogglesBothPanesAndPersists` (odstępy od dołu i relacja środka ikony do `ZoomButton`). Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root).
 
+## Wspólna linia paska statusu i zamykanie Home — build 261230013
+
+- **Pasek statusu:** `MainWindow` używa `Padding="14,0,4,0"` (wcześniej dolny padding 4 DIP); cała zawartość `UnifiedStatus`/`StatusPanel` przesunęła się o 2 DIP w dół i pokrywa się z osią ikony `MinimapButton` (`Margin="0,2,4,0"`, `VerticalAlignment=Center`, ikona 11 DIP). Na zrzucie środek tekstu wypada ok. 1 px nad środkiem ikony, co czyta się jako jedna linia.
+- **Home:** `CloseWorkspaceAsync` i `CloseTab` zamykają aplikację tylko dla `workspace.IsHome && ViewModel.Workspaces.Count == 1`. Przy Home + innej karcie wywoływane jest `ViewModel.CloseWorkspaceCommand.Execute(home)` i wybór pozostałej karty; zamknięcie ostatniego dokumentu nadal tworzy nową kartę Home.
+- **Testy:** `ClosingHomeWithAnotherTabOnlyClosesHomeTab`, aktualizacja `StatusBarMinimapButtonTogglesBothPanesAndPersists` i `StatusBarIsShorterAndSharesOneBaseline`. Testy Release: 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root).
+

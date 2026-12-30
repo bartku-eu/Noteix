@@ -160,7 +160,7 @@ public partial class MainWindow : Window
     {
         e.Handled = true;
         if (sender is not Button { Tag: HomeWorkspaceViewModel workspace }) return;
-        if (workspace.IsHome)
+        if (workspace.IsHome && ViewModel.Workspaces.Count == 1)
         {
             if (ioBusy) Dispatcher.UIThread.Post(Close);
             else Close();

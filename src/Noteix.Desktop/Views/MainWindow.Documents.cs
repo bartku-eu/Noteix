@@ -167,8 +167,8 @@ public partial class MainWindow
     }
     private async Task CloseWorkspaceAsync(HomeWorkspaceViewModel workspace)
     {
-        // Closing a Home tab exits the application; closing the last document creates a fresh Home tab.
-        if (workspace.IsHome)
+        // Closing Home exits only when it is the last tab; closing the last document creates a fresh Home tab.
+        if (workspace.IsHome && ViewModel.Workspaces.Count == 1)
         {
             if (ioBusy) Dispatcher.UIThread.Post(Close);
             else Close();

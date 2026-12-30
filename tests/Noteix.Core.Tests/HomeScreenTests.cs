@@ -96,6 +96,24 @@ public sealed class HomeScreenTests
     }
 
     [AvaloniaFact]
+    public async Task ClosingHomeWithAnotherTabOnlyClosesHomeTab()
+    {
+        using var f = new Fixture();
+        f.VM.OpenDocument(new DocumentBuffer()); f.Pump();
+        var document = f.VM.SelectedWorkspace!;
+        Click(f.Window.FindControl<Button>("AddTabButton")!); f.Pump();
+        var home = f.VM.SelectedWorkspace!;
+        Assert.True(home.IsHome);
+        Assert.Equal(2, f.VM.Workspaces.Count);
+        PressCtrl(f.Window, PhysicalKey.W);
+        await WaitUntil(() => !f.VM.Workspaces.Contains(home));
+        Assert.True(f.Window.IsVisible);
+        Assert.Single(f.VM.Workspaces);
+        Assert.Same(document, f.VM.SelectedWorkspace);
+        Assert.False(document.IsHome);
+    }
+
+    [AvaloniaFact]
     public async Task ProjectAddMenuCreatesSubfolderThroughCompactDialog()
     {
         using var f = new Fixture();

@@ -1,3 +1,7 @@
+# Aktualizacja Build 261230013 (RC) — 2026-12-30
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261230013/` (framework-dependent, bez ZIP). Zmiany: cała zawartość paska statusu jest wyrównana do jednej linii z ikoną minimapy (padding paska `14,0,4,0`), a karta „Strona startowa” zamyka aplikację tylko wtedy, gdy nie ma innych otwartych kart; w przeciwnym razie zamyka tylko siebie i przełącza na pozostałą kartę. Testy Release: 300 z 301 (42/42 Editor i 258/259 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `23-minimap-dark.png` i pozostałe. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261230011 (RC) — 2026-12-30
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261230011/` (framework-dependent, bez ZIP). Zmiana: ikona minimapy w pasku statusu (11 DIP) została obniżona o 2 DIP (`Margin="0,2,4,0"`, `VerticalAlignment=Center`), aby leżała optycznie w linii tekstu paska statusu. Testy Release: 299 z 300 (42/42 Editor i 257/258 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `23-minimap-dark.png` i pozostałe. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
