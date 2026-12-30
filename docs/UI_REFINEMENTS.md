@@ -446,3 +446,8 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - `MainWindow`: `Padding="14,0,4,2"` na pasku statusu (o 1 DIP mniej miejsca na dole niż w 261230013), `MinimapButton.Margin="0,0,4,0"` przy `VerticalAlignment=Center`. Wszystkie elementy (`CaretStatus`, `UTF-8`, `LF`, język, `100%`, ikona minimapy) leżą w tej samej linii i zostały podniesione o 1 DIP względem poprzedniego builda.
 - Testy: zaktualizowano oczekiwany padding paska w `CompactUiRevisionTests` i `RcReadinessTests`; pełny zestaw 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root).
 
+## Optyczne wyrównanie tekstu paska statusu — build 261230015
+
+- `MainWindow` status bar: `Padding="14,0,4,4"` (o 1 DIP większy dolny padding niż w 261230014), bez zmian w `MinimapButton` (`Margin="0,0,4,0"`, `VerticalAlignment=Center`). Tekst i przyciski statusu są podniesione o 1 DIP względem ikony, co równoważy górny/dolny margines tekstu w Segoe UI; ikona pozostaje wyśrodkowana w wierszu.
+- Testy: `RcReadinessTests` sprawdza teraz oczekiwane przesunięcie środka ikony względem `ZoomButton` (1–2 DIP), `CompactUiRevisionTests` sprawdza nowy padding. Pełny zestaw: 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root).
+

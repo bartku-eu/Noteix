@@ -82,7 +82,7 @@ public sealed class RcReadinessTests
         Assert.Equal(((SolidColorBrush)palette["MutedInk"]!).Color, ((ISolidColorBrush)icon.Stroke!).Color);
         Assert.True(button.TranslatePoint(default, f.Window)!.Value.X > zoom.TranslatePoint(default, f.Window)!.Value.X);
         var statusBorder = (Border)f.Window.FindControl<Grid>("WindowLayout")!.Children[3];
-        Assert.Equal(new Thickness(14, 0, 4, 2), statusBorder.Padding);
+        Assert.Equal(new Thickness(14, 0, 4, 4), statusBorder.Padding);
         Assert.Equal(new Thickness(10, 0, 24, 0), Assert.IsType<Border>(status.Content).Padding);
         var rowOrigin = statusBorder.TranslatePoint(default, f.Window)!.Value;
         var rowRight = rowOrigin.X + statusBorder.Bounds.Width;
@@ -98,7 +98,7 @@ public sealed class RcReadinessTests
         Assert.InRange(rowBottom - buttonBottom, 2, 4);
         var zoomCenter = zoom.TranslatePoint(new Point(0, zoom.Bounds.Height / 2), f.Window)!.Value.Y;
         var iconCenter = icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), f.Window)!.Value.Y;
-        Assert.InRange(Math.Abs(iconCenter - zoomCenter), 0, 1);
+        Assert.InRange(iconCenter - zoomCenter, 1, 2);
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
         Assert.True(f.Pane.MinimapEnabled);
         Assert.True(f.Pane.FindControl<Border>("FloatingOverview")!.IsVisible);

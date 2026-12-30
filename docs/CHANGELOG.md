@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 261230015 (RC) — 2026-12-30
+
+- **Pasek statusu — optyczne wyrównanie tekstu:** treść paska (`Wiersz 1, kolumna 1`, `UTF-8`, `LF`, język, `100%`) jest podniesiona o kolejny 1 DIP (`Padding="14,0,4,4"`), kompensując niższą linię bazową Segoe UI; ikona minimapy pozostała bez zmian (`Margin="0,0,4,0"`, idealnie wyśrodkowana). Górny i dolny margines tekstu są teraz optycznie równe.
+
+Testy Release: 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230015/`. Odświeżono zrzuty.
+
 ## Build 261230014 (RC) — 2026-12-30
 
 - **Pasek statusu — korekta pionowa:** cała zawartość paska statusu została przesunięta o 1 DIP w górę (`Padding="14,0,4,2"`), a ikona minimapy ma `Margin="0,0,4,0"`; tekst i ikona pozostają w jednej linii, ale nie są już zbyt nisko względem górnej krawędzi paska.

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230014</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
+  Status: <strong>RC</strong> · Build <strong>261230015</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Screenshots
 
-Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261230014** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261230015** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Home | Tabbed editor |
 | :---: | :---: |
@@ -86,7 +86,7 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261230014** 
 | UI | Avalonia 11.3.22, AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm |
 | Highlighting | TextMateSharp |
 | Platform | Windows 11 x64 desktop + Surface Go 2 (150%); Linux planned after RTM |
-| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261230014` |
+| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261230015` |
 
 ## Getting started
 
