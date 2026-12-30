@@ -1,3 +1,7 @@
+# Aktualizacja Build 261230011 (RC) — 2026-12-30
+
+Przygotowano standardowy build Windows x64 w `artifacts/build-261230011/` (framework-dependent, bez ZIP). Zmiana: ikona minimapy w pasku statusu (11 DIP) została obniżona o 2 DIP (`Margin="0,2,4,0"`, `VerticalAlignment=Center`), aby leżała optycznie w linii tekstu paska statusu. Testy Release: 299 z 300 (42/42 Editor i 257/258 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `23-minimap-dark.png` i pozostałe. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.
+
 # Aktualizacja Build 261230010 (RC) — 2026-12-30
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261230010/` (framework-dependent, bez ZIP). Zmiana: usunięto dolny przycisk „Zamknij” z dialogu „O aplikacji” (zamykanie krzyżykiem paska tytułu) i zmniejszono ciało dialogu do 760 × 416 DIP; panel pozostaje skalowalny i przewijany. Testy Release: 299 z 300 (42/42 Editor i 257/258 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `07-about.png` i `24-about-dark.png` oraz pozostałe. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

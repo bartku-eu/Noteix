@@ -94,11 +94,11 @@ public sealed class RcReadinessTests
         var iconBottom = icon.TranslatePoint(new Point(0, icon.Bounds.Height), f.Window)!.Value.Y;
         Assert.Equal(24, button.Bounds.Width, 1);
         Assert.InRange(rowRight - buttonRight, 3, 5);
-        Assert.InRange(rowBottom - iconBottom, 7, 10);
-        Assert.InRange(rowBottom - buttonBottom, 4, 6);
+        Assert.InRange(rowBottom - iconBottom, 5, 8);
+        Assert.InRange(rowBottom - buttonBottom, 2, 4);
         var zoomCenter = zoom.TranslatePoint(new Point(0, zoom.Bounds.Height / 2), f.Window)!.Value.Y;
         var iconCenter = icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), f.Window)!.Value.Y;
-        Assert.InRange(Math.Abs(iconCenter - zoomCenter), 0, 0.6);
+        Assert.InRange(iconCenter - zoomCenter, 1.5, 2.5);
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
         Assert.True(f.Pane.MinimapEnabled);
         Assert.True(f.Pane.FindControl<Border>("FloatingOverview")!.IsVisible);

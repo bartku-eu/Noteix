@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 261230011 (RC) — 2026-12-30
+
+- **Ikona minimapy niżej:** `MinimapButton` ma `VerticalAlignment=Center` i `Margin="0,2,4,0"` — ikona 11 DIP jest przesunięta o 2 DIP w dół względem poprzedniego wyrównania (środek ok. 2 DIP poniżej środka `ZoomButton`, bliżej dolnej linii paska statusu i tekstu `UTF-8`/`100%`).
+
+Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230011/`. Odświeżono zrzuty `23-minimap-dark.png` i pozostałe.
+
 ## Build 261230010 (RC) — 2026-12-30
 
 - **Dialog „O aplikacji” bez dolnego przycisku Zamknij:** okno zamyka się wyłącznie krzyżykiem `X` w pasku tytułu (standard `NoteixDialog`). Usunięto przycisk z dołu i zmniejszono ciało dialogu z 760 × 478 do 760 × 416 DIP; panel pozostaje przewijany i skalowalny.

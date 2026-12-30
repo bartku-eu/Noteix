@@ -1,9 +1,9 @@
 {
   "date": "2026-12-30",
-  "sequence": 10,
-  "buildId": "261230010",
-  "versionCode": 44,
+  "sequence": 11,
+  "buildId": "261230011",
+  "versionCode": 45,
   "phase": "RC",
-  "versionName": "RC-261230010",
+  "versionName": "RC-261230011",
   "lastResult": "allocated"
 }

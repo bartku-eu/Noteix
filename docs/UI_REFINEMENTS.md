@@ -430,3 +430,8 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - `AboutLocalization` nie zawiera już nieużywanej etykiety przycisku zamknięcia; testy sprawdzają brak przycisku `Zamknij`/`Close` w treści dialogu.
 - Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root).
 
+## Korekta pionowej pozycji ikony minimapy — build 261230011
+
+- Zmieniono `MinimapButton.Margin` z `0,0,4,2` na `0,2,4,0` przy `VerticalAlignment=Center`; przycisk 24 × 18 DIP z ikoną 11 DIP przesunął się o 2 DIP w dół. Ikona leży teraz ok. 2 DIP poniżej środka `ZoomButton` i optycznie na linii tekstu paska statusu.
+- Zaktualizowano test `StatusBarMinimapButtonTogglesBothPanesAndPersists` (odstępy od dołu i relacja środka ikony do `ZoomButton`). Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root).
+
