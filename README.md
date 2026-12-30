@@ -48,6 +48,17 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261230015** 
 | :---: | :---: |
 | ![About](docs/screenshots/07-about.png) | ![About dark](docs/screenshots/24-about-dark.png) |
 
+## Releases
+
+Current prerelease: **[Noteix RC · Build 261230015](https://github.com/bartku-eu/Noteix/releases/tag/rc-261230015)** — Windows 11 x64.
+
+| Package | What it is | Requirement |
+| --- | --- | --- |
+| [Noteix-RC-261230015-Windows-x64-Framework-Dependent.zip](https://github.com/bartku-eu/Noteix/releases/download/rc-261230015/Noteix-RC-261230015-Windows-x64-Framework-Dependent.zip) | Application only; uses the .NET runtime installed on the machine | .NET 10 Runtime (x64) installed |
+| [Noteix-RC-261230015-Windows-x64-Self-Contained.zip](https://github.com/bartku-eu/Noteix/releases/download/rc-261230015/Noteix-RC-261230015-Windows-x64-Self-Contained.zip) | Application with the complete .NET runtime bundled | None — extract and run `Noteix.Desktop.exe` |
+
+Both packages contain the application files at the ZIP root; extract to a writable folder and run `Noteix.Desktop.exe`. SHA-256 checksums and release notes are attached to the GitHub Release.
+
 ## Features
 
 - **Interface:** 36 DIP top bar with optically centred icons — Home shows `+ New file`, `Open folder` and `Open file`, while an open document/folder brings back undo/redo (20% smaller), Open folder, Save, Save As and Save All; a right-side single-pill search field (`Ctrl+K`) and window controls; logo swaps to a hamburger on hover, and the open menu uses a clickable X + “Zamknij menu” in the same slot; square 180 × 36 DIP tabs touching edge to edge above the editor, with scroll arrows on overflow; compact project sidebar touching the tab strip, with project switcher, `+` menu for new file/folder, project tabs, “Close project” and a “No project” single-file mode; Home action tiles fill three equal columns; syntax gutter with breathing room around line numbers. Closing the last document opens Home, and closing Home exits the app.

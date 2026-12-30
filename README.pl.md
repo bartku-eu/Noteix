@@ -48,6 +48,17 @@ Zrzuty wykonane przez `Avalonia.Headless` na wersji **RC · Build 261230015**. P
 | :---: | :---: |
 | ![O aplikacji](docs/screenshots/07-about.png) | ![O aplikacji — ciemny](docs/screenshots/24-about-dark.png) |
 
+## Wydania
+
+Aktualny prerelease: **[Noteix RC · Build 261230015](https://github.com/bartku-eu/Noteix/releases/tag/rc-261230015)** — Windows 11 x64.
+
+| Paczka | Co zawiera | Wymagania |
+| --- | --- | --- |
+| [Noteix-RC-261230015-Windows-x64-Framework-Dependent.zip](https://github.com/bartku-eu/Noteix/releases/download/rc-261230015/Noteix-RC-261230015-Windows-x64-Framework-Dependent.zip) | Sama aplikacja; korzysta z zainstalowanego środowiska .NET | Zainstalowany .NET 10 Runtime (x64) |
+| [Noteix-RC-261230015-Windows-x64-Self-Contained.zip](https://github.com/bartku-eu/Noteix/releases/download/rc-261230015/Noteix-RC-261230015-Windows-x64-Self-Contained.zip) | Aplikacja z dołączonym pełnym środowiskiem .NET | Brak — wystarczy rozpakować i uruchomić `Noteix.Desktop.exe` |
+
+Obie paczki to spakowane pliki aplikacji w katalogu głównym ZIP; wystarczy rozpakować do zapisywalnego folderu i uruchomić `Noteix.Desktop.exe`. Sumy SHA-256 i opis wydania znajdują się na stronie GitHub Release.
+
 ## Funkcje
 
 - **Interfejs:** własna nieprzezroczysta belka okna 36 DIP z ikonami wyrównanymi do wspólnej osi optycznej — na stronie głównej `+ Nowy plik`, `Otwórz folder` i `Otwórz plik`, a przy otwartym dokumencie/folderze Cofnij/Ponów (o 20% mniejsze), Otwórz folder, Zapisz, Zapisz jako i Zapisz wszystkie; logo zmieniające się w hamburgera na hover, otwarte menu z klikalnym X + „Zamknij menu” w tym samym miejscu; jedna pigułka wyszukiwania (`Ctrl+K`) z lupą, polem i krzyżykiem; aktywne karty o stałej szerokości 180 × 36 DIP z przewijaniem i strzałkami przy nadmiarze; kompaktowy sidebar projektu stykający się z paskiem kart, z menu `+` (nowy plik/folder), zakładkami projektu, akcją „Zamknij projekt” i trybem „Bez projektu”; kafle akcji na stronie głównej w trzech równych kolumnach; gutter z oddechem wokół numerów linii. Zamknięcie ostatniego dokumentu otwiera stronę główną, a zamknięcie strony głównej zamyka aplikację.

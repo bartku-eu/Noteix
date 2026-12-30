@@ -1,3 +1,11 @@
+# Publikacja RC — Build 261230015 (2026-12-30)
+
+Przygotowano i opublikowano jako **prerelease** GitHub Release `rc-261230015` (repozytorium `bartku-eu/Noteix` ustawione jako publiczne):
+
+- `Noteix-RC-261230015-Windows-x64-Framework-Dependent.zip` — 13 MB, wymaga zainstalowanego .NET 10 Runtime (x64); SHA-256 `a2c6486a5760db84611404541b830855df69b56487dfb72da58ef876c45b9974`.
+- `Noteix-RC-261230015-Windows-x64-Self-Contained.zip` — 47 MB, zawiera pełne środowisko .NET 10; SHA-256 `d280d029b03f9198b6692c87b64a9e0f82473f2e7fe5322850e1cc2bcb7d0d62`.
+- Pliki źródłowe paczek lokalnie w `Releases/Noteix-RC-261230015/` (katalog ignorowany w Git); obie paczki ZIP mają pliki aplikacji w katalogu głównym i zostały sprawdzone pod kątem integralności oraz obecności `Noteix.Desktop.exe`. Testy pozostają 300/301 (znany wyjątek ReadOnly na Linux/root); weryfikacja Windows/Surface Go 2 150% nadal po stronie właściciela.
+
 # Aktualizacja Build 261230015 (RC) — 2026-12-30
 
 Przygotowano standardowy build Windows x64 w `artifacts/build-261230015/` (framework-dependent, bez ZIP). Korekta: tekst i kontrolki paska statusu zostały podniesione o 1 DIP (`Padding="14,0,4,4"`), aby górny i dolny margines tekstu były optycznie równe (kompensacja linii bazowej Segoe UI); ikona minimapy pozostała idealnie wyśrodkowana (`Margin="0,0,4,0"`). Testy Release: 300 z 301 (42/42 Editor i 258/259 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Odświeżono zrzuty `23-minimap-dark.png` i pozostałe. Nie wykonano natywnej weryfikacji Windows/Surface Go 2 150%.

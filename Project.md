@@ -145,6 +145,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | `docs/screenshots/` | galeria w README i docs |
 | `artifacts/ui-proof/rc22/` | zrzuty weryfikacyjne RC |
 | `artifacts/build-261230015/` | standardowy build RC (ignorowany w Git) |
+| `Releases/Noteix-RC-261230015/` | opublikowane paczki ZIP Framework-Dependent i Self-Contained (ignorowane w Git) |
 | `build-state.json` | stan licznika Build ID (trackowany w Git) |
 
 ## 12. Development stages
@@ -152,7 +153,7 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 | Stage | Phase | Goal | Deliverables | Acceptance criteria |
 |---|---|---|---|---|
 | 1–6 | Pre-Alpha…Beta | Fundament, edytor, foldery, porównywanie | kod + testy + paczki | zielone testy, build |
-| 7 | RC | Kandydat produkcyjny | RC Build 261230015, dokumentacja, zrzuty | 300/301 testów, walidacja Windows/Surface Go 2 |
+| 7 | RC | Kandydat produkcyjny | RC Build 261230015, paczki ZIP, GitHub Release `rc-261230015`, repozytorium publiczne, dokumentacja, zrzuty | 300/301 testów, walidacja Windows/Surface Go 2 |
 | 8 | RTM | Finalne wydanie | instalatory, release notes | zatwierdzenie właściciela |
 
 ## 13. Acceptance criteria
@@ -203,4 +204,4 @@ Uzasadnienie: kompaktowy, użyteczny edytor tekstu dla autora; odchylenia są ce
 - **Owner-approved technical choices:** Avalonia 11.3.22, .NET 10, framework-dependent, Windows x64, skrót `.lnk`; 1.0 Windows-only, Linux później.
 - **Approval required before:** RTM, wybór licencji, publikacja GitHub Release, zmiana widoczności repozytorium, migracja struktury katalogów.
 - **Other project-specific instructions:** komunikacja po polsku; raportować co niezweryfikowane natywnie.
-- **Build identity (Release.md):** standardowe buildy w `artifacts/build-<BuildID>/`, logi w `/tmp/opencode/noteix-build-logs/`; `Releases/` zarezerwowane dla zatwierdzonych milestone’ów i nie jest tworzone automatycznie.
+- **Build identity (Release.md):** standardowe buildy w `artifacts/build-<BuildID>/`, logi w `/tmp/opencode/noteix-build-logs/`; `Releases/` zarezerwowane dla zatwierdzonych milestone’ów (dla RC 261230015 zatwierdzone przez właściciela i opublikowane jako GitHub Release `rc-261230015`).
