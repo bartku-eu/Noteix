@@ -25,23 +25,30 @@ public sealed class WindowTests
     private static MainWindow CreateWindow() => new(new SettingsStore(Path.Combine(Path.GetTempPath(), "Noteix-absent-" + Guid.NewGuid(), "settings.json"))) { DataContext = new MainWindowViewModel() };
 
     [AvaloniaFact]
-    public void KeyboardShortcutsAddSwitchAndCloseTabs()
+    public async Task KeyboardShortcutsAddSwitchAndCloseTabs()
     {
         var window = CreateWindow();
         window.Show();
         try
         {
             var vm = (MainWindowViewModel)window.DataContext!;
-            var first = vm.SelectedWorkspace;
+            window.KeyPressQwerty(PhysicalKey.N, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.N, RawInputModifiers.Control);
+            var document = vm.SelectedWorkspace!;
+            Assert.False(document.IsHome);
             window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.Control);
             window.KeyReleaseQwerty(PhysicalKey.T, RawInputModifiers.Control);
             Assert.Equal(2, vm.Workspaces.Count);
+            Assert.True(vm.SelectedWorkspace!.IsHome);
             window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.Control);
             window.KeyReleaseQwerty(PhysicalKey.Tab, RawInputModifiers.Control);
-            Assert.Same(first, vm.SelectedWorkspace);
+            Assert.Same(document, vm.SelectedWorkspace);
             window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control);
             window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
+            for (var i = 0; i < 100 && vm.Workspaces.Count != 1; i++) await Task.Delay(10);
+            Assert.True(window.IsVisible);
             Assert.Single(vm.Workspaces);
+            Assert.True(vm.SelectedWorkspace!.IsHome);
         }
         finally { window.Close(); }
     }
@@ -159,8 +166,10 @@ public sealed class WindowTests
             window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
             dialog = Assert.Single(window.OwnedWindows);
             dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Nie zapisuj").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await Task.Delay(20);
-            Assert.False(window.IsVisible);
+            for (var i = 0; i < 100 && !vm.SelectedWorkspace!.IsHome; i++) await Task.Delay(10);
+            Assert.True(window.IsVisible);
+            Assert.True(vm.SelectedWorkspace!.IsHome);
+            Assert.NotSame(original, vm.SelectedWorkspace);
         }
         finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); }
     }
@@ -193,8 +202,10 @@ public sealed class WindowTests
             await window.OpenPathAsync(path); vm.SelectedWorkspace!.Buffer!.Document.Text = "saved on close";
             window.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control); window.KeyReleaseQwerty(PhysicalKey.W, RawInputModifiers.Control);
             Assert.Single(window.OwnedWindows).GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Zapisz").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            for (var i = 0; i < 100 && window.IsVisible; i++) await Task.Delay(10);
-            Assert.False(window.IsVisible); Assert.Equal("saved on close", await File.ReadAllTextAsync(path));
+            for (var i = 0; i < 100 && !vm.SelectedWorkspace!.IsHome; i++) await Task.Delay(10);
+            Assert.True(window.IsVisible);
+            Assert.True(vm.SelectedWorkspace!.IsHome);
+            Assert.Equal("saved on close", await File.ReadAllTextAsync(path));
         }
         finally { foreach (var workspace in vm.Workspaces) workspace.Buffer = null; window.Close(); Directory.Delete(directory, true); }
     }
@@ -250,7 +261,10 @@ public sealed class WindowTests
         {
             UiMenu.Invoke(window, "O aplikacji…");
             var dialog = Assert.Single(window.OwnedWindows);
-            Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == $"Wersja {Noteix.Desktop.BuildInfo.Display}");
+            var panel = Assert.Single(dialog.GetVisualDescendants().OfType<AboutPanel>());
+            Assert.Equal(Noteix.Desktop.BuildInfo.Phase, panel.FindControl<TextBlock>("VersionValue")!.Text);
+            Assert.Equal(Noteix.Desktop.BuildInfo.BuildId, panel.FindControl<TextBlock>("BuildValue")!.Text);
+            Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<Button>(), b => b.Content as string is "Zamknij" or "Close");
             dialog.Close();
         }
         finally { window.Close(); }

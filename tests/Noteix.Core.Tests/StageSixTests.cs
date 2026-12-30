@@ -167,15 +167,17 @@ public sealed class StageSixTests
     [AvaloniaFact] public async Task NavigationIconsAndFooterAreCentered()
     {
         using var f = new Fixture(); await f.Window.OpenPathAsync(f.File("file.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var undo = f.Window.FindControl<Button>("TopUndoButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(undo.Content); Assert.True(path.Width >= 14); Assert.NotNull(path.Stroke); Assert.True(path.StrokeThickness >= 1.5);
+        var undo = f.Window.FindControl<Button>("TopUndoButton")!; var path = Assert.IsType<Avalonia.Controls.Shapes.Path>(undo.Content); Assert.True(path.Width >= 11); Assert.NotNull(path.Stroke); Assert.True(path.StrokeThickness >= 1.5);
         var language = f.Left.FindControl<TextBlock>("LanguageStatus")!; var encoding = f.Left.FindControl<Button>("EncodingButton")!;
         var a = language.TranslatePoint(new Point(0, language.Bounds.Height / 2), f.Window)!.Value.Y; var b = encoding.TranslatePoint(new Point(0, encoding.Bounds.Height / 2), f.Window)!.Value.Y;
         Assert.InRange(Math.Abs(a - b), 0, 1);
-        foreach (var button in f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")))
+        foreach (var button in f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar") && b.IsEffectivelyVisible))
         {
-            var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First(p => p.Width >= 14);
-            var center = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value.Y;
-            Assert.InRange(Math.Abs(center - button.Bounds.Height / 2), 0, 1);
+            var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().OrderByDescending(p => p.Width).First();
+            var gb = icon.RenderedGeometry?.Bounds ?? icon.Data!.Bounds;
+            var top = icon.TranslatePoint(new Point(gb.X, gb.Y), button)!.Value.Y;
+            var bottom = icon.TranslatePoint(new Point(gb.X + gb.Width, gb.Y + gb.Height), button)!.Value.Y;
+            Assert.InRange(Math.Abs((top + bottom) / 2 - button.Bounds.Height / 2), 0, 1);
         }
     }
 }

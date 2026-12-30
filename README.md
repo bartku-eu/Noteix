@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261229019</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
+  Status: <strong>RC</strong> · Build <strong>261230010</strong> · Windows 11 x64 (desktop + Surface Go 2 at 150% scaling)
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Screenshots
 
-Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229019** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261230010** build. Full gallery: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Home | Tabbed editor |
 | :---: | :---: |
@@ -40,9 +40,18 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229019** 
 | :---: | :---: |
 | ![Tab scrolling](docs/screenshots/14-tab-scroll.png) | ![Top-bar search](docs/screenshots/15-top-search.png) |
 
+| Home settings | Favorites on Home |
+| :---: | :---: |
+| ![Home settings](docs/screenshots/16-home-settings.png) | ![Favorites](docs/screenshots/17-home-favorites.png) |
+
+| About | About (dark) |
+| :---: | :---: |
+| ![About](docs/screenshots/07-about.png) | ![About dark](docs/screenshots/24-about-dark.png) |
+
 ## Features
 
-- **Interface:** 48 DIP top bar with file actions, undo/redo, a right-side single-pill search field (`Ctrl+K`) and window controls; logo swaps to a hamburger on hover, and the open menu uses a clickable X + “Zamknij menu” in the same slot; square 180 × 36 DIP tabs touching edge to edge above the editor, with scroll arrows on overflow; folder = project sidebar with project switcher, project file tabs, external files and a “No project” single-file mode; syntax gutter with breathing room around line numbers.
+- **Interface:** 36 DIP top bar with optically centred icons — Home shows `+ New file`, `Open folder` and `Open file`, while an open document/folder brings back undo/redo (20% smaller), Open folder, Save, Save As and Save All; a right-side single-pill search field (`Ctrl+K`) and window controls; logo swaps to a hamburger on hover, and the open menu uses a clickable X + “Zamknij menu” in the same slot; square 180 × 36 DIP tabs touching edge to edge above the editor, with scroll arrows on overflow; compact project sidebar touching the tab strip, with project switcher, `+` menu for new file/folder, project tabs, “Close project” and a “No project” single-file mode; Home action tiles fill three equal columns; syntax gutter with breathing room around line numbers. Closing the last document opens Home, and closing Home exits the app.
+- **Home screen:** new tabs open the Home screen by default (an option in Home settings switches to a blank new file); compact left-aligned brand header, Home settings button, action tiles, recent files/folders and Favorites (add any file or folder from the project tree or recents).
 - **Themes:** 5 colour palettes (Classic, Graphite, Ocean Deep, Plum Dusk, Sand), each in light and dark variants; “Icons above editor” setting.
 - **Editing and files:** new documents, open, save and Save As, drag-and-drop onto the window, undo/redo, comments, duplicate/move lines, auto-indent and bracket highlighting.
 - **Encodings and saving:** UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1250; preserves CRLF, LF, CR and mixed line endings; atomic save and protection against overwriting external changes.
@@ -77,7 +86,7 @@ Screenshots rendered with `Avalonia.Headless` for the **RC · Build 261229019** 
 | UI | Avalonia 11.3.22, AvaloniaEdit 11.3.0, CommunityToolkit.Mvvm |
 | Highlighting | TextMateSharp |
 | Platform | Windows 11 x64 desktop + Surface Go 2 (150%); Linux planned after RTM |
-| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261229019` |
+| Build | `YYMMDDNNN` Build ID in `build-state.json`; current `RC · Build 261230010` |
 
 ## Getting started
 
@@ -87,7 +96,7 @@ Requires the .NET 10 SDK. Run from source with `dotnet run --project src/Noteix.
 dotnet test Noteix.slnx -c Release /p:BuildId=<ID> /p:Phase=RC
 ```
 
-Tests: **281/282** pass on Linux; the only exception is `ReadOnlyFileIsNotModified` (root ignores the attribute). Full Windows 11 / Surface Go 2 / 150% verification remains with the owner. Session data lives in `%LOCALAPPDATA%/Noteix/sessions` (atomic writes, SHA-256, `.bak`; copies are unencrypted, 64 MB limit).
+Tests: **299/300** pass on Linux; the only exception is `ReadOnlyFileIsNotModified` (root ignores the attribute). Full Windows 11 / Surface Go 2 / 150% verification remains with the owner. Session data lives in `%LOCALAPPDATA%/Noteix/sessions` (atomic writes, SHA-256, `.bak`; copies are unencrypted, 64 MB limit).
 
 ## Limitations
 
@@ -101,4 +110,4 @@ Tests: **281/282** pass on Linux; the only exception is `ReadOnlyFileIsNotModifi
 
 MIT — see [LICENSE](LICENSE).
 
-© 2026 Bartosz Kuźduba · [github.com/bartku-eu](https://github.com/bartku-eu)
+© 2026 BARTKU.EU · [bartku.eu](https://bartku.eu) · [github.bartku.eu](https://github.bartku.eu)

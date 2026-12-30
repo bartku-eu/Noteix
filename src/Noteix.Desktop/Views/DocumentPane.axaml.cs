@@ -110,7 +110,7 @@ public partial class DocumentPane : UserControl
         markupColorizer = new XamlMarkupColorizer(() => Buffer?.Path, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
         TextEditor.TextArea.TextView.LineTransformers.Add(markupColorizer);
         AddHandler(PointerWheelChangedEvent, WheelChanged, RoutingStrategies.Tunnel);
-        LayoutUpdated += (_, _) => { UpdateOverviewBackdrop(); UpdateSearchBackdrop(); StyleGutterSeparator(); };
+        LayoutUpdated += (_, _) => { UpdateOverviewBackdrop(); UpdateSearchBackdrop(); StyleGutterSeparator(); StyleScrollCorner(); };
         FloatingOverview.SizeChanged += (_, _) => UpdateOverviewBackdrop();
         TextEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => { MinimapBackdrop.InvalidateVisual(); SearchBackdrop.InvalidateVisual(); };
         TextEditor.TextChanged += (_, _) => { MinimapBackdrop.InvalidateVisual(); SearchBackdrop.InvalidateVisual(); };
@@ -130,6 +130,11 @@ public partial class DocumentPane : UserControl
         {
             if (e.Key == Key.Escape && SearchBar.IsVisible) { HideSearch(this, e); e.Handled = true; }
         };
+    }
+    private void StyleScrollCorner()
+    {
+        foreach (var separator in TextEditor.GetVisualDescendants().OfType<Panel>().Where(p => p.Name == "PART_ScrollBarsSeparator"))
+            if (separator.Background is not null) separator.Background = Avalonia.Media.Brushes.Transparent;
     }
     private void StyleGutterSeparator()
     {
@@ -500,6 +505,7 @@ public partial class DocumentPane : UserControl
         PaneRoot.Children.Remove(StatusPanel);
         StatusPanel.IsVisible = true;
         StatusPanel.BorderThickness = new Thickness(0);
+        StatusPanel.Padding = new Thickness(StatusPanel.Padding.Left, 0, 24, 0);
         return StatusPanel;
     }
     private Avalonia.Threading.DispatcherTimer? markerTimer;

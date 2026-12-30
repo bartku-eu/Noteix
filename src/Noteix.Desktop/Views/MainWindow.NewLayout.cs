@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Noteix.Core;
@@ -59,15 +60,23 @@ public partial class MainWindow
         {
             ViewModel.OpenDocument(new DocumentBuffer());
             Status.Text = "Nowa karta • Ctrl+S, aby zapisać";
+            ActiveView.Editor.Focus();
         }
         else
         {
             ViewModel.AddWorkspaceCommand.Execute(null);
-            ViewModel.OpenDocument(new DocumentBuffer());
-            Status.Text = "Nowy dokument • Ctrl+S, aby zapisać";
+            if (settings.NewTabOpensBlankDocument)
+            {
+                ViewModel.OpenDocument(new DocumentBuffer());
+                Status.Text = "Nowy dokument • Ctrl+S, aby zapisać";
+                ActiveView.Editor.Focus();
+            }
+            else
+            {
+                Status.Text = "Strona startowa";
+            }
         }
         ScheduleEnsureActiveTabVisible();
-        ActiveView.Editor.Focus();
     }
     private void SplitVertical(object? sender, RoutedEventArgs e)
     {
@@ -81,28 +90,79 @@ public partial class MainWindow
         if (workspace.IsSplit && workspace.SplitOrientation == SplitOrientation.Horizontal) { DocumentView.SavePosition(); RightDocumentView.SavePosition(); workspace.ClosePanel(true); }
         else SetSplitOrientation(SplitOrientation.Horizontal);
     }
-    private void ShowProjectMenu(object? sender, RoutedEventArgs e)
+    private const string MenuFolderGlyph = "M 3,6 Q 3,4 5,4 L 9,4 Q 10,4 10.7,4.8 L 11.7,6 L 18,6 Q 20.5,6 20.5,8.5 L 20.5,17.5 Q 20.5,20 18,20 L 5,20 Q 3,20 3,17.5 Z M 3.2,9.5 L 20.3,9.5";
+    private const string MenuNewFileGlyph = "M 4,2 L 9.5,2 Q 10,2 10.5,2.4 L 13.6,5.5 Q 14,6 14,6.5 L 14,17 Q 14,18 13,18 L 4,18 Q 3,18 3,17 L 3,3 Q 3,2 4,2 Z M 9.5,2.4 L 9.5,6 Q 9.5,7 10.5,7 L 13.5,7 M 8.5,9.5 L 8.5,15.5 M 5.5,12.5 L 11.5,12.5";
+    private const string MenuNewFolderGlyph = "M 3,6 Q 3,4.5 4.5,4.5 L 8,4.5 Q 9,4.5 9.6,5.2 L 10.8,6.5 L 17,6.5 Q 19,6.5 19,8.5 L 19,16 Q 19,18 17,18 L 4.5,18 Q 3,18 3,16 Z M 11,9.8 L 11,15 M 8.3,12.4 L 13.7,12.4";
+    public ContextMenu BuildProjectMenu()
     {
-        if (sender is not Button button) return;
         var menu = new ContextMenu();
         foreach (var project in ViewModel.Workspaces.Where(w => w.IsFolder).ToArray())
         {
-            var item = new MenuItem { Header = project.FolderTitle };
+            var item = new MenuItem
+            {
+                Header = project.FolderTitle,
+                Icon = MenuIcon(MenuFolderGlyph),
+                FontWeight = ReferenceEquals(project, ViewModel.SelectedWorkspace) ? Avalonia.Media.FontWeight.SemiBold : Avalonia.Media.FontWeight.Normal
+            };
             item.Click += (_, _) => ViewModel.SelectedWorkspace = project;
             menu.Items.Add(item);
         }
+        if (ViewModel.SelectedWorkspace is { IsFolder: true } currentProject)
+        {
+            var closeProject = new MenuItem { Header = "Zamknij projekt", Icon = MenuIcon("M 4,4 Q 10,10 16,16 M 16,4 Q 10,10 4,16") };
+            closeProject.Click += async (_, _) => await FileAction(() => CloseProjectAsync(currentProject));
+            menu.Items.Add(closeProject);
+        }
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-        var loose = new MenuItem { Header = "Bez projektu" };
+        var loose = new MenuItem { Header = "Bez projektu", Icon = MenuIcon("M 2.5,9.5 L 10,3 L 17.5,9.5 M 4.5,8.5 L 4.5,16.5 Q 4.5,17.5 5.5,17.5 L 14.5,17.5 Q 15.5,17.5 15.5,16.5 L 15.5,8.5") };
         loose.Click += (_, _) => ViewModel.SwitchToLoose();
         menu.Items.Add(loose);
-        var open = new MenuItem { Header = "Otwórz folder…" };
+        var open = new MenuItem { Header = "Otwórz folder…", Icon = MenuIcon("M 3,6 Q 3,3.5 5.5,3.5 L 9.5,3.5 Q 10.5,3.5 11.2,4.3 L 12.5,5.8 L 18.8,5.8 Q 21.5,5.8 21.5,8.5 L 21.5,17.5 Q 21.5,20.5 18.5,20.5 L 5.5,20.5 Q 2.5,20.5 2.5,17.5 Z M 3,9.5 L 21,9.5") };
         open.Click += OpenFolder;
         menu.Items.Add(open);
-        menu.Open(button);
+        return menu;
     }
-    private async void NewProjectFile(object? sender, RoutedEventArgs e)
+    private void ShowProjectMenu(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel.SelectedWorkspace is { FolderPath: { } root } workspace) await CreateProjectEntryAsync(workspace, root, false);
+        if (sender is not Button button) return;
+        BuildProjectMenu().Open(button);
+    }
+    private async Task CloseProjectAsync(HomeWorkspaceViewModel project)
+    {
+        await CloseWorkspaceAsync(project);
+        if (ViewModel.Workspaces.Contains(project)) return;
+        if (ViewModel.SelectedWorkspace is not { IsHome: true })
+        {
+            if (ViewModel.Workspaces.FirstOrDefault(w => w.IsHome) is { } home) ViewModel.SelectedWorkspace = home;
+            else ViewModel.AddWorkspaceCommand.Execute(null);
+        }
+        ScheduleEnsureActiveTabVisible();
+    }
+    public ContextMenu BuildProjectAddMenu(HomeWorkspaceViewModel workspace)
+    {
+        var root = workspace.FolderPath ?? "";
+        var parent = root;
+        if (workspace.SelectedEntry is { IsPlaceholder: false } node)
+            parent = node.IsDirectory ? node.Path : Path.GetDirectoryName(node.Path) ?? root;
+        var menu = new ContextMenu { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        MenuItem Entry(string label, string glyph, bool directory)
+        {
+            var item = new MenuItem { Header = label, Icon = MenuIcon(glyph) };
+            item.Click += async (_, _) =>
+            {
+                menu.Close();
+                await FileAction(() => CreateProjectEntryAsync(workspace, parent, directory));
+            };
+            return item;
+        }
+        menu.Items.Add(Entry("Nowy plik…", MenuNewFileGlyph, false));
+        menu.Items.Add(Entry("Nowy folder…", MenuNewFolderGlyph, true));
+        return menu;
+    }
+    private void ShowProjectAddMenu(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || ViewModel.SelectedWorkspace is not { FolderPath: { } } workspace) return;
+        BuildProjectAddMenu(workspace).Open(button);
     }
     private void LooseTabSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {

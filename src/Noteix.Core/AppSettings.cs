@@ -15,6 +15,12 @@ public sealed record AppSettings
     public double FontSize { get; init; } = 14;
     public string[] RecentFiles { get; init; } = [];
     public string[] RecentFolders { get; init; } = [];
+    public string[] FavoriteFiles { get; init; } = [];
+    public string[] FavoriteFolders { get; init; } = [];
+    public bool ShowRecentFilesOnHome { get; init; } = true;
+    public bool ShowRecentFoldersOnHome { get; init; } = true;
+    public bool ShowFavoritesOnHome { get; init; } = true;
+    public bool NewTabOpensBlankDocument { get; init; }
     public bool RestoreSession { get; init; } = true;
     public bool RecoveryEnabled { get; init; } = true;
     public bool MonitorFiles { get; init; } = true;
@@ -42,12 +48,17 @@ public sealed class SettingsStore(string path)
                 HorizontalScrollSpeed = double.IsFinite(settings.HorizontalScrollSpeed) ? Math.Clamp(settings.HorizontalScrollSpeed, 1, 8) : 3,
                 RecentFiles = settings.RecentFiles?.Where(p => !string.IsNullOrWhiteSpace(p)).Take(10).ToArray() ?? [],
                 RecentFolders = settings.RecentFolders?.Where(p => !string.IsNullOrWhiteSpace(p)).Take(10).ToArray() ?? [],
+                FavoriteFiles = CleanPaths(settings.FavoriteFiles),
+                FavoriteFolders = CleanPaths(settings.FavoriteFolders),
                 FontFamily = string.IsNullOrWhiteSpace(settings.FontFamily) ? "Consolas, DejaVu Sans Mono, monospace" : settings.FontFamily,
                 FontSize = double.IsFinite(settings.FontSize) ? Math.Clamp(settings.FontSize, 8, 40) : 14
             } : new();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }
     }
+
+    private static string[] CleanPaths(string[]? paths) =>
+        paths?.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).Take(50).ToArray() ?? [];
 
     public void Save(AppSettings settings)
     {

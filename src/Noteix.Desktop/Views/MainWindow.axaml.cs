@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -43,7 +44,7 @@ public partial class MainWindow : Window
         TabStripBorder.SizeChanged += (_, _) => { UpdateTabScrollControls(); ScheduleEnsureActiveTabVisible(); };
         PropertyChanged += (_, change) => { if (change.Property == OffScreenMarginProperty) WindowLayout.Margin = OffScreenMargin; };
         WindowLayout.Margin = OffScreenMargin;
-        LayoutUpdated += (_, _) => { UpdateTabFlares(); UpdateTabScrollControls(); };
+        LayoutUpdated += (_, _) => { UpdateTabFlares(); UpdateTabScrollControls(); StyleProjectTreeChevrons(); NormalizeTitleBarGlyphs(); };
         InitializeSplitIntegration();
         SizeChanged += (_, _) => { Classes.Set("compact", Bounds.Width < 1120); UpdateTabScrollControls(); ScheduleEnsureActiveTabVisible(); };
         Classes.Set("compact", Width < 1120);
@@ -64,16 +65,27 @@ public partial class MainWindow : Window
                 settings = settings with { FontFamily = pane.Editor.FontFamily.Name, FontSize = pane.BaseFontSize, WordWrap = pane.Editor.WordWrap, LineNumbers = pane.LineNumbersOverride, Minimap = pane.MinimapEnabled };
                 var other = pane == DocumentView ? RightDocumentView : DocumentView;
                 other.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers); other.SetMinimap(settings.Minimap);
+                UpdateMinimapButton(settings.Minimap);
                 try { settingsStore.Save(settings); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status.Text = "Nie udało się zapisać ustawień edytora: " + ex.Message; }
             };
         }
+        UpdateMinimapButton(settings.Minimap);
         ApplyTheme();
         Status.Text = $"Noteix {Version}";
         Opened += (_, _) => FitToScreen();
         Opened += (_, _) => ApplyTheme();
         AddHandler(KeyDownEvent, NavigateTabs, RoutingStrategies.Tunnel);
     }
+    private void UpdateMinimapButton(bool enabled)
+    {
+        if (MinimapButton is null) return;
+        MinimapButton.Classes.Set("active", enabled);
+        var tip = enabled ? "Ukryj minimapę" : "Pokaż minimapę";
+        ToolTip.SetTip(MinimapButton, tip);
+        Avalonia.Automation.AutomationProperties.SetName(MinimapButton, tip);
+    }
+    private void ToggleMinimapFromStatus(object? sender, RoutedEventArgs e) => ActiveView.ToggleMinimap();
     private void NavigateTabs(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.F7 && splitWorkspace?.ComparisonEnabled == true) { MoveDifference(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1); e.Handled = true; return; }
@@ -148,7 +160,7 @@ public partial class MainWindow : Window
     {
         e.Handled = true;
         if (sender is not Button { Tag: HomeWorkspaceViewModel workspace }) return;
-        if (ViewModel.Workspaces.Count == 1)
+        if (workspace.IsHome)
         {
             if (ioBusy) Dispatcher.UIThread.Post(Close);
             else Close();
@@ -161,6 +173,32 @@ public partial class MainWindow : Window
     private static readonly Avalonia.Media.Geometry RightFlareGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4 L1,4 L0,4 L0,0 Z");
     private static readonly Avalonia.Media.Geometry LeftFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M4,0 A4,4 0 0 1 0,4");
     private static readonly Avalonia.Media.Geometry RightFlareEdgeGeometry = Avalonia.Media.Geometry.Parse("M1,0 A4,4 0 0 0 5,4");
+    private void NormalizeTitleBarGlyphs()
+    {
+        if (TitleBarPanel is null) return;
+        foreach (var path in TitleBarPanel.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>())
+        {
+            if (path.Data is null || path.Bounds.Width <= 0 || path.Bounds.Height <= 0) continue;
+            var bounds = path.Data.Bounds;
+            var width = path.Bounds.Width; var height = path.Bounds.Height;
+            double dx, dy;
+            if (path.Stretch == Stretch.Uniform)
+            {
+                var scale = Math.Min(width / Math.Max(0.001, bounds.Width), height / Math.Max(0.001, bounds.Height));
+                dx = (width - bounds.Width * scale) / 2;
+                dy = (height - bounds.Height * scale) / 2;
+            }
+            else if (path.Stretch == Stretch.None)
+            {
+                dx = width / 2 - (bounds.X + bounds.Width / 2);
+                dy = height / 2 - (bounds.Y + bounds.Height / 2);
+            }
+            else continue;
+            if (path.RenderTransform is TranslateTransform current && Math.Abs(current.X - dx) < 0.01 && Math.Abs(current.Y - dy) < 0.01) continue;
+            path.RenderTransform = new TranslateTransform(dx, dy);
+        }
+    }
+
     private const double TabWidthDips = 180;
     private const double TabScrollStep = 180;
     private const double TabScrollControlsWidth = 70;
@@ -372,23 +410,20 @@ public partial class MainWindow : Window
     }
     private async void ShowAbout(object? sender, RoutedEventArgs e)
     {
-        var dialog = CreateDialog("O aplikacji", 400, 350);
-        var close = new Button { Content = "Zamknij", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
-        close.Click += (_, _) => dialog.Close();
-        var repository = new Button { Content = "Repozytorium na GitHub", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
-        repository.Click += async (_, _) => await dialog.Launcher.LaunchUriAsync(new Uri("https://github.com/bartku-eu/Noteix"));
-        SetDialogBody(dialog, new StackPanel
+        var strings = AboutLocalization.For(CultureInfo.CurrentUICulture);
+        var dialog = CreateDialog(strings.DialogTitle, 760, 416);
+        dialog.CanResize = true;
+        dialog.MinWidth = 360;
+        dialog.MinHeight = 360;
+        var panel = new AboutPanel();
+        var scroller = new ScrollViewer
         {
-            Margin = new Thickness(24),
-            Spacing = 15,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            Children = {
-   new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Noteix.Desktop/Assets/Noteix.png"))), Width = 70, Height = 70 },
-   new TextBlock { Text = "Noteix", FontSize = 28, FontWeight = Avalonia.Media.FontWeight.Bold, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center },
-   new TextBlock { Text = $"Wersja {Version}", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center },
-   new TextBlock { Text = "Prosty, nowoczesny edytor tekstu." },
-   repository, close }
-        });
+            Content = panel,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            Margin = new Thickness(22, 18, 22, 18)
+        };
+        SetDialogBody(dialog, scroller);
         await dialog.ShowDialog(this);
     }
     private Window CreateDialog(string title, double width, double height)

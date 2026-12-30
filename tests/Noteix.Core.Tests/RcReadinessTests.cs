@@ -67,6 +67,70 @@ public sealed class RcReadinessTests
         Assert.True(point.X >= -1); Assert.True(point.X + search.Bounds.Width <= f.Pane.Bounds.Width + 1); Assert.True(point.Y >= 8);
         Assert.True(f.Pane.FindControl<Border>("FloatingOverview")!.Bounds.Top >= search.Bounds.Bottom);
     }
+    [AvaloniaFact] public void StatusBarMinimapButtonTogglesBothPanesAndPersists()
+    {
+        using var f = new Fixture(); f.VM.OpenDocument(new DocumentBuffer()); f.Pump();
+        var status = f.Window.FindControl<ContentControl>("UnifiedStatus")!;
+        var button = f.Window.FindControl<Button>("MinimapButton")!;
+        Assert.True(button.IsVisible);
+        var zoom = status.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ZoomButton");
+        Assert.False(f.Pane.MinimapEnabled);
+        Assert.DoesNotContain("active", button.Classes);
+        Assert.Equal("Pokaż minimapę", ToolTip.GetTip(button));
+        var icon = button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+        var palette = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[f.Window.ActualThemeVariant]!;
+        Assert.Equal(((SolidColorBrush)palette["MutedInk"]!).Color, ((ISolidColorBrush)icon.Stroke!).Color);
+        Assert.True(button.TranslatePoint(default, f.Window)!.Value.X > zoom.TranslatePoint(default, f.Window)!.Value.X);
+        var statusBorder = (Border)f.Window.FindControl<Grid>("WindowLayout")!.Children[3];
+        Assert.Equal(new Thickness(14, 0, 4, 4), statusBorder.Padding);
+        Assert.Equal(new Thickness(10, 0, 24, 0), Assert.IsType<Border>(status.Content).Padding);
+        var rowOrigin = statusBorder.TranslatePoint(default, f.Window)!.Value;
+        var rowRight = rowOrigin.X + statusBorder.Bounds.Width;
+        var rowBottom = rowOrigin.Y + statusBorder.Bounds.Height;
+        var buttonRight = button.TranslatePoint(new Point(button.Bounds.Width, 0), f.Window)!.Value.X;
+        var buttonBottom = button.TranslatePoint(new Point(0, button.Bounds.Height), f.Window)!.Value.Y;
+        Assert.Equal(11, icon.Bounds.Width, 1);
+        Assert.Equal(11, icon.Bounds.Height, 1);
+        var iconBottom = icon.TranslatePoint(new Point(0, icon.Bounds.Height), f.Window)!.Value.Y;
+        Assert.Equal(24, button.Bounds.Width, 1);
+        Assert.InRange(rowRight - buttonRight, 3, 5);
+        Assert.InRange(rowBottom - iconBottom, 7, 10);
+        Assert.InRange(rowBottom - buttonBottom, 4, 6);
+        var zoomCenter = zoom.TranslatePoint(new Point(0, zoom.Bounds.Height / 2), f.Window)!.Value.Y;
+        var iconCenter = icon.TranslatePoint(new Point(0, icon.Bounds.Height / 2), f.Window)!.Value.Y;
+        Assert.InRange(Math.Abs(iconCenter - zoomCenter), 0, 0.6);
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.True(f.Pane.MinimapEnabled);
+        Assert.True(f.Pane.FindControl<Border>("FloatingOverview")!.IsVisible);
+        Assert.False(f.Pane.FindControl<DocumentOverview>("SearchOverview")!.IsVisible);
+        Assert.True(f.Window.FindControl<DocumentPane>("RightDocumentView")!.MinimapEnabled);
+        Assert.True(f.Store.Load().Minimap);
+        Assert.Contains("active", button.Classes);
+        Assert.Equal("Ukryj minimapę", ToolTip.GetTip(button));
+        Assert.Equal(((SolidColorBrush)palette["AccentInk"]!).Color, ((ISolidColorBrush)icon.Stroke!).Color);
+        UiMenu.Invoke(f.Window, "Ustawienia…"); var dialog = Assert.Single(f.Window.OwnedWindows);
+        dialog.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 1; f.Pump();
+        Assert.True(dialog.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "MinimapChoice").IsChecked);
+        dialog.Close(); f.Pump();
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); f.Pump();
+        Assert.False(f.Pane.MinimapEnabled);
+        Assert.False(f.Window.FindControl<DocumentPane>("RightDocumentView")!.MinimapEnabled);
+        Assert.False(f.Store.Load().Minimap);
+        Assert.DoesNotContain("active", button.Classes);
+        Assert.Equal("Pokaż minimapę", ToolTip.GetTip(button));
+        Assert.False(f.Pane.FindControl<Border>("FloatingOverview")!.IsVisible);
+        Assert.True(f.Pane.FindControl<DocumentOverview>("SearchOverview")!.IsVisible);
+    }
+
+    [AvaloniaFact] public void ScrollBarCornerSeparatorIsTransparent()
+    {
+        using var f = new Fixture();
+        var text = string.Join("\n", Enumerable.Range(0, 80).Select(i => $"line {i + 1:000} — " + new string('x', 180)));
+        f.VM.OpenDocument(new DocumentBuffer(new("wide.txt", new(text, TextEncoding.Utf8, false, LineEnding.Lf), "hash"))); f.Pump();
+        var corner = f.Pane.Editor.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "PART_ScrollBarsSeparator");
+        Assert.True(corner.Background is not ISolidColorBrush brush || brush.Color.A == 0);
+    }
+
     [AvaloniaFact] public async Task RepeatedEditorAndSessionCyclesKeepExactTextAndSharedOwnership()
     {
         using var f = new Fixture(); var file = Path.Combine(f.Root, "stress.txt"); await File.WriteAllTextAsync(file, "Zażółć — baseline\r\n");

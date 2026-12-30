@@ -350,3 +350,83 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 
 - `TopSearchPanel.Width` zmienione z 340 na 300 DIP; przy 12 px i tej samej zawartości (lupa + pole + X) nie ma już nadmiarowego pustego miejsca.
 - Testy Release: 281/282 (42/42 Editor, 239/240 Core; wyjątek ReadOnly na Linux/root).
+
+## Belka 36 DIP, nowa karta = Home, nowy Home i sidebar — build 261230001
+
+- **Belka:** wiersz 36 DIP, przyciski topbar 32 DIP, kontrolki okna 44 × 36 DIP, app menu 44 × 32 DIP, nagłówek menu 36 DIP, search pill 30 DIP; wszystkie marginesy i testy układu zaktualizowane.
+- **Nowa karta:** domyślnie Home; opcja `NewTabOpensBlankDocument` w `AppSettings` i Ustawieniach.
+- **Strona główna:** logo 44 DIP + nazwa po lewej, bez podtytułu, „Ustawienia strony głównej” po prawej (otwiera Ustawienia → Strona główna), kafle 202 × 138, sekcja ULUBIONE, ostatnie pliki/foldery; `ShowRecentFilesOnHome`, `ShowRecentFoldersOnHome`, `ShowFavoritesOnHome`.
+- **Ulubione:** `FavoriteFiles`/`FavoriteFolders` w `AppSettings`, dodawanie/usuwanie z drzewa i ostatnich, gwiazdki na stronie głównej, aktualizacja przy zmianie nazwy pliku.
+- **Sidebar:** brak ikony folderu w przełączniku, mniejszy chevron i odstęp do ikony pliku, font 11, wiersze 26 DIP, ikony odśwież/plus 12 DIP.
+- **Testy:** nowe `HomeScreenTests`; pełny zestaw 286/287 (42/42 Editor, 244/245 Core; wyjątek ReadOnly na Linux/root).
+
+## 8 poprawek UI: belka, sidebar, zamykanie i kafle — build 261230002
+
+- **Oś optyczna belki:** `NormalizeTitleBarGlyphs()` centruje rzeczywiste `Data.Bounds`/`RenderedGeometry` wewnątrz każdego pola `Path` (z uwzględnieniem `Stretch=Uniform` i zaokrągleń layoutu); wszystkie ikony belki mają wspólną linię środka i równe marginesy góra/dół. Cofnij/Ponów mają 11,2 DIP zamiast 14 DIP, a separator za nimi zniknął.
+- **Akcje zależne od kontekstu:** `HomeActions` (`TopHomeNewButton`, `TopHomeOpenFolderButton`, `TopHomeOpenFileButton`) są widoczne gdy `SelectedWorkspace.IsHome`, a `EditorActions` (Cofnij, Ponów, Otwórz folder, Zapisz, Zapisz jako, Zapisz wszystkie) gdy dokument lub folder jest aktywny. Ikona `Otwórz plik` to dokument ze strzałką, różna od dyskietki Zapisu.
+- **Chevron drzewa:** kontener chevronu ma `Margin="7,0,2,0"`; na zrzucie odstęp od krawędzi sidebaru do glifu `>` wynosi ok. 10 px, a od `>` do ikony folderu/pliku ok. 9 px.
+- **Menu `+` projektu:** `BuildProjectAddMenu()` zwraca `ContextMenu` z pozycjami `Nowy plik…` i `Nowy folder…`; celem jest zaznaczony folder, folder zaznaczonego pliku lub katalog główny projektu.
+- **Dialog nazwy:** `AskNameAsync()` buduje ciało 420 × 112 DIP z polem 34 DIP, odstępem 14 DIP i przyciskami `OK` (`primary`) / `Anuluj` 34 DIP wyrównanymi do prawej; etykiety są wyśrodkowane w obu osiach.
+- **Zamykanie i projekty:** `CloseWorkspaceAsync()` zamyka aplikację tylko dla karty Home; zamknięcie ostatniego dokumentu w trybie bez projektu usuwa przestrzeń i tworzy nową stronę główną. `CloseProjectAsync()` przechodzi przez ochronę buforów i wybiera istniejącą/nową stronę główną. Zamknięcie ostatniego pliku w folderze (`CloseFolderBufferAsync`) pozostawia sidebar.
+- **Krawędź sidebar/pasek kart:** usunięto kolumnę `Auto` z `GridSplitter`; `SidebarSplitter` (`Width=6`, `Margin="0,0,-3,0"`, `HorizontalAlignment=Right`, `ResizeBehavior=CurrentAndNext`) leży na krawędzi sidebaru, więc lewa krawędź paska kart jest równa prawej krawędzi sidebaru, a przeciąganie nadal działa.
+- **Kafle Home:** zamiast `WrapPanel` ze stałą szerokością 202 DIP jest `Grid ColumnDefinitions="*,*,*" ColumnSpacing="12"`; kafle mają 64 DIP wysokości, padding `16,0`, promień 10 DIP i poziomy układ ikona 22 DIP + jedna linia tekstu 14 DIP (`NoWrap`, ellipsis).
+- **Testy:** zaktualizowano testy kafli, ikon belki i zamykania; dodano testy kontekstowych akcji, zamykania dokumentu/Home, menu `+`, kompaktowego dialogu, zamykania projektu i styku sidebar/pasek kart. Testy Release: 291/292 (42/42 Editor, 249/250 Core; wyjątek ReadOnly na Linux/root). Zrzuty: dodano `docs/screenshots/18-new-folder-dialog.png` i odświeżono pozostałe.
+
+## Sidebar, chevrony i menu — build 261230003
+
+- **Nagłówek sidebaru:** `RowDefinitions="54,*,Auto"` → `"38,*,Auto"`; przycisk przełącznika projektu zaczyna się ok. 10 DIP pod górną krawędzią sidebaru (wcześniej 18 DIP), a drzewo startuje na y=74 zamiast y=90.
+- **Chevrony drzewa:** Fluent ustawiał `Path.Fill=White`; `StyleProjectTreeChevrons()` ustawia teraz `Foreground` i `Fill` na `WindowFrame` z aktywnego słownika motywu (jasny `#B9C3D2`, ciemny `#46586F`), dzięki czemu chevrony mają ton obramowań/separatorów i reagują na zmianę motywu.
+- **Ikony menu:** `BuildProjectMenu()` używa `MenuIcon` dla projektów, `Zamknij projekt`, `Bez projektu` i `Otwórz folder…`; `BuildProjectAddMenu()` dla `Nowy plik…` / `Nowy folder…`; menu kontekstowe drzewa ma ikony dla wszystkich akcji. Aktywny projekt w menu jest `SemiBold`.
+- **Wieloprojektowość:** `OpenFolderAsync()` dodaje kolejny projekt, gdy aktywny nie jest stroną główną; `BuildProjectMenu()` listuje wszystkie projekty i przełącza `SelectedWorkspace`; `Bez projektu` wybiera ostatnią luźną kartę lub tworzy stronę główną.
+- **Hover menu:** w `FormControls.axaml` dodano `Margin=2,1`, `CornerRadius=7` dla `MenuItem` i `Border#PART_LayoutRoot` oraz tła hover/selected/pressed (`SoftHover`, `SelectionSurface`), więc zaokrąglony panel menu ma również zaokrąglone podświetlenie pozycji.
+- **Testy:** nowe testy wieloprojektowego menu i ikon, ciemnego koloru chevronów, kompaktowego nagłówka oraz zaokrąglonego hoveru menu. Testy Release: 293/294 (42/42 Editor, 251/252 Core; wyjątek ReadOnly na Linux/root).
+
+## Hover projektu, minimapa i narożnik pasków przewijania — build 261230004
+
+- **Przycisk projektu:** `Height=30`, `MinHeight=30`, `Padding=6,0`, `HorizontalAlignment=Stretch`, `VerticalAlignment=Center`; `ProjectHeader` ma `Margin="6,0,8,0"`, więc tekst nadal zaczyna się 12 DIP od lewej, a zaokrąglony hover zajmuje pełną szerokość kolumny (ok. 146 DIP przy sidebarze 220 DIP) i ma wysokość 30 DIP, równą przyciskom odśwież/plus. Wcześniej przycisk miał naturalną wysokość ~17 DIP i szerokość tylko treści.
+- **Minimapa:** `MinimapButton` w `StatusPanel` (kolumna 5, po `ZoomButton`) wywołuje `ToggleMinimapFromStatus` → `ToggleMinimap()`; `SetMinimap()` ustawia klasę `active`, tooltip i `AutomationProperties.Name` (`Ukryj minimapę` / `Pokaż minimapę`). Ikona ma domyślnie `MutedInk`, a przy włączonej minimapie `AccentInk`; zmiana trafia do `settings.Minimap`, obu paneli i checkboxa `MinimapChoice`.
+- **Narożnik scrollbarów:** `PART_ScrollBarsSeparator` to domyślny panel Fluent o tle `#1F1F1F` w przecięciu poziomego i pionowego scrollbara (18 × 18 DIP). Globalny styl `Scrollbars.axaml` i `StyleScrollCorner()` w `DocumentPane` ustawiają tło na przezroczyste; na zrzucie z szerokim i długim plikiem narożnik ma kolor edytora.
+- **Testy:** nowe `StatusBarMinimapButtonTogglesBothPanesAndPersists`, `ScrollBarCornerSeparatorIsTransparent` i asercje rozmiaru hoveru przełącznika projektu. Testy Release: 295/296 (42/42 Editor, 253/254 Core; wyjątek ReadOnly na Linux/root).
+
+## Dopracowanie hoveru projektu i pozycji ikony minimapy — build 261230005
+
+- **Hover projektu:** `Button.projectSwitch` ma `CornerRadius=5`, `Padding=8,0`, `HorizontalAlignment=Stretch`, `HorizontalContentAlignment=Stretch`; `ProjectHeader` ma `Margin="4,0,8,0"`. Zawartość używa `Grid ColumnDefinitions="*,Auto"` (tytuł + chevron 9 DIP, `ColumnSpacing=4`), więc długie nazwy są przycinane z `CharacterEllipsis`, a chevron nie wychodzi poza przycisk. Lewy i prawy wewnętrzny margines hoveru wynoszą 8 DIP (pomiar pikseli: 8/8), pionowo ok. 4/3 DIP (optycznie równe); wcześniej prawy margines wynosił 0 z powodu przycięcia tekstu.
+- **Ikona minimapy:** `MinimapButton` ma `Width=24`, `MinWidth=24`; `StatusPanel` po odłączeniu zachowuje tylko lewy padding (10 DIP), a pasek statusu w `MainWindow` ma `Padding="14,0,4,0"`. Ikona 13 DIP kończy się ok. 9–10 DIP od prawej i ok. 6 DIP od dolnej krawędzi okna (wcześniej ~25 DIP od prawej i ~8 DIP od dołu), leżąc nieco poniżej środka wiersza statusu.
+- **Testy:** zaktualizowano asercje paddingu paska statusu i dodano `LongProjectNameEllipsizesWithChevronAndEvenHoverMargins` oraz sprawdzenia odległości ikony od prawej/dolnej krawędzi. Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root).
+
+## Hover tylko nazwy projektu, chevron na hover i stabilny pasek statusu — build 261230006
+
+- **Hover:** `Button.projectSwitch` ma przezroczyste tło w stanie normal/pointerover/pressed; podświetlenie `SoftHover` przeniesiono na `Border.projectNamePill` (`CornerRadius=3`, `Padding=4,2`). Etykieta „PROJEKT” ma `Margin="4,0,0,0"` i nie jest objęta tłem. Lewy/prawy odstęp wewnątrz pillu jest równy 4 DIP.
+- **Chevron:** `Path.projectChevron` ma domyślnie `Opacity=0`, a `Button.projectSwitch:pointerover` / `:focus-visible` ustawiają `Opacity=1`. Miejsce pozostaje zarezerwowane, więc szerokość kolumny i przycinanie nazwy nie skaczą przy najechaniu.
+- **Pasek statusu:** `MainWindow` przywraca `Padding="14,0,4,4"` (góra/dół jak przed dodaniem ikony), a `DetachStatus()` ustawia `StatusPanel.Padding` na `10,0,24,0`; 24 DIP po prawej rezerwuje slot na `MinimapButton`. Przycisk minimapy jest teraz dzieckiem `WindowLayout` w `Grid.Row=3`, `HorizontalAlignment=Right`, `Margin="0,0,4,0"`, `IsVisible` związany z `HasDocument`; stan aktywny/tooltip aktualizuje `MainWindow.UpdateMinimapButton()`.
+- **Testy:** zaktualizowano testy hoveru (pill, chevron opacity, tło prezentera, równe marginesy) oraz paska statusu (stary padding, rezerwacja 24 DIP, pozycja ikony). Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root).
+
+## Hover projektu bez tła, pełnoszerokościowe wiersze drzewa i niżej ikona minimapy — build 261230007
+
+- **Projekt:** `Border.projectNamePill` ma zawsze przezroczyste tło (`CornerRadius=0`); `TextBlock.projectName` ma domyślnie `FontWeight=Normal`, a `Button.projectSwitch:pointerover` / `:focus-visible` ustawiają `FontWeight=Bold`. Chevron nadal ma `Opacity=0` i pojawia się na hover/fokusie.
+- **Drzewo:** styl `TreeViewItem` ma `CornerRadius=0` i `Margin=0` (zachowane `MinHeight=26`, `Padding=5,2`); `Border#PART_LayoutRoot` rysuje hover i zaznaczenie jako prostokątny pasek na całą szerokość sidebaru.
+- **Pasek statusu:** przywrócono pozycje wszystkich danych; jedynie `MinimapButton` przesunięto niżej przez `VerticalAlignment=Bottom` i `Margin="0,0,4,2"` (koniec ok. 4–5 DIP od dolnej krawędzi, środek ikony ok. 2,5 DIP poniżej środka `ZoomButton`).
+- **Testy:** sprawdzenia braku tła hoveru, zmiany wagi `Normal → Bold`, chevronu, kwadratowego wiersza drzewa oraz niższej pozycji ikony minimapy. Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root).
+
+## Dialog O aplikacji i wyrównanie ikony minimapy — build 261230008
+
+- **O aplikacji:** przeprojektowano ciało dialogu (`420 × 370` DIP + pasek tytułu) z logo 64 DIP, nazwą „Noteix”, wersją, opisem oraz trzema wierszami informacyjnymi: `Developer` → `BARTKU.EU` (SemiBold), `Strona internetowa` → link `bartku.eu` (`Tag=https://bartku.eu`), `GitHub` → link `github.bartku.eu` (`Tag=https://github.bartku.eu`). Linki są akcentowymi przyciskami bez tła z tooltipem „Otwórz …”; usunięto „Repozytorium na GitHub”.
+- **Braki social mediów:** wcześniej nie było linków/ikon innych social mediów, więc nie dodano żadnych aktywnych ani fałszywych wpisów; w dialogu występuje wyłącznie marka BARTKU.EU.
+- **Minimapa:** `Path` w `MinimapButton` ma `Width=11`, `Height=11`, `StrokeThickness=1.25` (13 → 11 DIP = ok. −15%); przycisk ma `VerticalAlignment=Center` i `Margin="0,0,4,2"`, dzięki czemu jego środek pokrywa się ze środkiem `ZoomButton` i tekstu statusu (różnica < 0,6 DIP).
+- **Testy:** `AboutDialogShowsBuildVersion` sprawdza dane developera, linki i brak starej nazwy; `StatusBarMinimapButtonTogglesBothPanesAndPersists` sprawdza rozmiar 11 DIP i wyrównanie do linii tekstu. Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root).
+
+## Panel „O aplikacji” według Design.md §5.7 — build 261230009
+
+- **Nowy `AboutPanel`:** karta `CardRadius=10` z tłem `CardSurface` i obramowaniem `Hairline`; separator pionowy 1 DIP w układzie szerokim (`> 560 DIP`, kolumny `1.55* / Auto / *`, padding `24,20`), separator poziomy 1 DIP i padding `16` w układzie wąskim, logo 56 → 48 DIP, nazwa 24 → 22 DIP. Zmiana następuje w `SizeChanged` na podstawie dostępnej szerokości panelu.
+- **Metadane:** `VersionValue` = `BuildInfo.Phase`, `BuildValue` = `BuildInfo.BuildId`; brak połączonego napisu `RC · Build ...`.
+- **Linki:** `WebsiteLink` (`Tag=https://bartku.eu`) i `GitHubLink` (`Tag=https://github.bartku.eu`) jako przyciski z ikoną, etykietą, ikoną strzałki zewnętrznej, tooltipem „Otwórz …”/„Open …”, `AutomationProperties.Name` i stylem `:focus-visible`; kliknięcie wywołuje `TopLevel.Launcher.LaunchUriAsync`. `FacebookSlot` i `XSlot` to nieaktywne `Border` z ikoną, przyciemnioną etykietą i `wkrótce`/`Coming soon` (bez URL-i i bez `Button`).
+- **Dialog:** `ShowAbout` otwiera `CreateDialog(..., 760, 478)` z `CanResize=true`, `ScrollViewer` wokół panelu i przyciskiem `Zamknij`/`Close` pod kartą; `AboutLocalization` dostarcza teksty PL/EN i URL-e.
+- **Testy:** `AboutPanelTests` (3 testy) + zaktualizowany `AboutDialogShowsBuildVersion`; pełne testy 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root).
+
+## „O aplikacji” bez dolnego przycisku zamykania — build 261230010
+
+- Usunięto dolny przycisk `Zamknij`/`Close` z `ShowAbout`; dialog zamyka się krzyżykiem w pasku tytułu `NoteixDialog` (tooltip „Zamknij / Zamknij okno”).
+- `ShowAbout` używa `CreateDialog(..., 760, 416)` z samym `ScrollViewer` jako treścią; margines panelu `22,18,22,18`, brak dodatkowego rzędu na przyciski.
+- `AboutLocalization` nie zawiera już nieużywanej etykiety przycisku zamknięcia; testy sprawdzają brak przycisku `Zamknij`/`Close` w treści dialogu.
+- Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root).
+

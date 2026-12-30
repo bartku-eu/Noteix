@@ -167,8 +167,8 @@ public partial class MainWindow
     }
     private async Task CloseWorkspaceAsync(HomeWorkspaceViewModel workspace)
     {
-        // Closing the final tab closes the application; OnClosing owns the one discard/save prompt.
-        if (ViewModel.Workspaces.Count == 1 && ViewModel.Workspaces.Contains(workspace))
+        // Closing a Home tab exits the application; closing the last document creates a fresh Home tab.
+        if (workspace.IsHome)
         {
             if (ioBusy) Dispatcher.UIThread.Post(Close);
             else Close();
@@ -331,7 +331,7 @@ public partial class MainWindow
         var iconBrush = (Avalonia.Media.IBrush)resources["IconInk"]!;
         // The menu header uses a plain text close action: the X and the label share one hit area,
         // with no hover fill; hovering only adds a soft shadow to the glyph and the text.
-        var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 48 };
+        var header = new Grid { Classes = { "appMenuHeader" }, ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Height = 36 };
         var accentBrush = (Avalonia.Media.IBrush)resources["AccentInk"]!;
         var closeGlyph = new Avalonia.Controls.Shapes.Path
         {
@@ -443,7 +443,7 @@ public partial class MainWindow
         {
             var height = Math.Max(140, Bounds.Height);
             popup.MaxHeight = height; panel.MaxHeight = height; root.MaxHeight = height;
-            menu.MaxHeight = Math.Max(100, height - 48);
+            menu.MaxHeight = Math.Max(100, height - 36);
         }
         void OnWindowSizeChanged(object? _, SizeChangedEventArgs args) { if (popup.IsOpen) Fit(); }
 

@@ -232,3 +232,7 @@ Wyszukiwarka: po otwarciu pola znika zewnętrzna ikona lupy; Escape/krzyżyk prz
 ## Build 261229019 (RC) — 2026-12-29
 
 Wyszukiwarka w belce zwężona z 340 do 300 DIP. Testy Release: 281/282. Build: `artifacts/build-261229019/`.
+
+## Build 261230001 (RC) — 2026-12-30
+
+Belka 36 DIP z mniejszymi przyciskami; nowa karta domyślnie otwiera przeprojektowaną stronę główną (mniejsze logo + nazwa po lewej, ustawienia strony głównej po prawej, Ulubione, opcje widoczności sekcji, opcja nowej karty jako pustego pliku); ulubione pliki/foldery; kompaktowy sidebar bez ikony folderu i z mniejszymi ikonami plus/odśwież. Testy Release: 286/287. Build: `artifacts/build-261230001/`.

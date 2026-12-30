@@ -34,9 +34,11 @@ public partial class MainWindow
         Close();
     }
 
-    private async void ShowSettings(object? sender, RoutedEventArgs e)
+    private async void ShowSettings(object? sender, RoutedEventArgs e) => await ShowSettingsAsync();
+    private async void ShowHomeSettings(object? sender, RoutedEventArgs e) => await ShowSettingsAsync(3);
+    private async Task ShowSettingsAsync(int initialTab = 0)
     {
-        var dialog = (SettingsWindow)CreateDialog("Ustawienia", 540, 580);
+        var dialog = (SettingsWindow)CreateDialog("Ustawienia", 620, 580);
         dialog.CanResize = true; dialog.MinWidth = 340; dialog.MinHeight = 280;
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed };
         bool Save()
@@ -47,7 +49,8 @@ public partial class MainWindow
                 pane.ConfigurePreferences(settings.FontFamily, settings.FontSize, settings.WordWrap, settings.LineNumbers);
                 pane.SetMinimap(settings.Minimap); pane.SetIndentGuides(settings.ShowIndentGuides); pane.SetWhitespace(settings.ShowWhitespace); pane.HorizontalScrollSpeed = settings.HorizontalScrollSpeed;
             }
-            try { settingsStore.Save(settings); error.Text = ""; RefreshServices(); MarkSessionDirty(); return true; }
+            UpdateMinimapButton(settings.Minimap);
+            try { settingsStore.Save(settings); LoadRecentPaths(); error.Text = ""; RefreshServices(); MarkSessionDirty(); return true; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { error.Text = "Nie udało się zapisać ustawień. " + ex.Message; return false; }
         }
         StackPanel Page(params Control[] controls) { var panel = new StackPanel { Margin = new Thickness(20), Spacing = 13 }; foreach (var control in controls) panel.Children.Add(control); return panel; }
@@ -123,8 +126,16 @@ public partial class MainWindow
                 Check("RecoveryChoice", "Zapisuj kopie odzyskiwania", settings.RecoveryEnabled, value => settings = settings with { RecoveryEnabled = value }),
                 Label("Kopie odzyskiwania są lokalne. Oryginalne pliki zapisujesz poleceniem Zapisz."),
                 Check("MonitorChoice", "Wykrywaj zmiany plików na dysku", settings.MonitorFiles, value => settings = settings with { MonitorFiles = value }),
-                Check("AutoReloadChoice", "Odświeżaj automatycznie pliki bez własnych zmian", settings.AutoReloadCleanFiles, value => settings = settings with { AutoReloadCleanFiles = value }), restore) } }
+                Check("AutoReloadChoice", "Odświeżaj automatycznie pliki bez własnych zmian", settings.AutoReloadCleanFiles, value => settings = settings with { AutoReloadCleanFiles = value }), restore) } },
+            new TabItem { Header = "Strona główna", Content = new ScrollViewer { Content = Page(
+                Label("Elementy widoczne na stronie głównej"),
+                Check("ShowRecentFilesHomeChoice", "Pokazuj ostatnie pliki", settings.ShowRecentFilesOnHome, value => settings = settings with { ShowRecentFilesOnHome = value }),
+                Check("ShowRecentFoldersHomeChoice", "Pokazuj ostatnie foldery", settings.ShowRecentFoldersOnHome, value => settings = settings with { ShowRecentFoldersOnHome = value }),
+                Check("ShowFavoritesHomeChoice", "Pokazuj ulubione", settings.ShowFavoritesOnHome, value => settings = settings with { ShowFavoritesOnHome = value }),
+                Label("Nowa karta"),
+                Check("NewTabBlankChoice", "Nowa karta otwiera nowy pusty plik zamiast strony głównej", settings.NewTabOpensBlankDocument, value => settings = settings with { NewTabOpensBlankDocument = value })) } }
         } };
+        tabs.SelectedIndex = Math.Clamp(initialTab, 0, 3);
         var close = new Button { Content = "Zamknij", HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(16, 8) }; close.Click += (_, _) => dialog.Close();
         var body = new Grid { RowDefinitions = new RowDefinitions("*,Auto,Auto") }; body.Children.Add(tabs); Grid.SetRow(error, 1); error.Margin = new Thickness(16, 0); body.Children.Add(error); Grid.SetRow(close, 2); body.Children.Add(close);
         dialog.Body.Content = body; await dialog.ShowDialog(this);

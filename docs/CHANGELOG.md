@@ -1,5 +1,90 @@
 # Changelog
 
+## Build 261230010 (RC) — 2026-12-30
+
+- **Dialog „O aplikacji” bez dolnego przycisku Zamknij:** okno zamyka się wyłącznie krzyżykiem `X` w pasku tytułu (standard `NoteixDialog`). Usunięto przycisk z dołu i zmniejszono ciało dialogu z 760 × 478 do 760 × 416 DIP; panel pozostaje przewijany i skalowalny.
+- **Dokumentacja i zrzuty:** odświeżono `07-about.png` (jasny) i `24-about-dark.png` (ciemny) dla nowego układu.
+
+Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230010/`.
+
+## Build 261230009 (RC) — 2026-12-30
+
+- **Panel „O aplikacji” według Design.md §5.7:** nowy `AboutPanel` z kartą (promień 10 DIP, obramowanie 1 DIP) i separatorem 1 DIP. Powyżej 560 DIP: dwie kolumny (aplikacja ~1,5×, twórca ~1×, padding 24 × 20 DIP); poniżej 560 DIP: układ pionowy z separatorem poziomym, padding 16 DIP i logo 48 DIP. Dialog jest skalowalny i przewijany, z zachowanym przyciskiem `Zamknij`.
+- **Oddzielne pola metadanych:** `Wersja` (`BuildInfo.Phase`) i `Build` (`BuildInfo.BuildId`) jako osobne wartości, bez łączenia w jeden napis.
+- **Twórca i linki:** `BARTKU.EU`, aktywne linki `Strona internetowa` → `https://bartku.eu` oraz `GitHub` → `https://github.bartku.eu` z ikoną, tooltipem, nazwą dostępności i fokusem klawiaturowym; `Facebook` i `X` jako nieaktywne sloty z etykietą `wkrótce`; copyright `© 2026 BARTKU.EU`. Usunięto dawny przycisk „Repozytorium na GitHub”.
+- **Lokalizacja PL/EN:** teksty panelu (`O aplikacji`/`About`, `Wersja`/`Version`, `Twórca`/`Creator`, `wkrótce`/`Coming soon`, `Zamknij`/`Close`) wybierane na podstawie `CultureInfo.CurrentUICulture` (domyślnie polski, angielski dla kultury `en`).
+- **Testy:** nowe `AboutPanelTests` (pola metadanych, linki, nieaktywne sloty, PL/EN, układ szeroki i wąski). Testy Release: 299/300 (42/42 Editor, 257/258 Core; wyjątek `ReadOnlyFileIsNotModified` na Linux/root). Build: `artifacts/build-261230009/`. Zrzuty: odświeżony `07-about.png` (jasny) i nowy `24-about-dark.png` (ciemny).
+
+## Build 261230008 (RC) — 2026-12-30
+
+- **O aplikacji:** dialog pokazuje teraz `Developer: BARTKU.EU`, `Strona internetowa: bartku.eu` (link do `https://bartku.eu`) oraz `GitHub: github.bartku.eu` (link do `https://github.bartku.eu`). Usunięto przycisk „Repozytorium na GitHub”; obowiązuje wyłącznie marka BARTKU.EU, a inne social media nie istniały wcześniej i nadal nie są dodane jako aktywne linki/ikony.
+- **Ikona minimapy:** zmniejszona o 15% (13 → **11 DIP**, cieńsza kreska 1,25), a `MinimapButton` jest wyrównany do środka wiersza z marginesem dolnym 2 DIP — ikona leży teraz dokładnie w linii tekstu paska statusu (`UTF-8`, `LF`, `100%`).
+
+Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230008/`. Odświeżono zrzuty `07-about.png` i `23-minimap-dark.png`.
+
+## Build 261230007 (RC) — 2026-12-30
+
+- **Hover projektu bez tła:** usunięto podświetlenie `SoftHover` z wiersza nazwy projektu; domyślna nazwa jest zwykłą czcionką (`Normal`), a na hover/fokusie zmienia się na **Bold**, jednocześnie pokazując chevron. Etykieta „PROJEKT” pozostaje bez zmian.
+- **Hover w drzewie projektu:** usunięto zaokrąglenia i pionowe odstępy między wierszami (`TreeViewItem` ma `CornerRadius=0`, `Margin=0`); podświetlenie hover/selection to teraz pełny pasek od lewej do prawej krawędzi sidebaru.
+- **Ikona minimapy:** obniżona wyłącznie ona — `MinimapButton` jest wyrównany do dołu wiersza statusu z marginesem 2 DIP od dołu (`VerticalAlignment=Bottom`, `Margin="0,0,4,2"`). Pozostałe dane paska statusu zostały na swoich miejscach, a ikona jest teraz wyraźnie niżej od tekstu.
+
+Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230007/`. Odświeżono zrzuty `22-project-hover-dark.png` i `23-minimap-dark.png`.
+
+## Build 261230006 (RC) — 2026-12-30
+
+- **Hover projektu tylko na linii nazwy:** tło `SoftHover` rysuje teraz wyłącznie wewnętrzny `Border.projectNamePill` wokół nazwy projektu (promień 3 DIP, padding `4,2`), a nie cały przycisk z etykietą „PROJEKT”. Etykieta pozostaje bez tła.
+- **Chevron projektu:** domyślnie ukryty (`Opacity=0`, miejsce w układzie zachowane), pojawia się na hover oraz na fokusie klawiaturowym (`:focus-visible`); długie nazwy nadal są skracane wielokropkiem, a chevron nie znika po najechaniu.
+- **Pasek statusu — pozycje danych:** przywrócono pionowy układ pozostałych elementów (padding dolny 4 DIP jak wcześniej), więc „Wiersz 1, kolumna 1”, `UTF-8`, `LF`, język i `100%` wróciły na starą wysokość. `MinimapButton` jest osobnym overlayem w wierszu statusu (prawy dolny róg, margines 4 DIP od prawej), a `StatusPanel` rezerwuje dla niego 24 DIP prawego paddingu — ikona pozostaje wyśrodkowana i nie nachodzi na `100%`.
+
+Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230006/`. Odświeżono zrzuty `22-project-hover-dark.png` i `23-minimap-dark.png`.
+
+## Build 261230005 (RC) — 2026-12-30
+
+- **Hover projektu — dopracowanie:** promień zaokrąglenia zmniejszony z 8 do **5 DIP**, padding wewnętrzny `8,0` po obu stronach, a zawartość przycisku rozciągnięta na całą szerokość i ułożona w `Grid` (`*,Auto`) z chevronem. Długie nazwy projektów są teraz poprawnie skracane wielokropkiem, chevron pozostaje widoczny, a lewy i prawy odstęp od tła hoveru do treści są równe (8 DIP); nagłówek ma margines `4,0,8,0`.
+- **Ikona minimapy w rogu:** przycisk `MinimapButton` zwężony do 24 DIP i dosunięty do prawego/dolnego narożnika: pasek statusu ma padding `14,0,4,0`, a wewnętrzny `StatusPanel` nie dodaje już prawego paddingu 10 DIP. Ikona leży teraz bliżej prawej krawędzi i niżej, z marginesami ok. 9–10 DIP od krawędzi okna.
+
+Testy Release: 296/297 (42/42 Editor, 254/255 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230005/`. Zaktualizowano zrzuty `22-project-hover-dark.png` i `23-minimap-dark.png`.
+
+## Build 261230004 (RC) — 2026-12-30
+
+- **Hover przełącznika projektu:** `Button.projectSwitch` ma teraz 30 DIP wysokości (zamiast naturalnych ~17 DIP), wypełnia całą kolumnę nagłówka (`HorizontalAlignment=Stretch`), ma `Padding=6,0` i jest wyrównany z przyciskami odśwież/plus; nagłówek sidebaru ma margines `6,0,8,0`, więc tekst zaczyna się w tym samym miejscu, a zaokrąglony hover jest większy i wygodniejszy.
+- **Ikona minimapy w dolnym prawym rogu:** w pasku statusu, za powiększeniem `100%`, dodano przycisk `MinimapButton` (ikona panelu z miniaturą). Przełącza minimapę w obu panelach, zapisuje `AppSettings.Minimap`, aktualizuje checkbox w Ustawieniach → Edytor, ma aktywny stan akcentowy i tooltip `Pokaż minimapę` / `Ukryj minimapę`.
+- **Czarny kwadracik:** był to `Panel#PART_ScrollBarsSeparator` z motywu Fluent — wypełnienie narożnika między poziomym i pionowym paskiem przewijania (`#1F1F1F`). Ustawiono jego tło na przezroczyste globalnie w `Scrollbars.axaml` oraz w `DocumentPane.StyleScrollCorner()`, więc narożnik wtapia się w edytor.
+
+Testy Release: 295/296 (42/42 Editor, 253/254 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230004/`. Zrzuty: dodano `22-project-hover-dark.png`, `23-minimap-dark.png`.
+
+## Build 261230003 (RC) — 2026-12-30
+
+- **Sidebar — nagłówek:** wysokość pierwszej sekcji zmniejszona z 54 do 38 DIP; „PROJEKT” i nazwa projektu są przesunięte wyżej (odstęp od górnej krawędzi sidebaru ok. 10 DIP zamiast 18 DIP), a drzewo zaczyna się wyżej.
+- **Chevrony drzewa:** zamiast białego wypełnienia Fluent używają tonu `WindowFrame` (podobnego do obramowań i separatorów sidebaru) w jasnym i ciemnym motywie; kolor jest aktualizowany razem z motywem.
+- **Menu projektu:** wszystkie pozycje mają ikony (foldery projektów, `Zamknij projekt` — X, `Bez projektu` — dom, `Otwórz folder…` — folder); aktywny projekt jest pogrubiony. Menu nadal przełącza między wieloma otwartymi projektami, a `Bez projektu` wraca do strony głównej / trybu pojedynczych plików bez sidebaru projektu.
+- **Menu `+` i menu kontekstowe drzewa:** dodano ikony do wszystkich pozycji (`Nowy plik…`, `Nowy folder…`, operacje na plikach/folderach).
+- **Zaokrąglony hover menu:** globalne style `ContextMenu MenuItem` ustawiają promień 7 DIP i wcięcie `2,1` na `Border#PART_LayoutRoot`; hover/pressed mają zaokrąglone tło `SoftHover` / `SelectionSurface` we wszystkich menu kontekstowych (także w menu projektu i `+`).
+
+Testy Release: 293/294 (42/42 Editor, 251/252 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230003/`. Zrzuty: dodano `19-project-dark.png`, `20-project-menu-dark.png`, `21-project-add-menu-dark.png`.
+
+## Build 261230002 (RC) — 2026-12-30
+
+- **Belka okna:** ujednolicono oś optyczną i równe marginesy góra/dół wszystkich ikon belki; Cofnij/Ponów są o 20% mniejsze (11,2 DIP zamiast 14 DIP), a separator między nimi i akcjami plikowymi został usunięty.
+- **Kontekstowe ikony belki:** na stronie głównej widoczne są `+ Nowy plik`, `Otwórz folder` i `Otwórz plik`; po otwarciu pliku lub folderu wracają Cofnij/Ponów, Otwórz folder, Zapisz, Zapisz jako i Zapisz wszystkie.
+- **Strona główna:** kafle akcji (Nowy plik, Otwórz plik, Otwórz folder) wypełniają trzy równe kolumny, mają 64 DIP wysokości i układ ikona + tekst w jednej linii.
+- **Sidebar:** lewy odstęp chevronu `>` od krawędzi bocznego panelu jest taki sam jak odstęp chevron → ikona pliku/folderu; `+` otwiera menu `Nowy plik…` / `Nowy folder…`, tworząc wpis w zaznaczonym folderze (lub folderze zaznaczonego pliku); dialog nazwy jest zwarty (420 × 112 DIP ciała), z przyciskami wyrównanymi do prawej i wyśrodkowanym tekstem.
+- **Zamykanie:** zamknięcie ostatniego dokumentu otwiera nową kartę „Strona startowa”; zamknięcie karty „Strona startowa” zamyka aplikację. W projekcie zamknięcie ostatniego pliku zostawia sidebar, a w menu projektu dostępna jest akcja `Zamknij projekt`, która wraca do strony głównej (z ochroną niezapisanych zmian).
+- **Brak szczeliny:** sidebar i pasek kart stykają się bezpośrednio (usunięto 6-DIP kolumnę splittera); `SidebarSplitter` jest przezroczystym overlayem na krawędzi i nadal pozwala zmieniać szerokość panelu.
+
+Testy Release: 291/292 (42/42 Editor, 249/250 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230002/`.
+
+## Build 261230001 (RC) — 2026-12-30
+
+- **Belka 36 DIP:** `WindowLayout` i kontrolki okna mają 36 DIP wysokości; przyciski topbar 32 × 32 DIP, logo/menu 44 × 32 DIP, pole wyszukiwania 30 DIP, menu i jego nagłówek 36 DIP; zaktualizowane uchwyty zmiany rozmiaru i testy.
+- **Nowa karta = strona główna:** `+` i `Ctrl+T` domyślnie otwierają nową kartę „Strona startowa”; opcja „Nowa karta otwiera nowy pusty plik” w Ustawieniach → Strona główna przywraca poprzednie zachowanie. `Ctrl+N` nadal tworzy pusty dokument.
+- **Strona główna:** mniejsze logo 44 DIP + nazwa „Noteix” po lewej, bez podtytułu, przycisk „Ustawienia strony głównej” po prawej, kafle akcji, sekcja ULUBIONE oraz ostatnie pliki/foldery z możliwością ukrycia.
+- **Ulubione:** dodawanie/usuwanie plików i folderów z drzewa projektu oraz z ostatnich na stronie głównej; zapis w `settings.json`, aktualizacja ścieżki przy zmianie nazwy pliku, otwieranie ulubionych.
+- **Ustawienia → Strona główna:** przełączniki widoczności ostatnich plików, folderów i ulubionych oraz opcja nowej karty; okno ustawień szersze (620 DIP), aby wszystkie zakładki mieściły się w jednym rzędzie.
+- **Sidebar:** usunięto ikonę folderu z przełącznika projektu, zmniejszono chevron `>` i odstęp do ikony pliku, czcionkę etykiet do 11 px, wiersze drzewa do 26 DIP oraz ikony plus/odśwież do 12 DIP.
+
+Testy Release: 286/287 (wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230001/`.
+
 ## Build 261229019 (RC) — 2026-12-29
 
 - **Szerokość wyszukiwarki:** pigułka `TopSearchPanel` zwężona z 340 do **300 DIP**; pole nadal mieści pełny placeholder, lupę i krzyżyk, a prawa krawędź jest bliżej końca treści.

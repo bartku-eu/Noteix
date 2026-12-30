@@ -60,13 +60,13 @@
   <Style Selector="Button.menuQuick:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
   <Style Selector="ContextMenu.appMenuFlyout MenuItem.menuSection"><Setter Property="IsEnabled" Value="False"/><Setter Property="Focusable" Value="False"/><Setter Property="IsHitTestVisible" Value="False"/><Setter Property="Foreground" Value="{DynamicResource MutedInk}"/><Setter Property="FontSize" Value="9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="MinHeight" Value="24"/><Setter Property="Height" Value="24"/><Setter Property="Padding" Value="10,0"/></Style>
   <Style Selector="ContextMenu.appMenuFlyout MenuItem.menuSection /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="Transparent"/><Setter Property="Margin" Value="2,4,2,0"/><Setter Property="Padding" Value="10,0"/></Style>
-  <Style Selector="Button.appMenu"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Width" Value="44"/><Setter Property="MinWidth" Value="44"/><Setter Property="Height" Value="40"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="6,0,2,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.appMenu"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Width" Value="44"/><Setter Property="MinWidth" Value="44"/><Setter Property="Height" Value="32"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="6,0,2,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
   <Style Selector="Button.appMenu:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button.appMenu:pointerover TextBlock"><Setter Property="Foreground" Value="{DynamicResource CardSurface}"/></Style>
   <Style Selector="Button.appMenu.open /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource CardSurface}"/></Style>
   <Style Selector="Button.appMenu.open TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
   <Style Selector="Button.appMenu:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
-  <Style Selector="Button.appMenuClose"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Height" Value="40"/><Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.appMenuClose"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Height" Value="32"/><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
   <Style Selector="Button.appMenuClose:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button.appMenuClose:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button.appMenu Path.brandBurger"><Setter Property="IsVisible" Value="False"/></Style>
@@ -103,31 +103,47 @@
   <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource SelectionSurface}"/></Style>
   <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
   <Style Selector="TreeViewItem:selected"><Setter Property="Foreground" Value="{DynamicResource AccentInk}"/></Style>
+  <Style Selector="TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron"><Setter Property="Width" Value="10"/><Setter Property="Height" Value="10"/><Setter Property="Foreground" Value="{DynamicResource WindowFrame}"/></Style>
   <Style Selector="TextBlock.tabTitle"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
   <Style Selector="ListBoxItem:selected TextBlock.tabTitle"><Setter Property="Foreground" Value="{DynamicResource AccentInk}"/></Style>
-  <Style Selector="Button.tile"><Setter Property="CornerRadius" Value="10"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource Hairline}"/><Setter Property="Padding" Value="12,20"/><Setter Property="Margin" Value="6"/><Setter Property="Width" Value="202"/><Setter Property="Height" Value="138"/><Setter Property="Background" Value="{DynamicResource CardSurface}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Template"><ControlTemplate><Border Name="TileBorder" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BoxShadow="0 3 12 0 #0780A0C8"><ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/></Border></ControlTemplate></Setter></Style>
+  <Style Selector="Button.tile"><Setter Property="CornerRadius" Value="10"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource Hairline}"/><Setter Property="Padding" Value="16,0"/><Setter Property="Margin" Value="0"/><Setter Property="Height" Value="64"/><Setter Property="MinHeight" Value="64"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Background" Value="{DynamicResource CardSurface}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Template"><ControlTemplate><Border Name="TileBorder" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BoxShadow="0 3 12 0 #0780A0C8"><ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/></Border></ControlTemplate></Setter></Style>
   <Style Selector="Button.tile:pointerover /template/ Border#TileBorder"><Setter Property="Background" Value="{DynamicResource TabSurface}"/><Setter Property="BorderBrush" Value="#92B9FF"/></Style>
   <Style Selector="Button.tile:focus-visible /template/ Border#TileBorder"><Setter Property="BorderBrush" Value="#7CA5F6"/></Style>
   <Style Selector="Button.tile:pressed /template/ Border#TileBorder"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
-  <Style Selector="TextBlock.tileTitle"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
+  <Style Selector="TextBlock.tileTitle"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
   <Style Selector="TextBlock.caption"><Setter Property="Foreground" Value="{DynamicResource MutedInk}"/><Setter Property="FontSize" Value="12"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
+  <Style Selector="TextBlock.homeSection"><Setter Property="FontSize" Value="10"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LetterSpacing" Value="0.8"/><Setter Property="Foreground" Value="{DynamicResource MutedInk}"/></Style>
+  <Style Selector="Button.homeSettings"><Setter Property="MinHeight" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="Padding" Value="10,0"/></Style>
+  <Style Selector="Button.homeItem"><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="8,4"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.homeStar"><Setter Property="Width" Value="30"/><Setter Property="MinWidth" Value="30"/><Setter Property="Height" Value="30"/><Setter Property="MinHeight" Value="30"/><Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="7"/></Style>
   <Style Selector="Button.footer"><Setter Property="Height" Value="28"/><Setter Property="MinHeight" Value="28"/><Setter Property="MinWidth" Value="32"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="7,0"/></Style>
   <!-- Single status bar: every glyph and label shares one baseline and one font size. -->
   <Style Selector="Path.statusIcon"><Setter Property="Stroke" Value="{DynamicResource IconInk}"/><Setter Property="Width" Value="13"/><Setter Property="Height" Value="13"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="StrokeThickness" Value="1.4"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style Selector="Button.status"><Setter Property="Height" Value="18"/><Setter Property="MinHeight" Value="18"/><Setter Property="MinWidth" Value="26"/><Setter Property="FontSize" Value="11"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="6,0"/></Style>
+  <Style Selector="Button.status.minimapToggle"><Setter Property="Width" Value="24"/><Setter Property="MinWidth" Value="24"/><Setter Property="Padding" Value="0"/></Style>
+  <Style Selector="Button.status.minimapToggle Path"><Setter Property="Stroke" Value="{DynamicResource MutedInk}"/></Style>
+  <Style Selector="Button.status.minimapToggle.active Path"><Setter Property="Stroke" Value="{DynamicResource AccentInk}"/></Style>
   <Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="Window.icons-only TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style>
   <Style Selector="DockPanel#ToolBar Path"><Setter Property="Stretch" Value="Uniform"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style Selector="Button.tool"><Setter Property="MinHeight" Value="30"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="9,0"/></Style>
 
-  <Style Selector="Button.chrome.topbar"><Setter Property="MinHeight" Value="38"/><Setter Property="Height" Value="38"/><Setter Property="MinWidth" Value="38"/><Setter Property="Width" Value="38"/><Setter Property="Padding" Value="8"/><Setter Property="CornerRadius" Value="8"/></Style>
+  <Style Selector="Button.chrome.topbar"><Setter Property="MinHeight" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="MinWidth" Value="32"/><Setter Property="Width" Value="32"/><Setter Property="Padding" Value="6"/><Setter Property="CornerRadius" Value="8"/></Style>
   <Style Selector="Button.chrome.topbar Path"><Setter Property="Width" Value="14"/><Setter Property="Height" Value="14"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style Selector="Button.chrome.tabbar"><Setter Property="MinHeight" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="MinWidth" Value="32"/><Setter Property="Width" Value="32"/><Setter Property="Padding" Value="6"/><Setter Property="CornerRadius" Value="8"/></Style>
   <Style Selector="Button.chrome.tabbar Path"><Setter Property="Width" Value="14"/><Setter Property="Height" Value="14"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style Selector="Button.chrome.tabbar:disabled Path"><Setter Property="Opacity" Value="0.35"/></Style>
-  <Style Selector="Button.chrome.caption"><Setter Property="MinHeight" Value="48"/><Setter Property="Height" Value="48"/><Setter Property="Width" Value="44"/><Setter Property="MinWidth" Value="44"/></Style>
-  <Style Selector="Button.projectSwitch"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="8"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
-  <Style Selector="Button.projectSwitch:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SoftHover}"/></Style>
+  <Style Selector="Button.chrome.caption"><Setter Property="MinHeight" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="Width" Value="44"/><Setter Property="MinWidth" Value="44"/></Style>
+  <Style Selector="Button.projectSwitch"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="4,0"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Height" Value="30"/><Setter Property="MinHeight" Value="30"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style Selector="Button.projectSwitch:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.projectSwitch:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.projectSwitch Border.projectNamePill"><Setter Property="Background" Value="Transparent"/><Setter Property="CornerRadius" Value="0"/><Setter Property="Padding" Value="4,2"/></Style>
+  <Style Selector="TextBlock.projectName"><Setter Property="FontWeight" Value="Normal"/></Style>
+  <Style Selector="Button.projectSwitch:pointerover TextBlock.projectName"><Setter Property="FontWeight" Value="Bold"/></Style>
+  <Style Selector="Button.projectSwitch:focus-visible TextBlock.projectName"><Setter Property="FontWeight" Value="Bold"/></Style>
+  <Style Selector="Button.projectSwitch Path.projectChevron"><Setter Property="Opacity" Value="0"/></Style>
+  <Style Selector="Button.projectSwitch:pointerover Path.projectChevron"><Setter Property="Opacity" Value="1"/></Style>
+  <Style Selector="Button.projectSwitch:focus-visible Path.projectChevron"><Setter Property="Opacity" Value="1"/></Style>
   <Style Selector="ListBox.tabStrip"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/></Style>
   <Style Selector="ListBox.tabStrip ListBoxItem"><Setter Property="Width" Value="180"/><Setter Property="Height" Value="36"/><Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="CornerRadius" Value="0"/><Setter Property="ClipToBounds" Value="False"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/><Setter Property="BorderThickness" Value="0"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
   <Style Selector="ListBox.tabStrip ListBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="0,0,0,3"/></Style>
@@ -147,7 +163,7 @@
  <Window.KeyBindings>
 
  </Window.KeyBindings>
- <Grid Name="WindowLayout" RowDefinitions="48,Auto,*,26">
+ <Grid Name="WindowLayout" RowDefinitions="36,Auto,*,26">
   <Border Grid.Row="0" Background="{DynamicResource TabSurface}">
    <Panel Name="TitleBarPanel" ClipToBounds="False">
     <Border Name="TitleBarSeparator" Height="1" VerticalAlignment="Bottom" Background="{DynamicResource Hairline}" IsHitTestVisible="False"/>
@@ -159,20 +175,26 @@
       </Grid>
      </Button>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="8,0,0,0">
-      <Button Name="TopUndoButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Cofnij" ToolTip.Tip="Cofnij (Ctrl+Z)" AutomationProperties.Name="Cofnij"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.8" Data="M 14.5,5 L 6.5,12 L 14.5,19"/></Button>
-      <Button Name="TopRedoButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Ponów" ToolTip.Tip="Ponów (Ctrl+Y)" AutomationProperties.Name="Ponów"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.8" Data="M 9.5,5 L 17.5,12 L 9.5,19"/></Button>
-      <Border Width="1" Height="20" Background="{DynamicResource Hairline}" Margin="8,0,8,0"/>
-      <Button Name="TopOpenFolderButton" Classes="chrome topbar" Click="OpenFolder" ToolTip.Tip="Otwórz folder (Ctrl+Shift+O)" AutomationProperties.Name="Otwórz folder"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 3,6 Q 3,3.5 5.5,3.5 L 9.5,3.5 Q 10.5,3.5 11.2,4.3 L 12.5,5.8 L 18.8,5.8 Q 21.5,5.8 21.5,8.5 L 21.5,17.5 Q 21.5,20.5 18.5,20.5 L 5.5,20.5 Q 2.5,20.5 2.5,17.5 Z M 3,9.5 L 21,9.5"/></Button>
-      <Button Name="TopSaveButton" Classes="chrome topbar" Click="SaveDocument" ToolTip.Tip="Zapisz (Ctrl+S)" AutomationProperties.Name="Zapisz"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6.2,4 L 14.2,4 Q 15.2,4 15.8,4.6 L 19.4,8.2 Q 20,8.8 20,9.8 L 20,17 Q 20,19 18,19 L 6,19 Q 4,19 4,17 L 4,6 Q 4,4 6.2,4 Z M 8,4.2 L 8,8.2 Q 8,9.2 9,9.2 L 14.2,9.2 Q 15.2,9.2 15.2,8.2 L 15.2,4.2 M 8,18.8 L 8,14.5 Q 8,13.5 9,13.5 L 14.5,13.5 Q 15.5,13.5 15.5,14.5 L 15.5,18.8"/></Button>
-      <Button Name="TopSaveAsButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Zapisz jako" ToolTip.Tip="Zapisz jako (Ctrl+Shift+S)" AutomationProperties.Name="Zapisz jako"><Grid Width="14" Height="14"><Path Width="14" Height="14" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6.2,4 L 14.2,4 Q 15.2,4 15.8,4.6 L 19.4,8.2 Q 20,8.8 20,9.8 L 20,17 Q 20,19 18,19 L 6,19 Q 4,19 4,17 L 4,6 Q 4,4 6.2,4 Z M 8,4.2 L 8,8.2 Q 8,9.2 9,9.2 L 14.2,9.2 Q 15.2,9.2 15.2,8.2 L 15.2,4.2 M 8,18.8 L 8,14.5 Q 8,13.5 9,13.5 L 14.5,13.5 Q 15.5,13.5 15.5,14.5 L 15.5,18.8"/><Border Width="8" Height="8" CornerRadius="4" Background="{DynamicResource AccentInk}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0"><Path Width="5" Height="5" Stretch="Uniform" Stroke="{DynamicResource TabSurface}" StrokeThickness="1.7" Data="M 1.2,7 L 6.8,1.4 M 2.8,1.4 L 6.8,1.4 L 6.8,5.4"/></Border></Grid></Button>
-      <Button Name="TopSaveAllButton" Classes="chrome topbar" Click="SaveAllDocuments" ToolTip.Tip="Zapisz wszystkie (Ctrl+Alt+S)" AutomationProperties.Name="Zapisz wszystkie"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,3 L 15.5,3 Q 16.5,3 17.2,3.7 L 20.3,6.8 Q 21,7.5 21,8.5 L 21,16.5 Q 21,18.5 19,18.5 L 7,18.5 Q 5,18.5 5,16.5 L 5,5 Q 5,3 7,3 Z M 8.5,3.2 L 8.5,7.5 Q 8.5,8.5 9.5,8.5 L 14.5,8.5 Q 15.5,8.5 15.5,7.5 L 15.5,3.2 M 5.2,6.5 Q 3.5,6.5 3.5,8.2 L 3.5,18.8 Q 3.5,20.8 5.5,20.8 L 16,20.8 Q 17.8,20.8 17.8,19"/></Button>
+      <StackPanel Name="HomeActions" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" IsVisible="{Binding SelectedWorkspace.IsHome}">
+       <Button Name="TopHomeNewButton" Classes="chrome topbar" Click="NewDocument" ToolTip.Tip="Nowy plik (Ctrl+N)" AutomationProperties.Name="Nowy plik"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6,1.4 Q 6,6 6,10.6 M 1.4,6 Q 6,6 10.6,6"/></Button>
+       <Button Name="TopHomeOpenFolderButton" Classes="chrome topbar" Click="OpenFolder" ToolTip.Tip="Otwórz folder (Ctrl+Shift+O)" AutomationProperties.Name="Otwórz folder"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 3,6 Q 3,3.5 5.5,3.5 L 9.5,3.5 Q 10.5,3.5 11.2,4.3 L 12.5,5.8 L 18.8,5.8 Q 21.5,5.8 21.5,8.5 L 21.5,17.5 Q 21.5,20.5 18.5,20.5 L 5.5,20.5 Q 2.5,20.5 2.5,17.5 Z M 3,9.5 L 21,9.5"/></Button>
+       <Button Name="TopHomeOpenFileButton" Classes="chrome topbar" Click="OpenDocument" ToolTip.Tip="Otwórz plik (Ctrl+O)" AutomationProperties.Name="Otwórz plik"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,2 L 17.2,2 Q 19,2 19,3.8 L 23.8,8.6 Q 24.4,9.2 24.4,10.2 L 24.4,27.2 Q 24.4,29 22.6,29 L 7,29 Q 5.2,29 5.2,27.2 L 5.2,3.8 Q 5.2,2 7,2 Z M 17.2,2.4 L 17.2,8 Q 17.2,9.4 18.6,9.4 L 24,9.4 M 11.2,20.2 L 18.6,20.2 M 15.4,17.4 Q 18,19.4 18.8,20.2 Q 18,21.2 15.4,23"/></Button>
+      </StackPanel>
+      <StackPanel Name="EditorActions" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" IsVisible="{Binding !SelectedWorkspace.IsHome}">
+       <Button Name="TopUndoButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Cofnij" ToolTip.Tip="Cofnij (Ctrl+Z)" AutomationProperties.Name="Cofnij"><Path Width="11.2" Height="11.2" Stroke="{DynamicResource IconInk}" StrokeThickness="1.8" Data="M 14.5,5 L 6.5,12 L 14.5,19"/></Button>
+       <Button Name="TopRedoButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Ponów" ToolTip.Tip="Ponów (Ctrl+Y)" AutomationProperties.Name="Ponów"><Path Width="11.2" Height="11.2" Stroke="{DynamicResource IconInk}" StrokeThickness="1.8" Data="M 9.5,5 L 17.5,12 L 9.5,19"/></Button>
+       <Button Name="TopOpenFolderButton" Classes="chrome topbar" Click="OpenFolder" ToolTip.Tip="Otwórz folder (Ctrl+Shift+O)" AutomationProperties.Name="Otwórz folder"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 3,6 Q 3,3.5 5.5,3.5 L 9.5,3.5 Q 10.5,3.5 11.2,4.3 L 12.5,5.8 L 18.8,5.8 Q 21.5,5.8 21.5,8.5 L 21.5,17.5 Q 21.5,20.5 18.5,20.5 L 5.5,20.5 Q 2.5,20.5 2.5,17.5 Z M 3,9.5 L 21,9.5"/></Button>
+       <Button Name="TopSaveButton" Classes="chrome topbar" Click="SaveDocument" ToolTip.Tip="Zapisz (Ctrl+S)" AutomationProperties.Name="Zapisz"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6.2,4 L 14.2,4 Q 15.2,4 15.8,4.6 L 19.4,8.2 Q 20,8.8 20,9.8 L 20,17 Q 20,19 18,19 L 6,19 Q 4,19 4,17 L 4,6 Q 4,4 6.2,4 Z M 8,4.2 L 8,8.2 Q 8,9.2 9,9.2 L 14.2,9.2 Q 15.2,9.2 15.2,8.2 L 15.2,4.2 M 8,18.8 L 8,14.5 Q 8,13.5 9,13.5 L 14.5,13.5 Q 15.5,13.5 15.5,14.5 L 15.5,18.8"/></Button>
+       <Button Name="TopSaveAsButton" Classes="chrome topbar" Click="ToolbarAction" Tag="Zapisz jako" ToolTip.Tip="Zapisz jako (Ctrl+Shift+S)" AutomationProperties.Name="Zapisz jako"><Grid Width="14" Height="14"><Path Width="14" Height="14" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6.2,4 L 14.2,4 Q 15.2,4 15.8,4.6 L 19.4,8.2 Q 20,8.8 20,9.8 L 20,17 Q 20,19 18,19 L 6,19 Q 4,19 4,17 L 4,6 Q 4,4 6.2,4 Z M 8,4.2 L 8,8.2 Q 8,9.2 9,9.2 L 14.2,9.2 Q 15.2,9.2 15.2,8.2 L 15.2,4.2 M 8,18.8 L 8,14.5 Q 8,13.5 9,13.5 L 14.5,13.5 Q 15.5,13.5 15.5,14.5 L 15.5,18.8"/><Border Width="8" Height="8" CornerRadius="4" Background="{DynamicResource AccentInk}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0"><Path Width="5" Height="5" Stretch="Uniform" Stroke="{DynamicResource TabSurface}" StrokeThickness="1.7" Data="M 1.2,7 L 6.8,1.4 M 2.8,1.4 L 6.8,1.4 L 6.8,5.4"/></Border></Grid></Button>
+       <Button Name="TopSaveAllButton" Classes="chrome topbar" Click="SaveAllDocuments" ToolTip.Tip="Zapisz wszystkie (Ctrl+Alt+S)" AutomationProperties.Name="Zapisz wszystkie"><Path Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,3 L 15.5,3 Q 16.5,3 17.2,3.7 L 20.3,6.8 Q 21,7.5 21,8.5 L 21,16.5 Q 21,18.5 19,18.5 L 7,18.5 Q 5,18.5 5,16.5 L 5,5 Q 5,3 7,3 Z M 8.5,3.2 L 8.5,7.5 Q 8.5,8.5 9.5,8.5 L 14.5,8.5 Q 15.5,8.5 15.5,7.5 L 15.5,3.2 M 5.2,6.5 Q 3.5,6.5 3.5,8.2 L 3.5,18.8 Q 3.5,20.8 5.5,20.8 L 16,20.8 Q 17.8,20.8 17.8,19"/></Button>
+      </StackPanel>
      </StackPanel>
      <Border Grid.Column="2" Background="Transparent" PointerPressed="TitlePressed"/>
      <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-      <Border Name="TopSearchPanel" IsVisible="False" Width="300" Height="34" CornerRadius="9" Background="{DynamicResource CardSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" Padding="9,0,4,0" VerticalAlignment="Center" Margin="0,0,6,0">
+      <Border Name="TopSearchPanel" IsVisible="False" Width="300" Height="30" CornerRadius="9" Background="{DynamicResource CardSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1" Padding="9,0,4,0" VerticalAlignment="Center" Margin="0,0,6,0">
        <Grid ColumnDefinitions="Auto,*,Auto">
         <Path Width="14" Height="14" Stretch="Uniform" Stroke="{DynamicResource MutedInk}" StrokeThickness="1.7" Data="M 16.5,10 A 7,7 0 1 1 2.5,10 A 7,7 0 1 1 16.5,10 M 14.2,14.2 Q 17.8,17.8 21,21" VerticalAlignment="Center"/>
-        <TextBox Name="TopSearchBox" Grid.Column="1" Margin="7,0,4,0" Padding="0" MinHeight="28" Height="28" FontSize="12" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" Watermark="Szukaj plików lub poleceń… (Enter)" KeyDown="TopSearchKey"/>
+        <TextBox Name="TopSearchBox" Grid.Column="1" Margin="7,0,4,0" Padding="0" MinHeight="24" Height="24" FontSize="12" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" Watermark="Szukaj plików lub poleceń… (Enter)" KeyDown="TopSearchKey"/>
         <Button Grid.Column="2" Classes="chrome tabClose" Width="26" Height="26" MinWidth="26" MinHeight="26" Click="HideTopSearch" ToolTip.Tip="Zamknij wyszukiwanie (Esc)" AutomationProperties.Name="Zamknij wyszukiwanie"><Path Width="8" Height="8" Stroke="{DynamicResource MutedInk}" StrokeThickness="1.5" Data="M 1.2,1.2 Q 4,4 6.8,6.8 M 6.8,1.2 Q 4,4 1.2,6.8"/></Button>
        </Grid>
       </Border>
@@ -187,24 +209,29 @@
   </Border>
     <Border Grid.Row="1" Name="FileNotice" IsVisible="{Binding HasNotification}" Background="{DynamicResource SoftHover}" Padding="10,5"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Classes="chrome footer" Content="Otwórz ponownie" Click="ReloadExternal" IsVisible="{Binding SelectedWorkspace.HasDocument}"/><Button Classes="chrome footer" Content="Zapisz kopię…" Click="SaveExternalCopy" IsVisible="{Binding SelectedWorkspace.HasDocument}"/><Button Classes="chrome tabClose" Content="×" Click="DismissNotice"/></StackPanel><TextBlock Text="{Binding NotificationText}" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel></Border>
   <Grid Grid.Row="2">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding SelectedWorkspace.SidebarSize, Mode=TwoWay}" MaxWidth="360"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*" MinWidth="160"/></Grid.ColumnDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding SelectedWorkspace.SidebarSize, Mode=TwoWay}" MaxWidth="360"/><ColumnDefinition Width="*" MinWidth="160"/></Grid.ColumnDefinitions>
    <Border Name="ProjectSidebar" Grid.Column="0" IsVisible="{Binding SelectedWorkspace.HasSidebar}" Background="{DynamicResource TabSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,1,0" Padding="0">
-    <Grid RowDefinitions="54,*,Auto">
-     <Grid ColumnDefinitions="*,Auto" Margin="12,0,8,0">
+    <Grid RowDefinitions="38,*,Auto">
+     <Grid Name="ProjectHeader" ColumnDefinitions="*,Auto" Margin="4,0,8,0">
       <Button Name="ProjectSwitcherButton" Classes="projectSwitch" Click="ShowProjectMenu" ToolTip.Tip="Przełącz projekt" AutomationProperties.Name="Przełącz projekt">
-       <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <Path Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" StrokeThickness="1.7" Data="M 3,6 Q 3,4.5 4.5,4.5 L 8.2,4.5 Q 9.2,4.5 9.8,5.2 L 10.8,6.5 L 15.5,6.5 Q 17,6.5 17,8 L 17,15.5 Q 17,17 15.5,17 L 4.5,17 Q 3,17 3,15.5 Z" VerticalAlignment="Center"/>
-        <StackPanel Spacing="0"><TextBlock Text="PROJEKT" FontSize="8" FontWeight="SemiBold" LetterSpacing="0.8" Foreground="{DynamicResource MutedInk}"/><StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="{Binding SelectedWorkspace.FolderTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis" MaxWidth="150" VerticalAlignment="Center"/><Path Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource MutedInk}" StrokeThickness="1.7" Data="M 2.5,4.5 L 6,8 L 9.5,4.5" VerticalAlignment="Center"/></StackPanel></StackPanel>
+       <StackPanel Spacing="0" VerticalAlignment="Center">
+        <TextBlock Text="PROJEKT" FontSize="8" FontWeight="SemiBold" LetterSpacing="0.8" Foreground="{DynamicResource MutedInk}" Margin="4,0,0,0"/>
+        <Border Classes="projectNamePill">
+         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+          <TextBlock Grid.Column="0" Classes="projectName" Text="{Binding SelectedWorkspace.FolderTitle}" FontSize="12" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          <Path Grid.Column="1" Classes="projectChevron" Width="9" Height="9" Stretch="Uniform" Stroke="{DynamicResource MutedInk}" StrokeThickness="1.7" Data="M 2.5,4.5 L 6,8 L 9.5,4.5" VerticalAlignment="Center"/>
+         </Grid>
+        </Border>
        </StackPanel>
       </Button>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-       <Button Classes="chrome bar" Click="RefreshProject" ToolTip.Tip="Odśwież projekt" AutomationProperties.Name="Odśwież projekt"><Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 17.5,9.5 A 7.2,7.2 0 1 0 15.5,15.2 M 17.8,4.5 L 17.8,9.5 L 12.8,9.5"/></Button>
-       <Button Classes="chrome bar" Click="NewProjectFile" ToolTip.Tip="Nowy plik w projekcie" AutomationProperties.Name="Nowy plik w projekcie"><Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6,1.4 Q 6,6 6,10.6 M 1.4,6 Q 6,6 10.6,6"/></Button>
+       <Button Classes="chrome bar" Click="RefreshProject" ToolTip.Tip="Odśwież projekt" AutomationProperties.Name="Odśwież projekt"><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 17.5,9.5 A 7.2,7.2 0 1 0 15.5,15.2 M 17.8,4.5 L 17.8,9.5 L 12.8,9.5"/></Button>
+       <Button Classes="chrome bar" Click="ShowProjectAddMenu" ToolTip.Tip="Nowy plik lub folder" AutomationProperties.Name="Nowy plik lub folder"><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 6,1.4 Q 6,6 6,10.6 M 1.4,6 Q 6,6 10.6,6"/></Button>
       </StackPanel>
      </Grid>
      <TreeView Name="ProjectTree" SelectedItem="{Binding SelectedWorkspace.SelectedEntry, Mode=TwoWay}" Grid.Row="1" ItemsSource="{Binding SelectedWorkspace.Entries}" SelectionChanged="ProjectSelectionChanged" ContextRequested="ProjectContextRequested">
-      <TreeView.Styles><Style Selector="TreeViewItem" x:DataType="vm:FolderNode"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/><Setter Property="MinHeight" Value="30"/><Setter Property="Padding" Value="6,3"/><Setter Property="Margin" Value="0,1"/><Setter Property="CornerRadius" Value="8"/></Style></TreeView.Styles>
-      <TreeView.ItemTemplate><TreeDataTemplate x:DataType="vm:FolderNode" ItemsSource="{Binding Children}"><StackPanel Orientation="Horizontal" Spacing="9" ToolTip.Tip="{Binding Error}"><Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding IconBrush}" StrokeThickness="1.5" Data="{Binding IconGeometry}" VerticalAlignment="Center"/><TextBlock Text="{Binding Label}" VerticalAlignment="Center"/></StackPanel></TreeDataTemplate></TreeView.ItemTemplate>
+      <TreeView.Styles><Style Selector="TreeViewItem" x:DataType="vm:FolderNode"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/><Setter Property="MinHeight" Value="26"/><Setter Property="Padding" Value="5,2"/><Setter Property="Margin" Value="0"/><Setter Property="CornerRadius" Value="0"/></Style></TreeView.Styles>
+      <TreeView.ItemTemplate><TreeDataTemplate x:DataType="vm:FolderNode" ItemsSource="{Binding Children}"><StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Error}"><Path Width="14" Height="14" Stretch="Uniform" Stroke="{Binding IconBrush}" StrokeThickness="1.5" Data="{Binding IconGeometry}" VerticalAlignment="Center"/><TextBlock Text="{Binding Label}" FontSize="11" VerticalAlignment="Center"/></StackPanel></TreeDataTemplate></TreeView.ItemTemplate>
      </TreeView>
           <TextBlock Grid.Row="2" Text="{Binding SelectedWorkspace.FolderMessage}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MutedInk}"/>
      <Border Name="ProjectSearchPanel" Grid.RowSpan="3" Background="{DynamicResource TabSurface}" IsVisible="False" ZIndex="5">
@@ -220,8 +247,7 @@
      </Border>
     </Grid>
    </Border>
-   <GridSplitter Grid.Column="1" Width="6" Background="Transparent" IsVisible="{Binding SelectedWorkspace.HasSidebar}" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"/>
-   <Grid Grid.Column="2" RowDefinitions="36,Auto,*">
+   <Grid Grid.Column="1" RowDefinitions="36,Auto,*">
     <Border Grid.Row="0" Name="TabStripBorder" Background="{DynamicResource StripSurface}" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,0,0,1">
      <Grid ColumnDefinitions="*,Auto,Auto">
       <views:TabHeaderPanel Name="TabHeaderHost">
@@ -261,23 +287,77 @@
     </DockPanel></Border>
     <Grid Grid.Row="2">
      <ScrollViewer Name="HomeView" IsVisible="{Binding SelectedWorkspace.IsHome}" HorizontalScrollBarVisibility="Disabled">
-   <StackPanel MaxWidth="700" Margin="22,38,22,28" Spacing="30">
-    <StackPanel HorizontalAlignment="Center" Spacing="8"><Image Source="/Assets/Noteix.png" Width="92" Height="92"/><TextBlock Text="Noteix" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/><TextBlock Text="Prosty, nowoczesny edytor tekstu." FontSize="13" HorizontalAlignment="Center"/></StackPanel>
-    <WrapPanel HorizontalAlignment="Center">
-     <Button Classes="tile" AutomationProperties.Name="Nowy plik" Click="NewDocument" ToolTip.Tip="Nowy plik (Ctrl+N)"><StackPanel Spacing="9">
-      <Path Width="29" Height="31" HorizontalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,2 L 17.2,2 Q 19,2 19,3.8 L 23.8,8.6 Q 24.4,9.2 24.4,10.2 L 24.4,27.2 Q 24.4,29 22.6,29 L 7,29 Q 5.2,29 5.2,27.2 L 5.2,3.8 Q 5.2,2 7,2 Z M 17.2,2.4 L 17.2,8 Q 17.2,9.4 18.6,9.4 L 24,9.4 M 10.5,18 Q 10.5,16.4 12.1,16.4 L 18.4,16.4 Q 20,16.4 20,18 L 20,22.4 Q 20,24 18.4,24 L 12.1,24 Q 10.5,24 10.5,22.4 Z"/>
-      <TextBlock Classes="tileTitle" Text="Nowy plik"/><TextBlock Classes="caption" Text="Utwórz pusty plik"/>
+   <StackPanel MaxWidth="920" HorizontalAlignment="Stretch" Margin="28,24,28,28" Spacing="24">
+    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+      <Image Source="/Assets/Noteix.png" Width="44" Height="44"/>
+      <TextBlock Text="Noteix" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     </StackPanel>
+     <Button Grid.Column="1" Name="HomeSettingsButton" Classes="chrome homeSettings" Click="ShowHomeSettings" ToolTip.Tip="Ustawienia strony głównej" AutomationProperties.Name="Ustawienia strony głównej">
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+       <Path Width="14" Height="14" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 2,4 H 12 M 2,10 H 12 M 5,2 V 6 M 9,8 V 12"/>
+       <TextBlock Text="Ustawienia strony głównej" FontSize="12" VerticalAlignment="Center"/>
+      </StackPanel>
+     </Button>
+    </Grid>
+    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+     <Button Classes="tile" AutomationProperties.Name="Nowy plik" Click="NewDocument" ToolTip.Tip="Nowy plik (Ctrl+N)"><StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+      <Path Width="22" Height="22" VerticalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,2 L 17.2,2 Q 19,2 19,3.8 L 23.8,8.6 Q 24.4,9.2 24.4,10.2 L 24.4,27.2 Q 24.4,29 22.6,29 L 7,29 Q 5.2,29 5.2,27.2 L 5.2,3.8 Q 5.2,2 7,2 Z M 17.2,2.4 L 17.2,8 Q 17.2,9.4 18.6,9.4 L 24,9.4 M 10.5,18 Q 10.5,16.4 12.1,16.4 L 18.4,16.4 Q 20,16.4 20,18 L 20,22.4 Q 20,24 18.4,24 L 12.1,24 Q 10.5,24 10.5,22.4 Z"/>
+      <TextBlock Classes="tileTitle" Text="Nowy plik"/>
      </StackPanel></Button>
-     <Button Classes="tile" AutomationProperties.Name="Otwórz plik" Click="OpenDocument" ToolTip.Tip="Otwórz plik (Ctrl+O)"><StackPanel Spacing="9">
-      <Path Width="29" Height="31" HorizontalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,2 L 17.2,2 Q 19,2 19,3.8 L 23.8,8.6 Q 24.4,9.2 24.4,10.2 L 24.4,27.2 Q 24.4,29 22.6,29 L 7,29 Q 5.2,29 5.2,27.2 L 5.2,3.8 Q 5.2,2 7,2 Z M 17.2,2.4 L 17.2,8 Q 17.2,9.4 18.6,9.4 L 24,9.4 M 11.2,20.2 L 18.6,20.2 M 15.4,17.4 Q 18,19.4 18.8,20.2 Q 18,21.2 15.4,23"/>
-      <TextBlock Classes="tileTitle" Text="Otwórz plik"/><TextBlock Classes="caption" Text="Wybierz plik z dysku"/>
+     <Button Grid.Column="1" Classes="tile" AutomationProperties.Name="Otwórz plik" Click="OpenDocument" ToolTip.Tip="Otwórz plik (Ctrl+O)"><StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+      <Path Width="22" Height="22" VerticalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 7,2 L 17.2,2 Q 19,2 19,3.8 L 23.8,8.6 Q 24.4,9.2 24.4,10.2 L 24.4,27.2 Q 24.4,29 22.6,29 L 7,29 Q 5.2,29 5.2,27.2 L 5.2,3.8 Q 5.2,2 7,2 Z M 17.2,2.4 L 17.2,8 Q 17.2,9.4 18.6,9.4 L 24,9.4 M 11.2,20.2 L 18.6,20.2 M 15.4,17.4 Q 18,19.4 18.8,20.2 Q 18,21.2 15.4,23"/>
+      <TextBlock Classes="tileTitle" Text="Otwórz plik"/>
      </StackPanel></Button>
-     <Button Classes="tile" AutomationProperties.Name="Otwórz folder" Click="OpenFolder" ToolTip.Tip="Otwórz folder (Ctrl+Shift+O)"><StackPanel Spacing="9">
-      <Path Width="32" Height="31" HorizontalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 3,9.2 L 3,5.5 Q 3,3.2 5.3,3.2 L 11,3.2 Q 12.2,3.2 12.8,4 L 14.8,6.2 L 25.5,6.2 Q 28.2,6.2 28.2,8.8 L 28.2,24.6 Q 28.2,27.4 25.4,27.4 L 5.8,27.4 Q 3,27.4 3,24.6 Z M 3.5,10.6 L 27.7,10.6"/>
-      <TextBlock Classes="tileTitle" Text="Otwórz folder"/><TextBlock Classes="caption" Text="Otwórz projekt (folder)"/>
+     <Button Grid.Column="2" Classes="tile" AutomationProperties.Name="Otwórz folder" Click="OpenFolder" ToolTip.Tip="Otwórz folder (Ctrl+Shift+O)"><StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+      <Path Width="22" Height="22" VerticalAlignment="Center" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.6" Data="M 3,9.2 L 3,5.5 Q 3,3.2 5.3,3.2 L 11,3.2 Q 12.2,3.2 12.8,4 L 14.8,6.2 L 25.5,6.2 Q 28.2,6.2 28.2,8.8 L 28.2,24.6 Q 28.2,27.4 25.4,27.4 L 5.8,27.4 Q 3,27.4 3,24.6 Z M 3.5,10.6 L 27.7,10.6"/>
+      <TextBlock Classes="tileTitle" Text="Otwórz folder"/>
      </StackPanel></Button>
-    </WrapPanel>
-    <Grid ColumnDefinitions="*,*" ColumnSpacing="30" Margin="29,0"><StackPanel Grid.Column="0" Spacing="12"><TextBlock HorizontalAlignment="Center" Text="Ostatnie pliki" FontWeight="SemiBold"/><TextBlock HorizontalAlignment="Center" Text="Brak ostatnich plików" IsVisible="{Binding NoRecentFiles}" Foreground="{DynamicResource MutedInk}"/><ItemsControl ItemsSource="{Binding RecentFiles}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RecentPath"><Button Classes="chrome" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OpenRecentFile" Tag="{Binding Path}" ToolTip.Tip="{Binding Path}"><StackPanel><TextBlock Text="{Binding Name}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Path}" Foreground="{DynamicResource MutedInk}" FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="240"/></StackPanel></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel><StackPanel Grid.Column="1" Spacing="12"><TextBlock HorizontalAlignment="Center" Text="Ostatnie foldery" FontWeight="SemiBold"/><TextBlock HorizontalAlignment="Center" Text="Brak ostatnich folderów" IsVisible="{Binding NoRecentFolders}" Foreground="{DynamicResource MutedInk}"/><ItemsControl ItemsSource="{Binding RecentFolders}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RecentPath"><Button Classes="chrome" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OpenRecentFolder" Tag="{Binding Path}" ToolTip.Tip="{Binding Path}"><StackPanel><TextBlock Text="{Binding Name}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Path}" Foreground="{DynamicResource MutedInk}" FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="240"/></StackPanel></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Grid>
+    </Grid>
+    <StackPanel Name="FavoritesSection" IsVisible="{Binding ShowFavoritesOnHome}" Spacing="8">
+     <TextBlock Classes="homeSection" Text="ULUBIONE"/>
+     <TextBlock Text="Brak ulubionych" IsVisible="{Binding NoFavorites}" Foreground="{DynamicResource MutedInk}"/>
+     <ItemsControl Name="FavoritesList" ItemsSource="{Binding Favorites}">
+      <ItemsControl.ItemTemplate>
+       <DataTemplate x:DataType="vm:FavoriteEntry">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+         <Button Grid.Column="0" Classes="chrome homeItem" Click="OpenFavorite" Tag="{Binding}" ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Name}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+           <Grid Width="14" Height="14" VerticalAlignment="Center">
+            <Path Width="14" Height="14" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.5" Data="M 3,4.5 Q 3,3 4.5,3 L 8,3 Q 9,3 9.6,3.8 L 10.8,5.2 L 15.5,5.2 Q 17,5.2 17,6.7 L 17,14.5 Q 17,16 15.5,16 L 4.5,16 Q 3,16 3,14.5 Z" IsVisible="{Binding IsFolder}"/>
+            <Path Width="14" Height="14" Stretch="Uniform" Stroke="{DynamicResource IconInk}" StrokeThickness="1.5" Data="M 4.5,1.5 L 10.2,1.5 Q 11,1.5 11.5,2.1 L 14.5,5.1 Q 15,5.6 15,6.4 L 15,16.5 Q 15,18 13.5,18 L 4.5,18 Q 3,18 3,16.5 L 3,3 Q 3,1.5 4.5,1.5 Z" IsVisible="{Binding IsFile}"/>
+           </Grid>
+           <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Path}" Foreground="{DynamicResource MutedInk}" FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="620"/></StackPanel>
+          </Grid>
+         </Button>
+         <Button Grid.Column="1" Classes="chrome homeStar" Click="RemoveFavorite" Tag="{Binding}" ToolTip.Tip="Usuń z ulubionych" AutomationProperties.Name="Usuń z ulubionych"><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" Fill="{DynamicResource AccentInk}" StrokeThickness="1.4" Data="M 7,1 L 8.8,5.1 L 13.4,5.6 L 9.9,8.5 L 11,13 L 7,10.5 L 3,13 L 4.1,8.5 L 0.7,5.6 L 5.2,5.1 Z"/></Button>
+        </Grid>
+       </DataTemplate>
+      </ItemsControl.ItemTemplate>
+     </ItemsControl>
+    </StackPanel>
+    <Grid Name="RecentColumns" ColumnDefinitions="*,*" ColumnSpacing="30" IsVisible="{Binding ShowRecentColumns}">
+     <StackPanel Name="RecentFilesSection" Grid.Column="0" Spacing="8" IsVisible="{Binding ShowRecentFilesOnHome}">
+      <TextBlock Classes="homeSection" Text="OSTATNIE PLIKI"/>
+      <TextBlock Text="Brak ostatnich plików" IsVisible="{Binding NoRecentFiles}" Foreground="{DynamicResource MutedInk}"/>
+      <ItemsControl Name="RecentFilesList" ItemsSource="{Binding RecentFiles}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RecentPath">
+       <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+        <Button Grid.Column="0" Classes="chrome homeItem" Click="OpenRecentFile" Tag="{Binding Path}" ToolTip.Tip="{Binding Path}"><StackPanel><TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Path}" Foreground="{DynamicResource MutedInk}" FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="300"/></StackPanel></Button>
+        <Button Grid.Column="1" Classes="chrome homeStar" Click="ToggleFavoriteFile" Tag="{Binding Path}" ToolTip.Tip="Dodaj/usuń z ulubionych" AutomationProperties.Name="Dodaj lub usuń z ulubionych"><Grid Width="12" Height="12"><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" StrokeThickness="1.4" Data="M 7,1 L 8.8,5.1 L 13.4,5.6 L 9.9,8.5 L 11,13 L 7,10.5 L 3,13 L 4.1,8.5 L 0.7,5.6 L 5.2,5.1 Z" IsVisible="{Binding !IsFavorite}"/><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" Fill="{DynamicResource AccentInk}" StrokeThickness="1.4" Data="M 7,1 L 8.8,5.1 L 13.4,5.6 L 9.9,8.5 L 11,13 L 7,10.5 L 3,13 L 4.1,8.5 L 0.7,5.6 L 5.2,5.1 Z" IsVisible="{Binding IsFavorite}"/></Grid></Button>
+       </Grid>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     </StackPanel>
+     <StackPanel Name="RecentFoldersSection" Grid.Column="1" Spacing="8" IsVisible="{Binding ShowRecentFoldersOnHome}">
+      <TextBlock Classes="homeSection" Text="OSTATNIE FOLDERY"/>
+      <TextBlock Text="Brak ostatnich folderów" IsVisible="{Binding NoRecentFolders}" Foreground="{DynamicResource MutedInk}"/>
+      <ItemsControl Name="RecentFoldersList" ItemsSource="{Binding RecentFolders}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RecentPath">
+       <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+        <Button Grid.Column="0" Classes="chrome homeItem" Click="OpenRecentFolder" Tag="{Binding Path}" ToolTip.Tip="{Binding Path}"><StackPanel><TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Path}" Foreground="{DynamicResource MutedInk}" FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="300"/></StackPanel></Button>
+        <Button Grid.Column="1" Classes="chrome homeStar" Click="ToggleFavoriteFolder" Tag="{Binding Path}" ToolTip.Tip="Dodaj/usuń z ulubionych" AutomationProperties.Name="Dodaj lub usuń z ulubionych"><Grid Width="12" Height="12"><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" StrokeThickness="1.4" Data="M 7,1 L 8.8,5.1 L 13.4,5.6 L 9.9,8.5 L 11,13 L 7,10.5 L 3,13 L 4.1,8.5 L 0.7,5.6 L 5.2,5.1 Z" IsVisible="{Binding !IsFavorite}"/><Path Width="12" Height="12" Stretch="Uniform" Stroke="{DynamicResource AccentInk}" Fill="{DynamicResource AccentInk}" StrokeThickness="1.4" Data="M 7,1 L 8.8,5.1 L 13.4,5.6 L 9.9,8.5 L 11,13 L 7,10.5 L 3,13 L 4.1,8.5 L 0.7,5.6 L 5.2,5.1 Z" IsVisible="{Binding IsFavorite}"/></Grid></Button>
+       </Grid>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     </StackPanel>
+    </Grid>
    </StackPanel>
   </ScrollViewer>
      <Grid Name="EditorArea" IsVisible="{Binding !SelectedWorkspace.IsHome}">
@@ -296,14 +376,16 @@
      </Grid>
     </Grid>
    </Grid>
+   <GridSplitter Name="SidebarSplitter" Grid.Column="0" Width="6" Margin="0,0,-3,0" HorizontalAlignment="Right" Background="Transparent" IsVisible="{Binding SelectedWorkspace.HasSidebar}" ResizeDirection="Columns" ResizeBehavior="CurrentAndNext" ZIndex="5"/>
   </Grid>
-  <Border Grid.Row="3" Background="{DynamicResource TabSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="14,0,8,4">
+  <Border Grid.Row="3" Background="{DynamicResource TabSurface}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="14,0,4,4">
    <Grid ColumnDefinitions="*"><ContentControl Name="UnifiedStatus" VerticalAlignment="Center" VerticalContentAlignment="Center" IsVisible="{Binding SelectedWorkspace.HasDocument}"/><TextBlock IsVisible="{Binding !SelectedWorkspace.HasDocument}" Name="Status" FontSize="11" Foreground="{DynamicResource MutedInk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Grid>
   </Border>
+  <Button Name="MinimapButton" Grid.Row="3" Classes="chrome status minimapToggle" Click="ToggleMinimapFromStatus" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,2" IsVisible="{Binding SelectedWorkspace.HasDocument}" ToolTip.Tip="Pokaż minimapę" AutomationProperties.Name="Pokaż minimapę"><Path Width="11" Height="11" Stretch="Uniform" StrokeThickness="1.25" Data="M 2.5,4 H 17.5 Q 19.5,4 19.5,6 V 18 Q 19.5,20 17.5,20 H 2.5 Q 0.5,20 0.5,18 V 6 Q 0.5,4 2.5,4 Z M 13.5,4.4 V 19.6 M 15.5,7 H 17.5 M 15.5,10 H 17.5 M 15.5,13 H 17.5"/></Button>
   <!-- Resize grips work with mouse, pen and touch; side grips start below the caption buttons. -->
   <Grid Name="ResizeGrips" Grid.RowSpan="4" ZIndex="90">
-   <Border Tag="West" Width="6" Margin="0,48,0,0" HorizontalAlignment="Left" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWestEast" PointerPressed="ResizeGripPressed"/>
-   <Border Tag="East" Width="6" Margin="0,48,0,0" HorizontalAlignment="Right" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWestEast" PointerPressed="ResizeGripPressed"/>
+   <Border Tag="West" Width="6" Margin="0,36,0,0" HorizontalAlignment="Left" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWestEast" PointerPressed="ResizeGripPressed"/>
+   <Border Tag="East" Width="6" Margin="0,36,0,0" HorizontalAlignment="Right" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWestEast" PointerPressed="ResizeGripPressed"/>
    <Border Tag="South" Height="6" VerticalAlignment="Bottom" Background="Transparent" Cursor="SizeNorthSouth" PointerPressed="ResizeGripPressed"/>
    <Border Tag="North" Height="5" Margin="112,0,132,0" VerticalAlignment="Top" Background="Transparent" Cursor="SizeNorthSouth" PointerPressed="ResizeGripPressed"/>
    <Border Tag="SouthWest" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomLeftCorner" PointerPressed="ResizeGripPressed"/>

@@ -46,19 +46,38 @@ public sealed class CompactUiRevisionTests
         }
     }
 
+    private static Rect VisualGlyphBounds(ShapePath path, Visual relativeTo)
+    {
+        var gb = path.RenderedGeometry?.Bounds ?? path.Data!.Bounds;
+        var p0 = path.TranslatePoint(new Point(gb.X, gb.Y), relativeTo)!.Value;
+        var p1 = path.TranslatePoint(new Point(gb.X + gb.Width, gb.Y + gb.Height), relativeTo)!.Value;
+        return new Rect(p0, p1);
+    }
+    private static Point VisualGlyphCentre(ShapePath path, Visual relativeTo)
+    {
+        var b = VisualGlyphBounds(path, relativeTo);
+        return new Point(b.X + b.Width / 2, b.Y + b.Height / 2);
+    }
+
     [AvaloniaFact] public void HomeActionTilesUseTenDipRadiusAndKeepSizeAndPadding()
     {
         using var f = new Fixture(); f.Pump();
         var tiles = f.Window.FindControl<ScrollViewer>("HomeView")!
             .GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tile")).ToArray();
         Assert.Equal(3, tiles.Length);
+        var row = Assert.IsType<Grid>(tiles[0].Parent);
+        Assert.InRange(tiles.Max(t => t.Bounds.Width) - tiles.Min(t => t.Bounds.Width), 0, 1);
+        Assert.InRange(tiles[0].Bounds.Width + tiles[1].Bounds.Width + tiles[2].Bounds.Width + 24, row.Bounds.Width - 1, row.Bounds.Width + 1);
         foreach (var tile in tiles)
         {
             Assert.Equal(new CornerRadius(10), tile.CornerRadius);
-            Assert.Equal(202, tile.Bounds.Width, 1);
-            Assert.Equal(138, tile.Bounds.Height, 1);
-            Assert.Equal(new Thickness(12, 20), tile.Padding);
-            Assert.Equal(new Thickness(6), tile.Margin);
+            Assert.Equal(64, tile.Bounds.Height, 1);
+            Assert.Equal(new Thickness(16, 0), tile.Padding);
+            Assert.Equal(new Thickness(0), tile.Margin);
+            var text = Assert.Single(tile.GetVisualDescendants().OfType<TextBlock>());
+            Assert.Equal(TextWrapping.NoWrap, text.TextWrapping);
+            var content = Assert.IsType<StackPanel>(tile.Content);
+            Assert.Equal(Orientation.Horizontal, content.Orientation);
             var border = tile.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "TileBorder");
             Assert.Equal(new CornerRadius(10), border.CornerRadius);
         }
@@ -69,14 +88,14 @@ public sealed class CompactUiRevisionTests
         using var f = new Fixture(); f.Pump();
         var layout = Assert.IsType<Grid>(f.Window.FindControl<Grid>("WindowLayout"));
         var title = Assert.IsType<Border>(layout.Children[0]);
-        Assert.Equal(48, layout.RowDefinitions[0].Height.Value);
+        Assert.Equal(36, layout.RowDefinitions[0].Height.Value);
         var appMenu = f.Window.FindControl<Button>("AppMenuButton")!;
         Assert.Equal(22, appMenu.GetVisualDescendants().OfType<Image>().Single().Width);
         Assert.Equal(22, appMenu.GetVisualDescendants().OfType<Image>().Single().Height);
         Assert.Empty(appMenu.GetVisualDescendants().OfType<TextBlock>());
         Assert.Equal("Noteix", ToolTip.GetTip(appMenu) as string);
         Assert.Equal(44, appMenu.Width);
-        Assert.Equal(40, appMenu.Bounds.Height);
+        Assert.Equal(32, appMenu.Bounds.Height);
         Assert.Equal(new CornerRadius(8), appMenu.CornerRadius);
         Assert.Equal(Colors.Transparent, ((ISolidColorBrush)appMenu.Background!).Color);
         var ink = ((SolidColorBrush)((ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!)["Ink"]!).Color;
@@ -86,10 +105,10 @@ public sealed class CompactUiRevisionTests
     [AvaloniaFact]
     public void TitleBarLogoOnlyAndUndoRedoAreFirstInTheActionSection()
     {
-        using var f = new Fixture(); f.Pump();
+        using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Pump();
         var app = f.Window.FindControl<Button>("AppMenuButton")!;
         var appRight = app.TranslatePoint(new Point(app.Bounds.Width, 0), f.Window)!.Value.X;
-        var topbar = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar"))
+        var topbar = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar") && b.IsEffectivelyVisible)
             .OrderBy(b => b.TranslatePoint(default, f.Window)!.Value.X).ToArray();
         Assert.Equal("TopUndoButton", topbar[0].Name);
         Assert.Equal("TopRedoButton", topbar[1].Name);
@@ -116,8 +135,8 @@ public sealed class CompactUiRevisionTests
         var accent = ((SolidColorBrush)light["AccentInk"]!).Color;
         Assert.Equal(accent, ((SolidColorBrush)burger.Stroke!).Color);
         Assert.Equal(14, burger.Bounds.Height);
-        var burgerCentre = burger.TranslatePoint(new Point(burger.Bounds.Width / 2, burger.Bounds.Height / 2), f.Window)!.Value;
-        Assert.InRange(burgerCentre.Y, 23.5, 24.5);
+        var burgerCentre = VisualGlyphCentre(burger, f.Window);
+        Assert.InRange(burgerCentre.Y, 17.5, 18.5);
         var logoCentre = logo.TranslatePoint(new Point(logo.Bounds.Width / 2, logo.Bounds.Height / 2), f.Window)!.Value;
         Assert.InRange(Math.Abs(burgerCentre.X - logoCentre.X), 0, 0.5);
         Assert.InRange(Math.Abs(burgerCentre.Y - logoCentre.Y), 0, 0.5);
@@ -133,7 +152,7 @@ public sealed class CompactUiRevisionTests
         Assert.Equal("Zamknij menu", ToolTip.GetTip(headerButton) as string);
         var glyph = headerButton.GetVisualDescendants().OfType<ShapePath>().Single();
         var label = headerButton.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Zamknij menu");
-        var glyphCentre = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), f.Window)!.Value;
+        var glyphCentre = VisualGlyphCentre(glyph, f.Window);
         var titleLogo = button.GetVisualDescendants().OfType<Image>().Single();
         var titleLogoCentre = titleLogo.TranslatePoint(new Point(titleLogo.Bounds.Width / 2, titleLogo.Bounds.Height / 2), f.Window)!.Value;
         Assert.InRange(Math.Abs(glyphCentre.X - titleLogoCentre.X), 0, 0.5);
@@ -196,9 +215,9 @@ public sealed class CompactUiRevisionTests
     [AvaloniaFact] public void ToolBarIconsAndVerticalSpacingAreCompact()
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
-        var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
+        var buttons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar") && b.IsEffectivelyVisible).ToArray();
         Assert.True(buttons.Length >= 7);
-        Assert.All(buttons, button => Assert.Equal(38, button.Bounds.Height));
+        Assert.All(buttons, button => Assert.Equal(32, button.Bounds.Height));
         var icons = buttons.SelectMany(b => b.GetVisualDescendants().OfType<ShapePath>()).Where(p => p.Width >= 14).ToArray();
         Assert.NotEmpty(icons);
         Assert.All(icons, icon => Assert.InRange(icon.Width, 14, 20));
@@ -335,8 +354,8 @@ public sealed class CompactUiRevisionTests
         Assert.True(buttons.Length >= 11);
         foreach (var button in buttons)
         {
-            var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
-            var centre = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value;
+            var icon = button.GetVisualDescendants().OfType<ShapePath>().OrderByDescending(p => p.Width).First();
+            var centre = VisualGlyphCentre(icon, button);
             Assert.InRange(Math.Abs(centre.Y - button.Bounds.Height / 2), 0, 1.5);
             Assert.InRange(Math.Abs(centre.X - button.Bounds.Width / 2), 0, 1.5);
         }
@@ -395,7 +414,7 @@ public sealed class CompactUiRevisionTests
         // rounded bottom-right corner are always painted.
         Assert.Equal(434, root.Width);
         f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); f.Pump();
-        Assert.Equal(new Thickness(14, 0, 8, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
+        Assert.Equal(new Thickness(14, 0, 4, 4), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
     }
 
     [AvaloniaFact]
@@ -408,13 +427,13 @@ public sealed class CompactUiRevisionTests
         Assert.NotNull(panel);
         var grid = Assert.IsType<Grid>(panel!.Child);
         var header = Assert.IsType<Grid>(grid.Children[0]);
-        Assert.Equal(48, header.Height);
+        Assert.Equal(36, header.Height);
         var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
         var tabSurface = ((SolidColorBrush)light["TabSurface"]!).Color;
         Assert.Equal(tabSurface, ((SolidColorBrush)header.Background!).Color);
         var headerButton = Assert.IsType<Button>(header.Children[0]);
         Assert.Contains("appMenuClose", headerButton.Classes);
-        Assert.Equal(40, headerButton.Bounds.Height);
+        Assert.Equal(32, headerButton.Bounds.Height);
         Assert.Equal(new Thickness(0), headerButton.BorderThickness);
         Assert.Equal(Colors.Transparent, ((ISolidColorBrush)headerButton.Background!).Color);
         Assert.Single(headerButton.GetVisualDescendants().OfType<ShapePath>());
@@ -565,16 +584,18 @@ public sealed class CompactUiRevisionTests
     {
         using var f = new Fixture(); f.VM.OpenDocument(f.Buffer("a.cs", "class A {}")); f.Window.Width = 1280; f.Pump();
 
-        var topButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar")).ToArray();
+        var topButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("topbar") && b.IsEffectivelyVisible).ToArray();
+        var topBar = Assert.IsType<Border>(f.Window.FindControl<Grid>("WindowLayout")!.Children[0]);
         foreach (var button in topButtons)
         {
-            var icon = button.GetVisualDescendants().OfType<ShapePath>().First(p => p.Width >= 14);
-            Assert.InRange(icon.Bounds.Width, 13.5, 14.5);
-            Assert.InRange(icon.Bounds.Height, 13.5, 14.5);
-            var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
-            var bottom = top + icon.Bounds.Height;
-            Assert.InRange(Math.Abs(top - (48 - bottom)), 0, 1);
-            Assert.InRange(top, 16.5, 17.5);
+            var icon = button.GetVisualDescendants().OfType<ShapePath>().OrderByDescending(p => p.Width).First();
+            var expected = button.Name is "TopUndoButton" or "TopRedoButton" ? 11.2 : 14.0;
+            Assert.Equal(expected, icon.Width, 1);
+            var glyph = VisualGlyphBounds(icon, topBar);
+            Assert.InRange(Math.Abs(glyph.Y - (topBar.Bounds.Height - glyph.Bottom)), 0, 1.25);
+            var centre = VisualGlyphCentre(icon, button);
+            Assert.InRange(Math.Abs(centre.Y - button.Bounds.Height / 2), 0, 1.5);
+            Assert.InRange(Math.Abs(centre.X - button.Bounds.Width / 2), 0, 1.5);
         }
 
         var tabButtons = f.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("tabbar") && b.IsEffectivelyVisible).ToArray();
@@ -586,8 +607,8 @@ public sealed class CompactUiRevisionTests
             Assert.InRange(icon.Bounds.Height, 13.5, 14.5);
             var top = icon.TranslatePoint(default, f.Window)!.Value.Y;
             var bottom = top + icon.Bounds.Height;
-            Assert.InRange(Math.Abs((top - 48) - (84 - bottom)), 0, 1);
-            Assert.InRange(top - 48, 10.5, 11.5);
+            Assert.InRange(Math.Abs((top - 36) - (72 - bottom)), 0, 1);
+            Assert.InRange(top - 36, 10.5, 11.5);
         }
 
         var item = f.Window.FindControl<ListBox>("WorkspaceList")!.GetRealizedContainers().OfType<ListBoxItem>().Single();
@@ -720,15 +741,15 @@ public sealed class CompactUiRevisionTests
         Assert.Equal(3, captions.Length);
         foreach (var caption in captions)
         {
-            Assert.Equal(48, caption.Bounds.Height);
+            Assert.Equal(36, caption.Bounds.Height);
             Assert.Equal(0, caption.TranslatePoint(default, f.Window)!.Value.Y);
             Assert.Equal(new CornerRadius(0), caption.CornerRadius);
             var glyph = caption.GetVisualDescendants().OfType<ShapePath>().Single();
             Assert.InRange(glyph.Bounds.Width, 13.5, 14.5);
             Assert.InRange(glyph.Bounds.Height, 13.5, 14.5);
-            var centre = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), caption)!.Value;
+            var centre = VisualGlyphCentre(glyph, caption);
             Assert.Equal(22, centre.X, 1);
-            Assert.Equal(24, centre.Y, 1);
+            Assert.Equal(18, centre.Y, 1);
         }
         var close = captions.Single(button => button.Classes.Contains("close"));
         var right = close.TranslatePoint(new Point(close.Bounds.Width, 0), f.Window)!.Value.X;
@@ -786,7 +807,7 @@ public sealed class CompactUiRevisionTests
         var light = (ResourceDictionary)f.Window.Resources.ThemeDictionaries[ThemeVariant.Light]!;
         Assert.Equal(((SolidColorBrush)light["TabSurface"]!).Color, ((SolidColorBrush)title.Background!).Color);
         Assert.DoesNotContain(f.Window.GetVisualDescendants(), control => control is ExperimentalAcrylicBorder);
-        Assert.Equal(48, layout.RowDefinitions[0].Height.Value);
+        Assert.Equal(36, layout.RowDefinitions[0].Height.Value);
         Assert.Equal(255, ((SolidColorBrush)light["HomeSurface"]!).Color.A);
         UiMenu.Invoke(f.Window, "Ustawienia…");
         var dialog = Assert.Single(f.Window.OwnedWindows);
@@ -894,7 +915,7 @@ public sealed class CompactUiRevisionTests
         Assert.True(popup.IsUsingOverlayLayer);
         Assert.IsType<OverlayPopupHost>(popup.Host);
         Assert.Same(f.Window, TopLevel.GetTopLevel(menu));
-        Assert.Equal(new Point(0, 48), menu!.TranslatePoint(default, f.Window));
+        Assert.Equal(new Point(0, 36), menu!.TranslatePoint(default, f.Window));
         var panel = (Border?)typeof(MainWindow).GetField("appMenuPanel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(f.Window);
         Assert.NotNull(panel);
         Assert.Equal(new Point(0, 0), panel!.TranslatePoint(default, f.Window));
@@ -942,11 +963,11 @@ public sealed class CompactUiRevisionTests
         Assert.NotNull(popup);
         // The overlay menu cannot spill outside the window, so a short window gets a scrolling menu.
         Assert.Equal(Math.Max(140, f.Window.Bounds.Height), popup!.MaxHeight);
-        Assert.Equal(Math.Max(100, f.Window.Bounds.Height - 48), OpenMenuPanelOf(f.Window)!.MaxHeight);
+        Assert.Equal(Math.Max(100, f.Window.Bounds.Height - 36), OpenMenuPanelOf(f.Window)!.MaxHeight);
         // The cap follows the window while the menu stays open.
         f.Window.Height = 500; f.Pump();
         Assert.Equal(500, popup.MaxHeight);
-        Assert.Equal(452, OpenMenuPanelOf(f.Window)!.MaxHeight);
+        Assert.Equal(464, OpenMenuPanelOf(f.Window)!.MaxHeight);
         popup.Close(); f.Pump();
     }
 

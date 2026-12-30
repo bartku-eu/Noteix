@@ -12,6 +12,13 @@ public partial class MainWindowViewModel : ViewModelBase
     public ObservableCollection<HomeWorkspaceViewModel> LooseWorkspaces { get; } = [];
     public ObservableCollection<RecentPath> RecentFiles { get; } = [];
     public ObservableCollection<RecentPath> RecentFolders { get; } = [];
+    public ObservableCollection<FavoriteEntry> Favorites { get; } = [];
+    [ObservableProperty] private bool showRecentFilesOnHome = true;
+    [ObservableProperty] private bool showRecentFoldersOnHome = true;
+    [ObservableProperty] private bool showFavoritesOnHome = true;
+    public bool ShowRecentColumns => ShowRecentFilesOnHome || ShowRecentFoldersOnHome;
+    partial void OnShowRecentFilesOnHomeChanged(bool value) => OnPropertyChanged(nameof(ShowRecentColumns));
+    partial void OnShowRecentFoldersOnHomeChanged(bool value) => OnPropertyChanged(nameof(ShowRecentColumns));
     [ObservableProperty] private HomeWorkspaceViewModel? selectedWorkspace;
     public DocumentRegistry Documents { get; } = new();
     [ObservableProperty] private string notificationText = "";
@@ -19,12 +26,14 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnNotificationTextChanged(string value) => OnPropertyChanged(nameof(HasNotification));
     public bool NoRecentFiles => RecentFiles.Count == 0;
     public bool NoRecentFolders => RecentFolders.Count == 0;
+    public bool NoFavorites => Favorites.Count == 0;
     public MainWindowViewModel()
     {
         SelectedWorkspace = Workspaces[0];
         LooseWorkspaces.Add(Workspaces[0]);
         RecentFiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(NoRecentFiles));
         RecentFolders.CollectionChanged += (_, _) => OnPropertyChanged(nameof(NoRecentFolders));
+        Favorites.CollectionChanged += (_, _) => OnPropertyChanged(nameof(NoFavorites));
     }
     [RelayCommand] private void AddWorkspace() { var workspace = new HomeWorkspaceViewModel(); Workspaces.Add(workspace); LooseWorkspaces.Add(workspace); SelectedWorkspace = workspace; }
     public void SwitchToLoose() { if (LooseWorkspaces.LastOrDefault() is { } loose) SelectedWorkspace = loose; else AddWorkspace(); }
@@ -61,9 +70,14 @@ public partial class MainWindowViewModel : ViewModelBase
         else if (wasSelected) SelectedWorkspace = Workspaces[Math.Min(index, Workspaces.Count - 1)];
     }
 }
-public sealed record RecentPath(string Path)
+public sealed record RecentPath(string Path, bool IsFavorite = false)
 {
     public string Name => System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar)) is { Length: > 0 } name ? name : Path;
+}
+public sealed record FavoriteEntry(string Path, bool IsFolder)
+{
+    public string Name => System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar)) is { Length: > 0 } name ? name : Path;
+    public bool IsFile => !IsFolder;
 }
 public partial class HomeWorkspaceViewModel : ObservableObject, IDisposable
 {
