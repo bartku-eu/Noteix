@@ -82,7 +82,7 @@ public sealed class RcReadinessTests
         Assert.Equal(((SolidColorBrush)palette["MutedInk"]!).Color, ((ISolidColorBrush)icon.Stroke!).Color);
         Assert.True(button.TranslatePoint(default, f.Window)!.Value.X > zoom.TranslatePoint(default, f.Window)!.Value.X);
         var statusBorder = (Border)f.Window.FindControl<Grid>("WindowLayout")!.Children[3];
-        Assert.Equal(new Thickness(14, 0, 4, 0), statusBorder.Padding);
+        Assert.Equal(new Thickness(14, 0, 4, 2), statusBorder.Padding);
         Assert.Equal(new Thickness(10, 0, 24, 0), Assert.IsType<Border>(status.Content).Padding);
         var rowOrigin = statusBorder.TranslatePoint(default, f.Window)!.Value;
         var rowRight = rowOrigin.X + statusBorder.Bounds.Width;

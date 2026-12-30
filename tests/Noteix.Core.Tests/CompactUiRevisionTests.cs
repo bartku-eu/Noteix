@@ -414,7 +414,7 @@ public sealed class CompactUiRevisionTests
         // rounded bottom-right corner are always painted.
         Assert.Equal(434, root.Width);
         f.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); f.Pump();
-        Assert.Equal(new Thickness(14, 0, 4, 0), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
+        Assert.Equal(new Thickness(14, 0, 4, 2), f.Window.FindControl<Grid>("WindowLayout")!.Children.OfType<Border>().Last().Padding);
     }
 
     [AvaloniaFact]

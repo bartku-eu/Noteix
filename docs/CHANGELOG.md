@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 261230014 (RC) — 2026-12-30
+
+- **Pasek statusu — korekta pionowa:** cała zawartość paska statusu została przesunięta o 1 DIP w górę (`Padding="14,0,4,2"`), a ikona minimapy ma `Margin="0,0,4,0"`; tekst i ikona pozostają w jednej linii, ale nie są już zbyt nisko względem górnej krawędzi paska.
+
+Testy Release: 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root). Build: `artifacts/build-261230014/`. Odświeżono zrzuty.
+
 ## Build 261230013 (RC) — 2026-12-30
 
 - **Pasek statusu — wspólna linia:** usunięto dolny padding 4 DIP z paska statusu (`Padding="14,0,4,0"`), więc `Wiersz 1, kolumna 1`, `UTF-8`, `LF`, język i `100%` są wyrównane do tej samej linii co ikona minimapy (różnica środków ≤ 1 DIP); ikona pozostała na obniżonej pozycji `Margin="0,2,4,0"`.

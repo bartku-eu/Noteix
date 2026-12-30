@@ -441,3 +441,8 @@ Menu nie ma żadnej przezroczystości: wcześniejsze wrażenie wynikało z dwóc
 - **Home:** `CloseWorkspaceAsync` i `CloseTab` zamykają aplikację tylko dla `workspace.IsHome && ViewModel.Workspaces.Count == 1`. Przy Home + innej karcie wywoływane jest `ViewModel.CloseWorkspaceCommand.Execute(home)` i wybór pozostałej karty; zamknięcie ostatniego dokumentu nadal tworzy nową kartę Home.
 - **Testy:** `ClosingHomeWithAnotherTabOnlyClosesHomeTab`, aktualizacja `StatusBarMinimapButtonTogglesBothPanesAndPersists` i `StatusBarIsShorterAndSharesOneBaseline`. Testy Release: 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root).
 
+## Finalne wyrównanie paska statusu — build 261230014
+
+- `MainWindow`: `Padding="14,0,4,2"` na pasku statusu (o 1 DIP mniej miejsca na dole niż w 261230013), `MinimapButton.Margin="0,0,4,0"` przy `VerticalAlignment=Center`. Wszystkie elementy (`CaretStatus`, `UTF-8`, `LF`, język, `100%`, ikona minimapy) leżą w tej samej linii i zostały podniesione o 1 DIP względem poprzedniego builda.
+- Testy: zaktualizowano oczekiwany padding paska w `CompactUiRevisionTests` i `RcReadinessTests`; pełny zestaw 300/301 (42/42 Editor, 258/259 Core; wyjątek ReadOnly na Linux/root).
+
